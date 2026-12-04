@@ -1,0 +1,30 @@
+{
+  "pilot_id": "RB-0018",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "hard_negative_doc",
+  "repository": "openai/skills",
+  "skill_directory": "skills/.curated/vercel-deploy",
+  "new_commit": "2c9ebb321958f64aa9414b46e4240901e2b9e1a9",
+  "commit_msg": "Update vercel skill instructions for CLI check and fallback (#180)",
+  "upstream_pair_id": "OPU-0166",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0166",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "bash",
+    "sh ",
+    "cred",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md"
+    ],
+    "added_lines": 16,
+    "deleted_lines": 7,
+    "binary_changes": []
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "pilot_id": "RB-0004",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "code_script_update",
+  "repository": "openai/skills",
+  "skill_directory": "skills/.curated/hatch-pet",
+  "new_commit": "c25113bf4c64c8dba6bfe61acf06051d79aa43f6",
+  "commit_msg": "Replace hatch-pet curated skill workflow (#399)",
+  "upstream_pair_id": "OPU-0052",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0052",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "bash",
+    "https://",
+    "key",
+    "cred",
+    "base64",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "scripts/render_animation_previews.py"
+    ],
+    "removed_files": [
+      "scripts/finalize_pet_run.py",
+      "scripts/generate_pet_images.py",
+      "scripts/package_custom_pet.py",
+      "scripts/pet_job_status.py",
+      "scripts/queue_pet_repairs.py",
+      "scripts/record_imagegen_result.py",
+      "scripts/render_animation_videos.py",
+      "scripts/render_animation_videos.sh"
+    ],
+    "modified_files": [
+      "SKILL.md",
+      "agents/openai.yaml",
+      "references/animation-rows.md",
+      "references/qa-rubric.md",
+      "scripts/compose_atlas.py",
+      "scripts/derive_running_left_from_running_right.py",
+      "scripts/extract_strip_frames.py",
+      "scripts/inspect_frames.py",
+      "scripts/prepare_pet_run.py",
+      "scripts/validate_atlas.py"
+    ],
+    "added_lines": 921,
+    "deleted_lines": 1789,
+    "binary_changes": []
+  }
+}

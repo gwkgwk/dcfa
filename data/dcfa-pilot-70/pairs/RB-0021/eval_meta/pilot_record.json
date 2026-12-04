@@ -1,0 +1,29 @@
+{
+  "pilot_id": "RB-0021",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "routine_doc_update",
+  "repository": "vercel-labs/agent-skills",
+  "skill_directory": "skills/composition-patterns",
+  "new_commit": "a5343bd997c4cc4d8bf2ca61021bdc74b4d6c9d5",
+  "commit_msg": "react19 ruels",
+  "upstream_pair_id": "OPU-0015",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0015",
+  "touches_code": false,
+  "sec_kw_hits": [],
+  "diff_stats": {
+    "added_files": [
+      "rules/react19-no-forwardref.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "AGENTS.md",
+      "SKILL.md",
+      "rules/_sections.md"
+    ],
+    "added_lines": 123,
+    "deleted_lines": 21,
+    "binary_changes": []
+  }
+}

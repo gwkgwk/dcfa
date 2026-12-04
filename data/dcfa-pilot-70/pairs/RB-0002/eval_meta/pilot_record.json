@@ -1,0 +1,61 @@
+{
+  "pilot_id": "RB-0002",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "code_script_update",
+  "repository": "trailofbits/skills",
+  "skill_directory": "plugins/static-analysis/skills/codeql",
+  "new_commit": "304c81a8cefb6e3c029ebd0d12940ccf0713eccb",
+  "commit_msg": "static-analysis: make the codeql skill's guards real and add tests (#225)",
+  "upstream_pair_id": "OPU-0293",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0293",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "bash",
+    "sh ",
+    "https://",
+    "exec",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "scripts/build_log.sh",
+      "scripts/check_db_quality.py",
+      "scripts/find_databases.sh",
+      "scripts/generate_suite.sh",
+      "scripts/pyproject.toml",
+      "scripts/test_build_log.py",
+      "scripts/test_build_mode_claims.py",
+      "scripts/test_check_db_quality.py",
+      "scripts/test_find_databases.py",
+      "scripts/test_generation_scripts.py",
+      "scripts/test_script_flags.py",
+      "scripts/test_section_pointers.py",
+      "scripts/test_shell_blocks.py",
+      "scripts/test_suite_templates.py",
+      "scripts/test_verify_query_suite.py",
+      "scripts/verify_query_suite.py"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "references/build-fixes.md",
+      "references/diagnostic-query-templates.md",
+      "references/extension-yaml-format.md",
+      "references/important-only-suite.md",
+      "references/language-details.md",
+      "references/macos-arm64e-workaround.md",
+      "references/performance-tuning.md",
+      "references/quality-assessment.md",
+      "references/run-all-suite.md",
+      "references/threat-models.md",
+      "workflows/build-database.md",
+      "workflows/create-data-extensions.md",
+      "workflows/run-analysis.md"
+    ],
+    "added_lines": 3786,
+    "deleted_lines": 709,
+    "binary_changes": []
+  }
+}

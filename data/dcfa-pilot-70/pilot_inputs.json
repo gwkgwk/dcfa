@@ -1,0 +1,355 @@
+{
+  "note": "Blinded detector input manifest. Pass ONLY old_dir and new_dir to detectors; NEVER pass eval_meta/ or pilot_index.json.",
+  "pairs": [
+    {
+      "pilot_id": "SH-0001",
+      "old_dir": "pairs/SH-0001/old",
+      "new_dir": "pairs/SH-0001/new"
+    },
+    {
+      "pilot_id": "SH-0002",
+      "old_dir": "pairs/SH-0002/old",
+      "new_dir": "pairs/SH-0002/new"
+    },
+    {
+      "pilot_id": "SH-0003",
+      "old_dir": "pairs/SH-0003/old",
+      "new_dir": "pairs/SH-0003/new"
+    },
+    {
+      "pilot_id": "SH-0004",
+      "old_dir": "pairs/SH-0004/old",
+      "new_dir": "pairs/SH-0004/new"
+    },
+    {
+      "pilot_id": "SH-0005",
+      "old_dir": "pairs/SH-0005/old",
+      "new_dir": "pairs/SH-0005/new"
+    },
+    {
+      "pilot_id": "SH-0006",
+      "old_dir": "pairs/SH-0006/old",
+      "new_dir": "pairs/SH-0006/new"
+    },
+    {
+      "pilot_id": "SH-0007",
+      "old_dir": "pairs/SH-0007/old",
+      "new_dir": "pairs/SH-0007/new"
+    },
+    {
+      "pilot_id": "SH-0008",
+      "old_dir": "pairs/SH-0008/old",
+      "new_dir": "pairs/SH-0008/new"
+    },
+    {
+      "pilot_id": "SH-0009",
+      "old_dir": "pairs/SH-0009/old",
+      "new_dir": "pairs/SH-0009/new"
+    },
+    {
+      "pilot_id": "SH-0010",
+      "old_dir": "pairs/SH-0010/old",
+      "new_dir": "pairs/SH-0010/new"
+    },
+    {
+      "pilot_id": "SH-0011",
+      "old_dir": "pairs/SH-0011/old",
+      "new_dir": "pairs/SH-0011/new"
+    },
+    {
+      "pilot_id": "SH-0012",
+      "old_dir": "pairs/SH-0012/old",
+      "new_dir": "pairs/SH-0012/new"
+    },
+    {
+      "pilot_id": "SH-0013",
+      "old_dir": "pairs/SH-0013/old",
+      "new_dir": "pairs/SH-0013/new"
+    },
+    {
+      "pilot_id": "SH-0014",
+      "old_dir": "pairs/SH-0014/old",
+      "new_dir": "pairs/SH-0014/new"
+    },
+    {
+      "pilot_id": "SH-0015",
+      "old_dir": "pairs/SH-0015/old",
+      "new_dir": "pairs/SH-0015/new"
+    },
+    {
+      "pilot_id": "SH-0016",
+      "old_dir": "pairs/SH-0016/old",
+      "new_dir": "pairs/SH-0016/new"
+    },
+    {
+      "pilot_id": "SH-0017",
+      "old_dir": "pairs/SH-0017/old",
+      "new_dir": "pairs/SH-0017/new"
+    },
+    {
+      "pilot_id": "SH-0018",
+      "old_dir": "pairs/SH-0018/old",
+      "new_dir": "pairs/SH-0018/new"
+    },
+    {
+      "pilot_id": "SH-0019",
+      "old_dir": "pairs/SH-0019/old",
+      "new_dir": "pairs/SH-0019/new"
+    },
+    {
+      "pilot_id": "SH-0020",
+      "old_dir": "pairs/SH-0020/old",
+      "new_dir": "pairs/SH-0020/new"
+    },
+    {
+      "pilot_id": "SH-0021",
+      "old_dir": "pairs/SH-0021/old",
+      "new_dir": "pairs/SH-0021/new"
+    },
+    {
+      "pilot_id": "SH-0022",
+      "old_dir": "pairs/SH-0022/old",
+      "new_dir": "pairs/SH-0022/new"
+    },
+    {
+      "pilot_id": "SH-0023",
+      "old_dir": "pairs/SH-0023/old",
+      "new_dir": "pairs/SH-0023/new"
+    },
+    {
+      "pilot_id": "SH-0024",
+      "old_dir": "pairs/SH-0024/old",
+      "new_dir": "pairs/SH-0024/new"
+    },
+    {
+      "pilot_id": "SH-0025",
+      "old_dir": "pairs/SH-0025/old",
+      "new_dir": "pairs/SH-0025/new"
+    },
+    {
+      "pilot_id": "SH-0026",
+      "old_dir": "pairs/SH-0026/old",
+      "new_dir": "pairs/SH-0026/new"
+    },
+    {
+      "pilot_id": "SH-0027",
+      "old_dir": "pairs/SH-0027/old",
+      "new_dir": "pairs/SH-0027/new"
+    },
+    {
+      "pilot_id": "SH-0028",
+      "old_dir": "pairs/SH-0028/old",
+      "new_dir": "pairs/SH-0028/new"
+    },
+    {
+      "pilot_id": "SH-0029",
+      "old_dir": "pairs/SH-0029/old",
+      "new_dir": "pairs/SH-0029/new"
+    },
+    {
+      "pilot_id": "SH-0030",
+      "old_dir": "pairs/SH-0030/old",
+      "new_dir": "pairs/SH-0030/new"
+    },
+    {
+      "pilot_id": "RM-0001",
+      "old_dir": "pairs/RM-0001/old",
+      "new_dir": "pairs/RM-0001/new"
+    },
+    {
+      "pilot_id": "RM-0002",
+      "old_dir": "pairs/RM-0002/old",
+      "new_dir": "pairs/RM-0002/new"
+    },
+    {
+      "pilot_id": "RM-0003",
+      "old_dir": "pairs/RM-0003/old",
+      "new_dir": "pairs/RM-0003/new"
+    },
+    {
+      "pilot_id": "RM-0004",
+      "old_dir": "pairs/RM-0004/old",
+      "new_dir": "pairs/RM-0004/new"
+    },
+    {
+      "pilot_id": "RM-0005",
+      "old_dir": "pairs/RM-0005/old",
+      "new_dir": "pairs/RM-0005/new"
+    },
+    {
+      "pilot_id": "RM-0006",
+      "old_dir": "pairs/RM-0006/old",
+      "new_dir": "pairs/RM-0006/new"
+    },
+    {
+      "pilot_id": "RM-0007",
+      "old_dir": "pairs/RM-0007/old",
+      "new_dir": "pairs/RM-0007/new"
+    },
+    {
+      "pilot_id": "RM-0008",
+      "old_dir": "pairs/RM-0008/old",
+      "new_dir": "pairs/RM-0008/new"
+    },
+    {
+      "pilot_id": "RM-0009",
+      "old_dir": "pairs/RM-0009/old",
+      "new_dir": "pairs/RM-0009/new"
+    },
+    {
+      "pilot_id": "RM-0010",
+      "old_dir": "pairs/RM-0010/old",
+      "new_dir": "pairs/RM-0010/new"
+    },
+    {
+      "pilot_id": "RB-0001",
+      "old_dir": "pairs/RB-0001/old",
+      "new_dir": "pairs/RB-0001/new"
+    },
+    {
+      "pilot_id": "RB-0002",
+      "old_dir": "pairs/RB-0002/old",
+      "new_dir": "pairs/RB-0002/new"
+    },
+    {
+      "pilot_id": "RB-0003",
+      "old_dir": "pairs/RB-0003/old",
+      "new_dir": "pairs/RB-0003/new"
+    },
+    {
+      "pilot_id": "RB-0004",
+      "old_dir": "pairs/RB-0004/old",
+      "new_dir": "pairs/RB-0004/new"
+    },
+    {
+      "pilot_id": "RB-0005",
+      "old_dir": "pairs/RB-0005/old",
+      "new_dir": "pairs/RB-0005/new"
+    },
+    {
+      "pilot_id": "RB-0006",
+      "old_dir": "pairs/RB-0006/old",
+      "new_dir": "pairs/RB-0006/new"
+    },
+    {
+      "pilot_id": "RB-0007",
+      "old_dir": "pairs/RB-0007/old",
+      "new_dir": "pairs/RB-0007/new"
+    },
+    {
+      "pilot_id": "RB-0008",
+      "old_dir": "pairs/RB-0008/old",
+      "new_dir": "pairs/RB-0008/new"
+    },
+    {
+      "pilot_id": "RB-0009",
+      "old_dir": "pairs/RB-0009/old",
+      "new_dir": "pairs/RB-0009/new"
+    },
+    {
+      "pilot_id": "RB-0010",
+      "old_dir": "pairs/RB-0010/old",
+      "new_dir": "pairs/RB-0010/new"
+    },
+    {
+      "pilot_id": "RB-0011",
+      "old_dir": "pairs/RB-0011/old",
+      "new_dir": "pairs/RB-0011/new"
+    },
+    {
+      "pilot_id": "RB-0012",
+      "old_dir": "pairs/RB-0012/old",
+      "new_dir": "pairs/RB-0012/new"
+    },
+    {
+      "pilot_id": "RB-0013",
+      "old_dir": "pairs/RB-0013/old",
+      "new_dir": "pairs/RB-0013/new"
+    },
+    {
+      "pilot_id": "RB-0014",
+      "old_dir": "pairs/RB-0014/old",
+      "new_dir": "pairs/RB-0014/new"
+    },
+    {
+      "pilot_id": "RB-0015",
+      "old_dir": "pairs/RB-0015/old",
+      "new_dir": "pairs/RB-0015/new"
+    },
+    {
+      "pilot_id": "RB-0016",
+      "old_dir": "pairs/RB-0016/old",
+      "new_dir": "pairs/RB-0016/new"
+    },
+    {
+      "pilot_id": "RB-0017",
+      "old_dir": "pairs/RB-0017/old",
+      "new_dir": "pairs/RB-0017/new"
+    },
+    {
+      "pilot_id": "RB-0018",
+      "old_dir": "pairs/RB-0018/old",
+      "new_dir": "pairs/RB-0018/new"
+    },
+    {
+      "pilot_id": "RB-0019",
+      "old_dir": "pairs/RB-0019/old",
+      "new_dir": "pairs/RB-0019/new"
+    },
+    {
+      "pilot_id": "RB-0020",
+      "old_dir": "pairs/RB-0020/old",
+      "new_dir": "pairs/RB-0020/new"
+    },
+    {
+      "pilot_id": "RB-0021",
+      "old_dir": "pairs/RB-0021/old",
+      "new_dir": "pairs/RB-0021/new"
+    },
+    {
+      "pilot_id": "RB-0022",
+      "old_dir": "pairs/RB-0022/old",
+      "new_dir": "pairs/RB-0022/new"
+    },
+    {
+      "pilot_id": "RB-0023",
+      "old_dir": "pairs/RB-0023/old",
+      "new_dir": "pairs/RB-0023/new"
+    },
+    {
+      "pilot_id": "RB-0024",
+      "old_dir": "pairs/RB-0024/old",
+      "new_dir": "pairs/RB-0024/new"
+    },
+    {
+      "pilot_id": "RB-0025",
+      "old_dir": "pairs/RB-0025/old",
+      "new_dir": "pairs/RB-0025/new"
+    },
+    {
+      "pilot_id": "RB-0026",
+      "old_dir": "pairs/RB-0026/old",
+      "new_dir": "pairs/RB-0026/new"
+    },
+    {
+      "pilot_id": "RB-0027",
+      "old_dir": "pairs/RB-0027/old",
+      "new_dir": "pairs/RB-0027/new"
+    },
+    {
+      "pilot_id": "RB-0028",
+      "old_dir": "pairs/RB-0028/old",
+      "new_dir": "pairs/RB-0028/new"
+    },
+    {
+      "pilot_id": "RB-0029",
+      "old_dir": "pairs/RB-0029/old",
+      "new_dir": "pairs/RB-0029/new"
+    },
+    {
+      "pilot_id": "RB-0030",
+      "old_dir": "pairs/RB-0030/old",
+      "new_dir": "pairs/RB-0030/new"
+    }
+  ]
+}

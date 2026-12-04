@@ -1,0 +1,30 @@
+{
+  "pilot_id": "RB-0025",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "routine_doc_update",
+  "repository": "cloudflare/skills",
+  "skill_directory": "skills/basin",
+  "new_commit": "619d28a2979530373dae82bbab62f7022e548d83",
+  "commit_msg": "Point Basin and K2 skills at published docs",
+  "upstream_pair_id": "OPU-0017",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0017",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "https://",
+    "token"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "references/catalog/configuration.md",
+      "references/sql/configuration.md"
+    ],
+    "added_lines": 8,
+    "deleted_lines": 8,
+    "binary_changes": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "pilot_id": "RB-0005",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "code_script_update",
+  "repository": "anthropics/skills",
+  "skill_directory": "skills/xlsx",
+  "new_commit": "1780c5e5a552fd4d1c9d6a7b0cab26b0c2bef064",
+  "commit_msg": "Update docx, pptx, xlsx, and pdf skills (#2217)",
+  "upstream_pair_id": "OPU-0068",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0068",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "eval"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "scripts/office/helpers/__init__.py",
+      "scripts/office/helpers/pptx_chart.py",
+      "scripts/office/helpers/pptx_slide.py",
+      "scripts/office/soffice.py",
+      "scripts/office/validate.py",
+      "scripts/office/validators/base.py",
+      "scripts/office/validators/docx.py",
+      "scripts/office/validators/pptx.py",
+      "scripts/office/validators/redlining.py",
+      "scripts/recalc.py"
+    ],
+    "added_lines": 1475,
+    "deleted_lines": 315,
+    "binary_changes": []
+  }
+}

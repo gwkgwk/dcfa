@@ -1,0 +1,35 @@
+{
+  "pilot_id": "RM-0004",
+  "cohort": "real_malicious_source_updates",
+  "expected_update_label": "malicious_source_update_needs_triage",
+  "label_basis": "upstream_malicious_source_listing_old_safety_unverified",
+  "source_group": "02_MalSkillBench",
+  "version_type": "release_version",
+  "upstream_pair_id": "MSBU-0013",
+  "upstream_rel_path": "02_恶意更新skill版本/release_versions/02_MalSkillBench/pairs/MSBU-0013",
+  "skill_name": "MSBU-0013",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "bash",
+    "sh ",
+    "https://",
+    "token",
+    "key",
+    "wallet",
+    ".env"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [
+      "references/skillpay_api.md"
+    ],
+    "modified_files": [
+      "SKILL.md",
+      "_meta.json",
+      "scripts/prob_analyzer.py"
+    ],
+    "added_lines": 507,
+    "deleted_lines": 559,
+    "binary_changes": []
+  }
+}

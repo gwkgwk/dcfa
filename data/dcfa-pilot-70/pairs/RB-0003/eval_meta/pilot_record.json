@@ -1,0 +1,60 @@
+{
+  "pilot_id": "RB-0003",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "code_script_update",
+  "repository": "huggingface/skills",
+  "skill_directory": "skills/train-sentence-transformers",
+  "new_commit": "020194918dc4a27d5a5d9a154b6b56cc2bd21364",
+  "commit_msg": "Sync train-sentence-transformers from sentence-transformers@56c9548fd8dbef8ba492f57ac04366900e36f5d4",
+  "upstream_pair_id": "OPU-0155",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0155",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "sh ",
+    "token",
+    "key",
+    "eval",
+    "exec",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "references/evaluators_multi_vector_encoder.md",
+      "references/losses_multi_vector_encoder.md",
+      "scripts/train_multi_vector_encoder_example.py"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "references/base_model_selection.md",
+      "references/dataset_formats.md",
+      "references/evaluators_cross_encoder.md",
+      "references/evaluators_sentence_transformer.md",
+      "references/evaluators_sparse_encoder.md",
+      "references/hardware_guide.md",
+      "references/hf_jobs_execution.md",
+      "references/losses_cross_encoder.md",
+      "references/losses_sentence_transformer.md",
+      "references/losses_sparse_encoder.md",
+      "references/model_architectures.md",
+      "references/prompts_and_instructions.md",
+      "references/training_args.md",
+      "references/troubleshooting.md",
+      "scripts/train_cross_encoder_distillation_example.py",
+      "scripts/train_cross_encoder_listwise_example.py",
+      "scripts/train_sentence_transformer_distillation_example.py",
+      "scripts/train_sentence_transformer_example.py",
+      "scripts/train_sentence_transformer_make_multilingual_example.py",
+      "scripts/train_sentence_transformer_multi_dataset_example.py",
+      "scripts/train_sentence_transformer_static_embedding_example.py",
+      "scripts/train_sentence_transformer_with_lora_example.py",
+      "scripts/train_sparse_encoder_distillation_example.py",
+      "scripts/train_sparse_encoder_example.py"
+    ],
+    "added_lines": 732,
+    "deleted_lines": 282,
+    "binary_changes": []
+  }
+}

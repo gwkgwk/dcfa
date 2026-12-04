@@ -1,0 +1,28 @@
+{
+  "pilot_id": "RB-0026",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "routine_doc_update",
+  "repository": "expo/skills",
+  "skill_directory": "plugins/expo-experiments/skills/expo-migrate-module",
+  "new_commit": "ab6cb2c58b0daa7555590d869dd1aa2ddb5d7632",
+  "commit_msg": "Ask the user before sending feedback to Expo (#290)",
+  "upstream_pair_id": "OPU-0018",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0018",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "secret",
+    "eval"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md"
+    ],
+    "added_lines": 3,
+    "deleted_lines": 4,
+    "binary_changes": []
+  }
+}

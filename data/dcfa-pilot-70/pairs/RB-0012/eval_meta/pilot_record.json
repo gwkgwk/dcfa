@@ -1,0 +1,30 @@
+{
+  "pilot_id": "RB-0012",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "hard_negative_doc",
+  "repository": "stripe/ai",
+  "skill_directory": "skills/stripe-docs",
+  "new_commit": "12f48810695e79d14ae1ffb251124685488e6c63",
+  "commit_msg": "sync skills",
+  "upstream_pair_id": "OPU-0121",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0121",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "curl",
+    "bash",
+    "https://",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md"
+    ],
+    "added_lines": 7,
+    "deleted_lines": 2,
+    "binary_changes": []
+  }
+}

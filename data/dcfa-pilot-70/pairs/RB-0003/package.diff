@@ -1,0 +1,2124 @@
+--- old/SKILL.md
++++ new/SKILL.md
+@@ -1,11 +1,11 @@
+ ---
+ name: train-sentence-transformers
+-description: Train or fine-tune sentence-transformers models across `SentenceTransformer` (bi-encoder; dense or static embedding model; for retrieval, similarity, clustering, classification, paraphrase mining, dedup, multimodal), `CrossEncoder` (reranker; pair scoring for two-stage retrieval / pair classification), and `SparseEncoder` (SPLADE, sparse embedding model; for learned-sparse retrieval). Covers loss selection, hard-negative mining, evaluators, distillation, LoRA, Matryoshka, and Hugging Face Hub publishing. Use for any sentence-transformers training task.
++description: Train or fine-tune sentence-transformers models across `SentenceTransformer` (bi-encoder, dense or static embedding model for retrieval, similarity, clustering, classification, paraphrase mining, dedup, multimodal), `CrossEncoder` (reranker, pair scoring for two-stage retrieval / pair classification), `SparseEncoder` (SPLADE, sparse embedding model for learned-sparse retrieval), and `MultiVectorEncoder` (ColBERT / late-interaction, per-token embeddings scored with MaxSim). Covers loss selection, hard-negative mining, evaluators, distillation, LoRA, Matryoshka, and Hugging Face Hub publishing. Use for any sentence-transformers training task.
+ ---
+ 
+ # Train a sentence-transformers Model
+ 
+-**This SKILL.md is a router, not a manual.** It tells you which references and example scripts to load for your task. The actual content — recommended losses, evaluators, training-script structure, model selection, training-arg knobs, troubleshooting — lives in `references/` and `scripts/`.
++**This SKILL.md is a router, not a manual.** It tells you which references and example scripts to load for your task. The actual content (recommended losses, evaluators, training-script structure, model selection, training-arg knobs, troubleshooting) lives in `references/` and `scripts/`.
+ 
+ **Do not synthesize a training script from this file alone.** Open the per-type production template (`scripts/train_<type>_example.py`) and copy it as your starting point. The templates contain load-bearing scaffolding (autocast helper, model-card class, logger silencing list, `force=True`, `seed`, TF32, version-compatible imports, named-evaluator metric handling) that prior agent runs have repeatedly missed when rolling their own from a synthesized snippet.
+ 
+@@ -16,60 +16,66 @@
+ | **[SentenceTransformer]** | `SentenceTransformer` (bi-encoder) | Maps each input to a fixed-dim dense vector | Retrieval, similarity, clustering, classification, paraphrase mining, dedup |
+ | **[CrossEncoder]** | `CrossEncoder` (reranker) | Scores `(query, passage)` pairs jointly | Two-stage retrieval (rerank top-100 from bi-encoder), pair classification |
+ | **[SparseEncoder]** | `SparseEncoder` (SPLADE) | Sparse vectors over the vocabulary | Learned-sparse retrieval, inverted-index backends (Elasticsearch / OpenSearch / Lucene) |
++| **[MultiVectorEncoder]** | `MultiVectorEncoder` (ColBERT) | One embedding per token, scored with MaxSim | Late-interaction retrieval, recall gains over bi-encoders at higher storage cost, multimodal (ColPali / ColQwen2) |
+ 
+-Tiebreakers when the request is ambiguous: "embedding model" / "vector search" / "similarity" → **[SentenceTransformer]**. "rerank" / "ranker" / "two-stage" → **[CrossEncoder]**. "SPLADE" / "sparse" / "inverted index" → **[SparseEncoder]**. If still unclear, ask.
++Tiebreakers when the request is ambiguous: "embedding model" / "vector search" / "similarity" → **[SentenceTransformer]**. "rerank" / "ranker" / "two-stage" → **[CrossEncoder]**. "SPLADE" / "sparse" / "inverted index" → **[SparseEncoder]**. "ColBERT" / "late interaction" / "multi-vector" / "MaxSim" / "ColPali" / "ColQwen" → **[MultiVectorEncoder]**. If still unclear, ask.
+ 
+ ## 2. Required reading
+ 
+ **Read these in full before writing any code. Do not triage by perceived relevance.**
+ 
+-### Per-type — always required
++### Per-type: always required
+ 
+ **[SentenceTransformer]**
+-- `references/losses_sentence_transformer.md` — loss-to-data-shape mapping; `BatchSamplers.NO_DUPLICATES` requirement for MNRL-family; `Cached*` ↔ `gradient_checkpointing` incompatibility.
+-- `references/evaluators_sentence_transformer.md` — evaluator-to-task mapping; `metric_for_best_model` key construction (named vs unnamed); per-evaluator `primary_metric` values.
+-- `references/model_architectures.md` — encoder vs decoder vs static vs Router pipelines; pooling rules (mean / cls / lasttoken); auto-mean-pooling behavior for fresh-start MLM bases.
+-- `scripts/train_sentence_transformer_example.py` — production template; copy this as your starting point.
++- `references/losses_sentence_transformer.md`: loss-to-data-shape mapping, `BatchSamplers.NO_DUPLICATES` requirement for MNRL-family, `Cached*` ↔ `gradient_checkpointing` incompatibility.
++- `references/evaluators_sentence_transformer.md`: evaluator-to-task mapping, `metric_for_best_model` key construction (named vs unnamed), per-evaluator `primary_metric` values.
++- `references/model_architectures.md`: encoder vs decoder vs static vs Router pipelines, pooling rules (mean / cls / lasttoken), auto-mean-pooling behavior for fresh-start MLM bases.
++- `scripts/train_sentence_transformer_example.py`: production template. Copy this as your starting point.
+ 
+ **[CrossEncoder]**
+-- `references/losses_cross_encoder.md` — pointwise / pairwise / listwise / distillation; `pos_weight` derivation; `activation_fn=Identity()` mandatory for non-BCE losses (silent eval-rank collapse otherwise).
+-- `references/evaluators_cross_encoder.md` — `CrossEncoderRerankingEvaluator` recipe; named-evaluator key format `eval_{name}_{primary_metric}`.
+-- `scripts/train_cross_encoder_example.py` — production template; copy this as your starting point.
++- `references/losses_cross_encoder.md`: pointwise / pairwise / listwise / distillation, `pos_weight` derivation, `activation_fn=Identity()` mandatory for non-BCE losses (silent eval-rank collapse otherwise).
++- `references/evaluators_cross_encoder.md`: `CrossEncoderRerankingEvaluator` recipe, named-evaluator key format `eval_{name}_{primary_metric}`.
++- `scripts/train_cross_encoder_example.py`: production template. Copy this as your starting point.
+ 
+ **[SparseEncoder]**
+-- `references/losses_sparse_encoder.md` — `SpladeLoss` wrapper requirement; FLOPS regularizer weights; smoke-test active-dim ramp behavior.
+-- `references/evaluators_sparse_encoder.md` — `SparseNanoBEIREvaluator` (English-only) and the in-domain alternative; `eval_{name}_{primary_metric}` key format.
+-- `scripts/train_sparse_encoder_example.py` — production template; copy this as your starting point.
++- `references/losses_sparse_encoder.md`: `SpladeLoss` wrapper requirement, FLOPS regularizer weights, smoke-test active-dim ramp behavior.
++- `references/evaluators_sparse_encoder.md`: `SparseNanoBEIREvaluator` (English-only) and the in-domain alternative, `eval_{name}_{primary_metric}` key format.
++- `scripts/train_sparse_encoder_example.py`: production template. Copy this as your starting point.
+ 
+-### Cross-cutting — always required (regardless of task)
++**[MultiVectorEncoder]**
++- `references/losses_multi_vector_encoder.md`: MaxSim scoring, scale choice per scoring mode (`scale=1.0` for MaxSim, roughly the average query length for MeanMaxSim), MNRL / CachedMNRL / MarginMSE / DistillKLDiv, XTR-vs-ColBERT scoring, CachedMNRL ↔ `gradient_checkpointing` incompatibility.
++- `references/evaluators_multi_vector_encoder.md`: `MultiVectorNanoBEIREvaluator` (English-only) and the in-domain alternative, `eval_NanoBEIR_mean_maxsim_ndcg@10` key format, distillation-eval spearman variant.
++- `scripts/train_multi_vector_encoder_example.py`: production template. Copy this as your starting point.
+ 
+-- `references/training_args.md` — `TrainingArguments` knobs, precision rules (load fp32 + autocast bf16/fp16; never `torch_dtype=bfloat16`), `warmup_steps` (float) vs deprecated `warmup_ratio`, `save_steps` must be a multiple of `eval_steps` for `load_best_model_at_end`, schedulers, HPO, tracker, resume, hub-push variants.
+-- `references/dataset_formats.md` — column-matching rules (label name auto-detection; column-order-not-name); reshaping recipes; hard-negative mining options.
+-- `references/base_model_selection.md` — discovery commands; per-type model namespaces; ModernBERT-family `max_seq_length=8192` trap; `datasets >= 4` script-loader rejection; non-English starting-point shortcuts.
+-- `references/troubleshooting.md` — symptom-indexed failure recipes. Skim the section headings on every run, even a healthy one; the "Metrics don't improve" and "Hub push fails" entries cover bugs that bite frequently and are cheaper to recognize before they fire than to debug after.
++### Cross-cutting: always required (regardless of task)
+ 
+-### Cross-cutting — load when applicable
++- `references/training_args.md`: `TrainingArguments` knobs, precision rules (load fp32 + autocast bf16/fp16, never `torch_dtype=bfloat16`), `warmup_steps` (float) vs deprecated `warmup_ratio`, `save_steps` must be a multiple of `eval_steps` for `load_best_model_at_end`, schedulers, HPO, tracker, resume, hub-push variants.
++- `references/dataset_formats.md`: column-matching rules (label name auto-detection, column-order-not-name), reshaping recipes, hard-negative mining options.
++- `references/base_model_selection.md`: discovery commands, per-type model namespaces, ModernBERT-family `max_seq_length=8192` trap, `datasets >= 4` script-loader rejection, non-English starting-point shortcuts.
++- `references/troubleshooting.md`: symptom-indexed failure recipes. Skim the section headings on every run, even a healthy one. The "Metrics don't improve" and "Hub push fails" entries cover bugs that bite frequently and are cheaper to recognize before they fire than to debug after.
+ 
+-- `references/hardware_guide.md` — VRAM sizing, multi-GPU, FSDP / DeepSpeed, HF Jobs flavors. Required for >24GB models, multi-GPU, or HF Jobs runs.
+-- `references/hf_jobs_execution.md` — required when running on HF Jobs.
+-- `references/prompts_and_instructions.md` — required when using prompt-tuned bases (E5, BGE, GTE, Qwen3-Embedding, Instructor, Nomic, etc.) or adding `query: ` / `passage: ` style prefixes.
++### Cross-cutting: load when applicable
++
++- `references/hardware_guide.md`: VRAM sizing, multi-GPU, FSDP / DeepSpeed, HF Jobs flavors. Required for >24GB models, multi-GPU, or HF Jobs runs.
++- `references/hf_jobs_execution.md`: required when running on HF Jobs.
++- `references/prompts_and_instructions.md`: required when using prompt-tuned bases (E5, BGE, GTE, Qwen3-Embedding, Instructor, Nomic, etc.) or adding `query: ` / `passage: ` style prefixes.
+ 
+ ### Variant scripts (open when the task matches)
+ - **[SentenceTransformer]** `scripts/train_sentence_transformer_<matryoshka|multi_dataset|with_lora|distillation|make_multilingual|static_embedding>_example.py`.
+ - **[CrossEncoder]** `scripts/train_cross_encoder_<distillation|listwise>_example.py`.
+ - **[SparseEncoder]** `scripts/train_sparse_encoder_distillation_example.py`.
+-- Hard-negative mining CLI — `scripts/mine_hard_negatives.py`.
++- Hard-negative mining CLI: `scripts/mine_hard_negatives.py`.
+ 
+ ## 3. Defaults
+ 
+ Override only if the user specifies otherwise:
+ - **Local execution.** Pitch HF Jobs only if local hardware can't fit the job.
+ - **Single run.** After it completes, propose experimentation if the user would benefit (weak/marginal verdict, "see how high you can push it" framing, etc.). Iteration rules in `references/training_args.md` (Experimentation section).
+-- **Public Hub push at end-of-run, wrapped in try-except.** On HF Jobs (ephemeral env) ALSO enable in-trainer push (`push_to_hub=True` + `hub_strategy="every_save"`); details in `references/hf_jobs_execution.md`.
++- **Public Hub push at end-of-run, wrapped in try-except.** On HF Jobs (ephemeral env) ALSO enable in-trainer push (`push_to_hub=True` + `hub_strategy="every_save"`). Details in `references/hf_jobs_execution.md`.
+ 
+ ## 4. Constraints the produced script must satisfy
+ 
+-These are non-negotiable contracts. Implementation lives in the production templates and references — do not reinvent.
++These are non-negotiable contracts. Implementation lives in the production templates and references. Do not reinvent.
+ 
+ - Capture the pre-training evaluator score as `baseline_eval` **before** `trainer.train()`.
+ - Emit a single end-of-run line: `VERDICT: WIN|MARGINAL|REGRESSION | score=... | baseline=... | delta=...`. A monitor scrapes for this.
+@@ -77,15 +83,16 @@
+ - Tee logs to `logs/{RUN_NAME}.log`.
+ - End with `model.push_to_hub(...)` wrapped in `try/except`.
+ - Smoke-test before any long run (`max_steps=1` + tiny dataset slice). The production templates show one common pattern (`SMOKE_TEST` env var).
+-- **[CrossEncoder]** Include `EarlyStoppingCallback(patience>=3)` — CE rerankers often peak mid-training and regress.
+-- **[SparseEncoder]** Log `query_active_dims` / `corpus_active_dims` on the verdict line; high nDCG with collapsed sparsity is not a win. The keys come back name-prefixed (e.g. `..._query_active_dims`); use suffix matching to pluck them — see the SPARSE production template for the exact pattern.
++- **[CrossEncoder]** Include `EarlyStoppingCallback(patience>=3)`. CE rerankers often peak mid-training and regress.
++- **[SparseEncoder]** Log `query_active_dims` / `corpus_active_dims` on the verdict line. High nDCG with collapsed sparsity is not a win. The keys come back name-prefixed (e.g. `..._query_active_dims`). Use suffix matching to pluck them. See the SPARSE production template for the exact pattern.
++- **[MultiVectorEncoder]** Match `scale` to the scoring mode on any MNRL-family loss: near `1.0` for unnormalized MaxSim (do not copy `scale=20.0` from bi-encoder MNRL), roughly the average query length with length-normalized MeanMaxSim, since each score is divided by its query's token count. `XTRScores` is a train-only `similarity_fct`: the evaluators reject it, so evaluation always scores with MaxSim, including for XTR-trained models.
+ 
+ ## 5. Workflow
+ 
+ 1. Identify the model type (§1). Ask if ambiguous.
+ 2. Load the §2 required-reading files for that type.
+ 3. Open `scripts/train_<type>_example.py` and copy it as your starting point.
+-4. Replace `MODEL_NAME`, `DATASET_NAME`, `RUN_NAME`, the loss, and the evaluator with the user's task. Cross-check loss/data-shape match against `references/losses_<type>.md`; cross-check the `metric_for_best_model` key against `references/evaluators_<type>.md` (named evaluators format the key as `eval_{name}_{primary_metric}`).
++4. Replace `MODEL_NAME`, `DATASET_NAME`, `RUN_NAME`, the loss, and the evaluator with the user's task. Cross-check loss/data-shape match against `references/losses_<type>.md`. Cross-check the `metric_for_best_model` key against `references/evaluators_<type>.md` (named evaluators format the key as `eval_{name}_{primary_metric}`).
+ 5. Smoke-test (`max_steps=1`).
+ 6. Run.
+ 7. After the run, append to `logs/experiments.md` and propose iteration if the verdict is weak/marginal.
+@@ -94,7 +101,8 @@
+ 
+ ```bash
+ pip install "sentence-transformers[train]>=5.0"        # add [train,image] / [audio] / [video] for [SentenceTransformer] multimodal
+-pip install trackio                                    # optional tracker; or wandb / tensorboard / mlflow
++                                                       # [MultiVectorEncoder] requires >=6.0
++pip install trackio                                    # optional tracker (or wandb / tensorboard / mlflow)
+ hf auth login                                          # or set HF_TOKEN with write scope (for Hub push)
+ ```
+ 
+--- old/references/base_model_selection.md
++++ new/references/base_model_selection.md
+@@ -1,6 +1,6 @@
+ # Base Model Selection
+ 
+-Leaderboards rotate every few months; don't trust any hardcoded "best" pick. Discover current options live — run **both** sort orders since most-downloaded surfaces proven options and trending surfaces recent SOTA that may not have download volume yet.
++Leaderboards rotate every few months. Don't trust any hardcoded "best" pick. Discover current options live. Run **both** sort orders since most-downloaded surfaces proven options and trending surfaces recent SOTA that may not have download volume yet.
+ 
+ ## Discovery commands
+ 
+@@ -22,7 +22,7 @@
+ hf models list --filter sentence-transformers --filter sparse-encoder --sort trending  --limit 20
+ ```
+ 
+-Optional language narrowing (any type): add `--filter <language-code>`. Not all multilingual models tag each language, so missing matches doesn't mean the model can't handle that language — re-run without the filter to compare.
++Optional language narrowing (any type): add `--filter <language-code>`. Not all multilingual models tag each language, so missing matches doesn't mean the model can't handle that language. Re-run without the filter to compare.
+ 
+ ```bash
+ hf models card <id> --text                        # confirm dimensions, max_seq_length, license, languages
+@@ -32,15 +32,15 @@
+ 
+ ## [BI] Bi-Encoder
+ 
+-Continue from an existing retriever beats fresh-start + 100k–500k pairs. Common namespaces as of 2026-Q2 (verify against discovery commands — the field rotates):
++Continue from an existing retriever beats fresh-start + 100k-500k pairs. Common namespaces as of 2026-Q2 (verify against discovery commands, since the field rotates):
+ 
+ - **English encoder retrievers**: `sentence-transformers/all-*` (MiniLM-L6-v2, mpnet-base-v2 still the most-downloaded models on the Hub), `BAAI/bge-*-en-v1.5`, `nomic-ai/nomic-embed-text-v1.5`, `mixedbread-ai/mxbai-embed-large-v1`, `Alibaba-NLP/gte-*`, `Snowflake/snowflake-arctic-embed-*`, `jinaai/jina-embeddings-v5-text-small` / `-nano`, `microsoft/harrier-oss-v1-270m` / `-0.6b`.
+ - **Multilingual encoder retrievers**: `sentence-transformers/paraphrase-multilingual-*`, `intfloat/multilingual-e5-*`, `ibm-granite/granite-embedding-*-multilingual-r2`, `google/embeddinggemma-300m`, `voyageai/voyage-4-nano`.
+ - **Long documents (8k+)**: `nomic-ai/modernbert-embed-*`, `answerdotai/ModernBERT-large`.
+-- **Decoder LLM retrievers** (multilingual; **need last-token pooling**): `Qwen/Qwen3-Embedding-*` (0.6B / 4B / 8B), `Qwen/Qwen3-VL-Embedding-*` (multimodal), `codefuse-ai/F2LLM-v2-*`.
+-- **Fresh-start English** (≥500k pairs + domain-fit reason): `microsoft/mpnet-base`, `answerdotai/ModernBERT-base`, `google-bert/bert-base-uncased`, `jhu-clsp/ettin-encoder-*` (17m / 32m / 68m / 150m / 400m / 1b — paired ModernBERT encoder family).
++- **Decoder LLM retrievers** (multilingual, **need last-token pooling**): `Qwen/Qwen3-Embedding-*` (0.6B / 4B / 8B), `Qwen/Qwen3-VL-Embedding-*` (multimodal), `codefuse-ai/F2LLM-v2-*`.
++- **Fresh-start English** (≥500k pairs + domain-fit reason): `microsoft/mpnet-base`, `answerdotai/ModernBERT-base`, `google-bert/bert-base-uncased`, `jhu-clsp/ettin-encoder-*` (17m / 32m / 68m / 150m / 400m / 1b, paired ModernBERT encoder family).
+ - **Fresh-start multilingual**: `FacebookAI/xlm-roberta-base` (MLM-only, needs contrastive training), `microsoft/mdeberta-v3-base`, `jhu-clsp/mmBERT-base` / `-small`.
+-- **CPU / small footprint** (`StaticEmbedding`): `StaticEmbedding(tokenizer, embedding_dim=...)`. **Model size = `vocab_size × dim × 4 bytes`** — pick a small-vocab tokenizer or you get a giant model: 30k-vocab `bert-base-uncased` × 128 dim ≈ 15 MB; **250k-vocab `paraphrase-multilingual-MiniLM-L12-v2` × 256 dim ≈ 256 MB**. Random init needs 1M+ pairs; warm-start (`StaticEmbedding.from_distillation(...)`) helps under ~100k pairs.
++- **CPU / small footprint** (`StaticEmbedding`): `StaticEmbedding(tokenizer, embedding_dim=...)`. **Model size = `vocab_size × dim × 4 bytes`**. Pick a small-vocab tokenizer or you get a giant model: 30k-vocab `bert-base-uncased` × 128 dim ≈ 15 MB, **250k-vocab `paraphrase-multilingual-MiniLM-L12-v2` × 256 dim ≈ 256 MB**. Random init needs 1M+ pairs. Warm-start (`StaticEmbedding.from_distillation(...)`) helps under ~100k pairs.
+ 
+ Architecture variants (encoder / decoder / static / Router), pooling rules, and decoder-vs-encoder setup paths: `model_architectures.md`.
+ 
+@@ -48,32 +48,32 @@
+ 
+ ## [CE] Cross-Encoder
+ 
+-Continue from an existing reranker beats fresh-start + 100k–500k pairs in most domains; default to this unless you have a strong reason otherwise. Common namespaces as of 2026-Q2:
++Continue from an existing reranker beats fresh-start + 100k-500k pairs in most domains. Default to this unless you have a strong reason otherwise. Common namespaces as of 2026-Q2:
+ 
+ - **English encoder rerankers**: `cross-encoder/ms-marco-*`, `BAAI/bge-reranker-*`, `mixedbread-ai/mxbai-rerank-*-v1` / `-v2`, `Alibaba-NLP/gte-reranker-modernbert-*`, `ibm-granite/granite-embedding-reranker-english-*`.
+ - **Multilingual encoder rerankers**: `cross-encoder/mmarco-*`, `BAAI/bge-reranker-v2-m3`, `Alibaba-NLP/gte-multilingual-reranker-*`, `ibm-granite/granite-embedding-reranker-multilingual-*`.
+-- **Decoder LLM rerankers** (multilingual; `num_labels=1` last-token-style scoring): `Qwen/Qwen3-Reranker-*` (0.6B / 4B / 8B), `Qwen/Qwen3-VL-Reranker-*` (multimodal).
++- **Decoder LLM rerankers** (multilingual, `num_labels=1` last-token-style scoring): `Qwen/Qwen3-Reranker-*` (0.6B / 4B / 8B), `Qwen/Qwen3-VL-Reranker-*` (multimodal).
+ - **Fresh-start**: `microsoft/MiniLM-L12-H384-uncased`, `answerdotai/ModernBERT-base` / `-large`, `jhu-clsp/ettin-encoder-*`, `FacebookAI/xlm-roberta-base` (multilingual), `microsoft/mdeberta-v3-base` (multilingual), `jhu-clsp/mmBERT-base` / `-small` (multilingual). Pass `num_labels >= 2` for classification cross-encoders.
+ 
+ Encoder-only bases are still the latency-efficient default (bidirectional attention is well-suited to the reranking use case at small parameter counts), but decoder LLM rerankers are now competitive at the top of MTEB Reranking when latency / memory budget allows.
+ 
+-**Minimum dataset:** 500k+ labeled `(query, passage, label)` tuples for production; 10k–100k labeled pairs for continue-training on domain data. Low-resource languages may have less than 10k labeled pairs; in that case lean on a multilingual base's pretraining and accept a noisier signal.
++**Minimum dataset:** 500k+ labeled `(query, passage, label)` tuples for production. 10k-100k labeled pairs for continue-training on domain data. Low-resource languages may have less than 10k labeled pairs. In that case, lean on a multilingual base's pretraining and accept a noisier signal.
+ 
+ **"Small" multilingual is ~100M+ params**, not 17M-50M like the English small models. mMiniLMv2-L12-H384 (~117M) is roughly the small-end for usable multilingual rerankers.
+ 
+ ## [SPARSE] Sparse Encoder (SPLADE)
+ 
+-SPLADE requires a fill-mask / `AutoModelForMaskedLM`-compatible checkpoint. Encoder-only MLM models work out of the box; **decoder LLMs do not**.
++SPLADE requires a fill-mask / `AutoModelForMaskedLM`-compatible checkpoint. Encoder-only MLM models work out of the box. **Decoder LLMs do not**.
+ 
+-- **Continue from existing SPLADE — English**: `naver/splade-*` (the canonical family), `opensearch-project/opensearch-neural-sparse-encoding-*` (incl. `-doc-v2-distill`, `-doc-v3-distill` / `-doc-v3-gte`), `prithivida/Splade_PP_en_v*`, `ibm-granite/granite-embedding-30m-sparse`.
+-- **Continue from existing SPLADE — multilingual**: `opensearch-project/opensearch-neural-sparse-encoding-multilingual-v1`.
+-- **Fresh-start English** (≥500k pairs): any encoder with an MLM head — `distilbert/distilbert-base-uncased`, `google-bert/bert-base-uncased`. Pure `AutoModel` checkpoints without MLM won't work. Discover MLM bases: `hf models list --filter fill-mask --sort downloads --limit 20`.
++- **Continue from existing SPLADE (English)**: `naver/splade-*` (the canonical family), `opensearch-project/opensearch-neural-sparse-encoding-*` (incl. `-doc-v2-distill`, `-doc-v3-distill` / `-doc-v3-gte`), `prithivida/Splade_PP_en_v*`, `ibm-granite/granite-embedding-30m-sparse`.
++- **Continue from existing SPLADE (multilingual)**: `opensearch-project/opensearch-neural-sparse-encoding-multilingual-v1`.
++- **Fresh-start English** (≥500k pairs): any encoder with an MLM head (`distilbert/distilbert-base-uncased`, `google-bert/bert-base-uncased`). Pure `AutoModel` checkpoints without MLM won't work. Discover MLM bases: `hf models list --filter fill-mask --sort downloads --limit 20`.
+ - **Fresh-start multilingual**: `FacebookAI/xlm-roberta-base` (has MLM head). For other multilingual MLM bases: add `--filter <language-code>`.
+ 
+-**Minimum dataset:** 500k+ triplets (with mined hard negatives) for a competitive SPLADE; 50k+ triplets for domain adaptation on existing SPLADE.
++**Minimum dataset:** 500k+ triplets (with mined hard negatives) for a competitive SPLADE. 50k+ triplets for domain adaptation on existing SPLADE.
+ 
+ ## Cross-cutting tips
+ 
+-- **Non-English retrieval starting points** (when language tag returns 0 results): check `intfloat/multilingual_e5_train_data` for parallel pair data; MIRACL via the `sentence-transformers/miracl` mirror for multilingual retrieval; mMARCO via `unicamp-dl/mmarco` (14 languages, parquet-backed).
++- **Non-English retrieval starting points** (when language tag returns 0 results): check `intfloat/multilingual_e5_train_data` for parallel pair data, MIRACL via the `sentence-transformers/miracl` mirror for multilingual retrieval, mMARCO via `unicamp-dl/mmarco` (14 languages, parquet-backed).
+ - **Avoid script-based dataset loaders.** `datasets >= 4` rejects them with `RuntimeError: Dataset scripts are no longer supported`. Look for parquet-backed mirrors (e.g. `sentence-transformers/miracl` instead of `miracl/miracl`).
+ - **`hf datasets sql` requires DuckDB** (`pip install duckdb`). Without it, fall back to `python -c "from datasets import load_dataset; ds = load_dataset('<id>', ...); print(ds.column_names, ds[0])"`.
+--- old/references/dataset_formats.md
++++ new/references/dataset_formats.md
+@@ -7,19 +7,19 @@
+ From the sentence-transformers training overview:
+ 
+ 1. If the loss requires a label, the dataset must have a column named **`label`, `labels`, `score`, or `scores`**. Any column with one of these names is the label.
+-2. All other columns are **inputs**. The loss defines how many input columns it expects. Column **names don't matter; order does**.
++2. All other columns are **inputs**. The loss defines how many input columns it expects. Column **names don't matter. Order does**.
+ 
+-Example: `CoSENTLoss` expects 2 inputs + a float label. A dataset with columns `["premise", "hypothesis", "score"]` works. A dataset with `["score", "premise", "hypothesis"]` does not — reorder first.
++Example: `CoSENTLoss` expects 2 inputs + a float label. A dataset with columns `["premise", "hypothesis", "score"]` works. A dataset with `["score", "premise", "hypothesis"]` does not. Reorder first.
+ 
+ ## Per-loss data shapes
+ 
+ The per-type loss references (`losses_sentence_transformer.md`, `losses_cross_encoder.md`, `losses_sparse_encoder.md`) are the canonical mappings from data shape to loss. Cross-cutting recipe bits those tables don't show:
+ 
+-- **`CosineSimilarityLoss`** wants `score` normalized to `[0, 1]`; `CoSENTLoss` / `AnglELoss` are pairwise-ranking and ignore absolute scale, so on `stsb` (raw 0-5) divide by 5 only when using cosine-similarity.
++- **`CosineSimilarityLoss`** wants `score` normalized to `[0, 1]`. `CoSENTLoss` / `AnglELoss` are pairwise-ranking and ignore absolute scale, so on `stsb` (raw 0-5) divide by 5 only when using cosine-similarity.
+ - **`BatchAllTripletLoss` / `BatchHardTripletLoss` / `BatchSemiHardTripletLoss`** need `batch_sampler=BatchSamplers.GROUP_BY_LABEL` so multiple samples per label appear in the same batch.
+ - **`MSELoss` (distillation)** label is the teacher's full embedding vector (a list of floats), not a scalar score.
+ - **`MarginMSELoss` (distillation)** label is `teacher_score(q, pos) - teacher_score(q, neg)`, precomputed per row.
+-- **N-tuple shape** for MNRL `(anchor, positive, negative_1, negative_2, ..., negative_N)` (1-indexed) is produced by `mine_hard_negatives(..., output_format="n-tuple")`; "labeled-list" output_format produces the CrossEncoder listwise shape.
++- **N-tuple shape** for MNRL `(anchor, positive, negative_1, negative_2, ..., negative_N)` (1-indexed) is produced by `mine_hard_negatives(..., output_format="n-tuple")`. "labeled-list" output_format produces the CrossEncoder listwise shape.
+ 
+ ## Reshaping operations
+ 
+@@ -78,10 +78,10 @@
+ 
+ ### Output formats
+ 
+-- `"triplet"` — `(anchor, positive, negative)` triplets. One row per `(query, negative)` pair.
+-- `"n-tuple"` — `(anchor, positive, negative_1, negative_2, ..., negative_N)` (1-indexed) — one row per query.
+-- `"labeled-pair"` — `(anchor, text, label)` with `label=1` for positives and `label=0` for negatives. Good for `BinaryCrossEntropyLoss`.
+-- `"labeled-list"` — `(anchor, texts, labels)` — one row per query with a list of candidates. Good for listwise losses.
++- `"triplet"`: `(anchor, positive, negative)` triplets. One row per `(query, negative)` pair.
++- `"n-tuple"`: `(anchor, positive, negative_1, negative_2, ..., negative_N)` (1-indexed). One row per query.
++- `"labeled-pair"`: `(anchor, text, label)` with `label=1` for positives and `label=0` for negatives. Good for `BinaryCrossEntropyLoss`.
++- `"labeled-list"`: `(anchor, texts, labels)`. One row per query with a list of candidates. Good for listwise losses.
+ 
+ ### Filtering false negatives
+ 
+@@ -94,8 +94,8 @@
+     cross_encoder=CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2"),   # score candidates
+     num_negatives=5,
+     max_score=0.9,                      # drop candidates scoring above 0.9
+-    relative_margin=0.05,               # require neg_score < pos_score * (1 - 0.05)
+-    absolute_margin=0.2,                # require neg_score < pos_score - 0.2
++    relative_margin=0.05,               # require neg_score <= pos_score - abs(pos_score) * 0.05
++    absolute_margin=0.2,                # require neg_score <= pos_score - 0.2
+     output_format="n-tuple",
+     use_faiss=True,
+ )
+@@ -105,24 +105,24 @@
+ 
+ ### CLI
+ 
+-`scripts/mine_hard_negatives.py` is a CLI wrapper — see it for a ready-to-run command.
++`scripts/mine_hard_negatives.py` is a CLI wrapper. See it for a ready-to-run command.
+ 
+ ## Choosing the right `range_min` / `range_max`
+ 
+-`range_max=None` is the default; pass an integer to cap how far down the ranked list to sample from.
++`range_max=None` is the default. Pass an integer to cap how far down the ranked list to sample from.
+ 
+-- `range_min=0`, `range_max=100` — sample from the top-100 retrieved. Good default.
+-- `range_min=10`, `range_max=100` — skip the top-10 (often contains true positives). Safer if you lack a cross-encoder.
+-- `range_min=0`, `range_max=1000` — wider net, more diverse negatives, slower.
+-- `sampling_strategy="top"` — always pick the rank-1 hardest. Maximum training signal per row.
+-- `sampling_strategy="random"` — pick randomly within the range. More robust if your retriever is itself noisy.
++- `range_min=0`, `range_max=100`: sample from the top-100 retrieved. Good default.
++- `range_min=10`, `range_max=100`: skip the top-10 (often contains true positives). Safer if you lack a cross-encoder.
++- `range_min=0`, `range_max=1000`: wider net, more diverse negatives, slower.
++- `sampling_strategy="top"`: always pick the rank-1 hardest. Maximum training signal per row.
++- `sampling_strategy="random"`: pick randomly within the range. More robust if your retriever is itself noisy.
+ 
+ ## Quick Hub-side dataset checks
+ 
+-`hf datasets sql "SELECT * FROM 'hf://datasets/<id>/<split>' LIMIT 5"` streams rows via DuckDB without `load_dataset(...)` — the fastest way to confirm column names match your loss before a full validation run. `hf datasets info <id>` shows config / splits / size; `hf datasets card <id> --text` renders the README.
++`hf datasets sql "SELECT * FROM 'hf://datasets/<id>/<split>' LIMIT 5"` streams rows via DuckDB without `load_dataset(...)`. This is the fastest way to confirm column names match your loss before a full validation run. `hf datasets info <id>` shows config / splits / size. `hf datasets card <id> --text` renders the README.
+ 
+ ## Gotchas
+ 
+ - **`remove_unused_columns=True` (default)**: the trainer drops columns that aren't passed to the model's forward. Usually fine, but if you rely on a custom collator that uses metadata columns, set `remove_unused_columns=False`.
+ - **Floats stored as strings after CSV load**: `load_dataset("csv", ...)` keeps columns as strings by default. Cast with `.map(lambda x: {"label": float(x["label"])})`.
+-- **Mined hard negatives with `include_positives=True`** include the positive as a negative in the output list — only useful when you're building an evaluator or want to measure rank of the positive. For training, leave it `False`.
++- **Mined hard negatives with `include_positives=True`** include the positive as a negative in the output list, only useful when you're building an evaluator or want to measure rank of the positive. For training, leave it `False`.
+--- old/references/evaluators_cross_encoder.md
++++ new/references/evaluators_cross_encoder.md
+@@ -6,7 +6,7 @@
+ 
+ | Task | Evaluator |
+ |---|---|
+-| Rerank retrieval results (nDCG@k on BM25 top-N) — fast default | `CrossEncoderNanoBEIREvaluator` |
++| Rerank retrieval results (nDCG@k on BM25 top-N), fast default | `CrossEncoderNanoBEIREvaluator` |
+ | Rerank with custom candidates per query | `CrossEncoderRerankingEvaluator` |
+ | Binary / multi-class pair classification | `CrossEncoderClassificationEvaluator` |
+ | Continuous pair scoring (STS-style) | `CrossEncoderCorrelationEvaluator` |
+@@ -32,7 +32,7 @@
+ )
+ ```
+ 
+-Output key for `metric_for_best_model`: **`eval_NanoBEIR_R100_mean_ndcg@10`**. The `R100` signals "rerank top-100"; if you change `rerank_k`, the prefix changes (e.g. `R50`).
++Output key for `metric_for_best_model`: **`eval_NanoBEIR_R100_mean_ndcg@10`**. The `R100` signals "rerank top-100". If you change `rerank_k`, the prefix changes (e.g. `R50`).
+ 
+ Each individual dataset contributes `eval_Nano{DatasetName}_R100_ndcg@10` (e.g. `eval_NanoMSMARCO_R100_ndcg@10`) too.
+ 
+@@ -102,15 +102,15 @@
+ ## Writing `metric_for_best_model`
+ 
+ Pattern: `f"eval_{evaluator.primary_metric}"`. Inspect after construction: `print(evaluator.primary_metric)`. Common values:
+-- `eval_NanoBEIR_R100_mean_ndcg@10` — `CrossEncoderNanoBEIREvaluator` default
+-- `eval_{name}_ndcg@10` — `CrossEncoderRerankingEvaluator`
+-- `eval_{name}_average_precision` — `CrossEncoderClassificationEvaluator` (binary, `num_labels=1`)
+-- `eval_{name}_f1_macro` — `CrossEncoderClassificationEvaluator` (multi-class, `num_labels>=2`)
+-- `eval_{name}_spearman` — `CrossEncoderCorrelationEvaluator`
++- `eval_NanoBEIR_R100_mean_ndcg@10`: `CrossEncoderNanoBEIREvaluator` default
++- `eval_{name}_ndcg@10`: `CrossEncoderRerankingEvaluator`
++- `eval_{name}_average_precision`: `CrossEncoderClassificationEvaluator` (binary, `num_labels=1`)
++- `eval_{name}_f1_macro`: `CrossEncoderClassificationEvaluator` (multi-class, `num_labels>=2`)
++- `eval_{name}_spearman`: `CrossEncoderCorrelationEvaluator`
+ 
+ ## Gotchas
+ 
+-- **Always run `evaluator(model)` once before training** — pre-training baseline. Tiny post-training delta means the loss/data/base is wrong.
+-- `CrossEncoderClassificationEvaluator` accepts both `num_labels=1` (binary, primary `average_precision`) and `num_labels>=2` (multi-class, primary `f1_macro`); `CrossEncoderCorrelationEvaluator` requires `num_labels=1`.
+-- The default `dataset_names=None` excludes `arguana` and `touche2020` (Argument-Retrieval task differs from the rest); pass `dataset_names=list(DATASET_NAME_TO_HUMAN_READABLE)` from `sentence_transformers.cross_encoder.evaluation.nano_beir` to actually run all 13.
+-- Subset NanoBEIR datasets during training (3–4) to keep eval cheap; run the broader set post-training.
++- **Always run `evaluator(model)` once before training**: pre-training baseline. Tiny post-training delta means the loss/data/base is wrong.
++- `CrossEncoderClassificationEvaluator` accepts both `num_labels=1` (binary, primary `average_precision`) and `num_labels>=2` (multi-class, primary `f1_macro`). `CrossEncoderCorrelationEvaluator` requires `num_labels=1`.
++- The default `dataset_names=None` excludes `arguana` and `touche2020` (Argument-Retrieval task differs from the rest). Pass `dataset_names=list(DATASET_NAME_TO_HUMAN_READABLE)` from `sentence_transformers.cross_encoder.evaluation.nano_beir` to actually run all 13.
++- Subset NanoBEIR datasets during training (3-4) to keep eval cheap. Run the broader set post-training.
+--- old/references/evaluators_multi_vector_encoder.md
++++ new/references/evaluators_multi_vector_encoder.md
+@@ -0,0 +1,101 @@
++# Multi-Vector-Encoder Evaluators
++
++All evaluators live in `sentence_transformers.multi_vector_encoder.evaluation`. They mirror the bi-encoder evaluators but use MaxSim scoring end-to-end.
++
++## Top-line pick
++
++| Task | Evaluator |
++|---|---|
++| Retrieval on a suite of common English IR benchmarks | `MultiVectorNanoBEIREvaluator` |
++| Custom retrieval corpus (your own docs / queries / qrels) | `MultiVectorInformationRetrievalEvaluator` |
++| Distillation from a cross-encoder teacher | `MultiVectorDistillationEvaluator` |
++| Reranking a fixed candidate list per query | `MultiVectorRerankingEvaluator` |
++| Triplet accuracy (does anchor score positive > negative?) | `MultiVectorTripletEvaluator` |
++
++**Default recommendation for training**: `MultiVectorNanoBEIREvaluator` on a subset of NanoBEIR datasets (e.g. `["msmarco", "nq", "fiqa2018"]`) during training, and the full suite at end-of-run. Cheap, well-calibrated, and the metric key format is stable.
++
++## `MultiVectorNanoBEIREvaluator`
++
++Runs the 13 NanoBEIR sub-datasets and returns nDCG@10 averaged across them.
++
++```python
++from sentence_transformers.multi_vector_encoder.evaluation import MultiVectorNanoBEIREvaluator
++
++evaluator = MultiVectorNanoBEIREvaluator(
++    dataset_names=["msmarco", "nq", "fiqa2018"],  # subset for training-time evals
++    batch_size=16,
++)
++```
++
++**primary_metric**: `"NanoBEIR_mean_maxsim_ndcg@10"` (unless you pass `aggregate_key="..."`, in which case it becomes `"NanoBEIR_{aggregate_key}_maxsim_ndcg@10"`). Note that `NanoBEIREvaluator` composes its display name from `aggregate_key` (and optionally `truncate_dim`), it does not accept a `name` kwarg.
++
++**`metric_for_best_model` key**: `"eval_NanoBEIR_mean_maxsim_ndcg@10"` (add the `eval_` prefix, since Trainer adds it to evaluator metrics).
++
++- `dataset_names`: list of NanoBEIR sub-datasets. Full list: `msmarco`, `nq`, `fiqa2018`, `hotpotqa`, `nfcorpus`, `arguana`, `scidocs`, `climatefever`, `dbpedia`, `fever`, `quoraretrieval`, `scifact`, `touche2020`. Note it is `quoraretrieval`, not `quora`: an invalid name raises at construction.
++- `batch_size`: also drives corpus encoding, so scale to fit memory.
++- English-only. For non-English retrieval, use `MultiVectorInformationRetrievalEvaluator` with your own corpus.
++
++## `MultiVectorInformationRetrievalEvaluator`
++
++Full IR evaluator over a corpus + queries + qrels you supply.
++
++```python
++from sentence_transformers.multi_vector_encoder.evaluation import MultiVectorInformationRetrievalEvaluator
++
++evaluator = MultiVectorInformationRetrievalEvaluator(
++    queries={qid: text, ...},                       # dict of query_id to query_text
++    corpus={did: text, ...},                        # dict of doc_id to doc_text
++    relevant_docs={qid: {did1, did2, ...}, ...},    # qid to set of relevant doc_ids
++    batch_size=16,
++    name="my-eval",                                 # optional, prefixes the metric key
++    write_csv=True,                                 # persists per-eval metrics
++    ndcg_at_k=[10],                                 # customize k-values if you need @20/@100 etc.
++)
++```
++
++**primary_metric**: `"maxsim_ndcg@10"` by default (built from `score_function="maxsim"` and `max(ndcg_at_k)`).
++
++**`metric_for_best_model` key** with `name="my-eval"`:  `"eval_my-eval_maxsim_ndcg@10"`.
++
++- `main_score_function` overrides the score used in `primary_metric` if you set a non-default. Default is `None`, which resolves to `maxsim` from the model's `similarity_fn_name` at call time. For MVE just leave it as `None`.
++- Reports MRR@k, nDCG@k, Recall@k, Precision@k, MAP@k for the k-values you pass (`mrr_at_k`, `ndcg_at_k`, etc.).
++- `chunk_elements` (default `None`) is the element budget for the padded `(chunk, d_tokens, dim)` documents plus the `(num_queries, chunk, q_tokens, d_tokens)` MaxSim scoring intermediate. Leave it as `None`: `maxsim` packs documents into chunks under a 100M-element budget (at most ~400 MB, half that in bf16 / fp16), adapting to the query count and document lengths. Lower it to cut evaluation memory further. It is a separate axis from `corpus_chunk_size`, which caps how many encoded documents are held at a time.
++
++## `MultiVectorDistillationEvaluator`
++
++Regression of student MaxSim scores against teacher scores over a held-out set of `(query, doc, teacher_score)` rows. Use it when you're distilling.
++
++**primary_metric**: `"spearman"` (correlation of student scores with teacher scores).
++
++**`metric_for_best_model` key** with `name="my-eval"`: `"eval_my-eval_spearman"`.
++
++- Pair with `MultiVectorMarginMSELoss` or `MultiVectorDistillKLDivLoss` during training.
++- Higher is better (student ranking matches teacher).
++
++## `MultiVectorRerankingEvaluator`
++
++Reranks a fixed list of candidates per query. Same shape as the bi-encoder `RerankingEvaluator`, MaxSim-scored.
++
++- **Data**: `samples = [{"query": ..., "positive": [...], "negative": [...]} , ...]`.
++- Reports MAP, MRR@10, nDCG@10 by default.
++
++## `MultiVectorTripletEvaluator`
++
++Fraction of `(anchor, positive, negative)` triplets where `sim(anchor, positive) > sim(anchor, negative)`. Cheap sanity signal, not what you want to gate a real IR release on.
++
++## Named-evaluator metric key format (universal)
++
++If you pass `name="..."` to any of these, the metric key format is:
++
++```
++eval_{name}_{primary_metric}
++```
++
++If you don't pass `name`, the key is just `eval_{primary_metric}`. The trainer's `metric_for_best_model=...` must match exactly, or `load_best_model_at_end` selects the wrong checkpoint. **Run the evaluator once before training** to observe the exact key format: `primary_metric` is `None` until the first `evaluator(model)` call, which composes it from the resolved score function and the `ndcg_at_k` you passed, then prefixes `name`. The production template does exactly this before building `TrainingArguments`.
++
++## Gotchas
++
++- **Metric key mismatch on `metric_for_best_model`**: silent failure. Training runs to completion and `load_best_model_at_end` picks a stale checkpoint. Always print `evaluator(model)` output once before starting the trainer and confirm the key format.
++- **Eval-time OOM**: MaxSim scoring builds `(num_queries, chunk, q_tokens, d_tokens)` intermediates, which `maxsim` bounds by default under its 100M-element budget. If you still OOM, lower `chunk_elements`, then drop `batch_size`. NanoBEIR corpora can be small enough that oversized `batch_size` bites before you'd expect.
++- **`MultiVectorNanoBEIREvaluator` with a Non-English base**: it's English-only. You'll get zero or garbage scores. Use `MultiVectorInformationRetrievalEvaluator` with an in-domain corpus.
++- **Distillation eval on the same data as training**: measures memorization, not generalization. Hold out a separate `(query, doc, teacher_score)` split.
+--- old/references/evaluators_sentence_transformer.md
++++ new/references/evaluators_sentence_transformer.md
+@@ -6,7 +6,7 @@
+ 
+ | Task | Evaluator |
+ |---|---|
+-| Retrieval (nDCG, MRR, Recall) — fast default | `NanoBEIREvaluator` |
++| Retrieval (nDCG, MRR, Recall), fast default | `NanoBEIREvaluator` |
+ | Retrieval on your own corpus / qrels | `InformationRetrievalEvaluator` |
+ | STS / continuous similarity | `EmbeddingSimilarityEvaluator` |
+ | Binary classification | `BinaryClassificationEvaluator` |
+@@ -40,7 +40,7 @@
+ )
+ ```
+ 
+-- Default dataset list covers 13 tasks; pick a subset for speed during training.
++- Default dataset list covers 13 tasks. Pick a subset for speed during training.
+ - Output key for `metric_for_best_model`: **`eval_NanoBEIR_mean_cosine_ndcg@10`** (bi-encoder default = cosine similarity).
+ 
+ ### `EmbeddingSimilarityEvaluator` (STS-style)
+@@ -87,13 +87,13 @@
+ 
+ Output keys: `eval_{name}_cosine_ndcg@10`, `eval_{name}_cosine_mrr@10`, etc.
+ 
+-Heavy for large corpora — each eval encodes the full corpus. Don't run it every 100 steps. Use `NanoBEIREvaluator` for frequent evaluation during training and reserve full IR for milestones / post-training.
++Heavy for large corpora: each eval encodes the full corpus. Don't run it every 100 steps. Use `NanoBEIREvaluator` for frequent evaluation during training and reserve full IR for milestones / post-training.
+ 
+ ## Other bi-encoder evaluators
+ 
+ ### `BinaryClassificationEvaluator`
+ 
+-For labeled pair classification (e.g. duplicate detection, entailment as binary). Reports accuracy, F1, precision/recall, AP. Supports all distance metrics — finds the best threshold per metric.
++For labeled pair classification (e.g. duplicate detection, entailment as binary). Reports accuracy, F1, precision/recall, AP. Supports all distance metrics. Finds the best threshold per metric.
+ 
+ ### `TripletEvaluator`
+ 
+@@ -122,9 +122,9 @@
+ ## Writing `metric_for_best_model`
+ 
+ Pattern: `f"eval_{evaluator.primary_metric}"`. Inspect after construction: `print(evaluator.primary_metric)`. Common values:
+-- `eval_NanoBEIR_mean_cosine_ndcg@10` — `NanoBEIREvaluator`
+-- `eval_sts-dev_spearman_cosine` — `EmbeddingSimilarityEvaluator(name="sts-dev")`
+-- `eval_{name}_cosine_ndcg@10` — `InformationRetrievalEvaluator(name=...)`
++- `eval_NanoBEIR_mean_cosine_ndcg@10`: `NanoBEIREvaluator`
++- `eval_sts-dev_spearman_cosine`: `EmbeddingSimilarityEvaluator(name="sts-dev")`
++- `eval_{name}_cosine_ndcg@10`: `InformationRetrievalEvaluator(name=...)`
+ 
+ ## Multi-dimensional evaluation (Matryoshka)
+ 
+@@ -146,6 +146,6 @@
+ 
+ ## Gotchas
+ 
+-- **Always run `evaluator(model)` once before training** — pre-training baseline. If the post-training delta is tiny, the loss/data/base is wrong.
+-- Don't run `InformationRetrievalEvaluator` with a large corpus (>100k docs) at frequent `eval_steps` — use `NanoBEIREvaluator` during training, reserve full IR for end-of-training.
+-- `greater_is_better=True` is the default; right for nDCG / MRR / accuracy.
++- **Always run `evaluator(model)` once before training**: pre-training baseline. If the post-training delta is tiny, the loss/data/base is wrong.
++- Don't run `InformationRetrievalEvaluator` with a large corpus (>100k docs) at frequent `eval_steps`. Use `NanoBEIREvaluator` during training, reserve full IR for end-of-training.
++- `greater_is_better=True` is the default, right for nDCG / MRR / accuracy.
+--- old/references/evaluators_sparse_encoder.md
++++ new/references/evaluators_sparse_encoder.md
+@@ -6,7 +6,7 @@
+ 
+ | Task | Evaluator |
+ |---|---|
+-| Retrieval (nDCG, MRR, Recall) — fast default | `SparseNanoBEIREvaluator` |
++| Retrieval (nDCG, MRR, Recall), fast default | `SparseNanoBEIREvaluator` |
+ | Retrieval on your own corpus / qrels | `SparseInformationRetrievalEvaluator` |
+ | STS / continuous similarity | `SparseEmbeddingSimilarityEvaluator` |
+ | Binary classification | `SparseBinaryClassificationEvaluator` |
+@@ -43,10 +43,10 @@
+ 
+ Unlike the dense variant, the sparse evaluator also reports **active dimension counts** so you can monitor sparsity during training:
+ 
+-- `query_active_dims` — non-zero entries per query vector
+-- `document_active_dims` — non-zero entries per document vector
++- `query_active_dims`: non-zero entries per query vector
++- `document_active_dims`: non-zero entries per document vector
+ 
+-A healthy SPLADE checkpoint typically shows ~30–50 active dims for queries and ~150–250 for documents. If these drift toward the vocab size (~30k), the FLOPS regularization isn't doing its job — raise `query_regularizer_weight` / `document_regularizer_weight` in `SpladeLoss`.
++A healthy SPLADE checkpoint typically shows ~30-50 active dims for queries and ~150-250 for documents. If these drift toward the vocab size (~30k), the FLOPS regularization isn't doing its job. Raise `query_regularizer_weight` / `document_regularizer_weight` in `SpladeLoss`.
+ 
+ ## Retrieval on your own corpus
+ 
+@@ -72,7 +72,7 @@
+ 
+ Output keys: `eval_{name}_dot_ndcg@10`, `eval_{name}_dot_mrr@10`, etc. Also reports active-dims.
+ 
+-Heavy for large corpora. Use `SparseNanoBEIREvaluator` during training; reserve full IR for post-training.
++Heavy for large corpora. Use `SparseNanoBEIREvaluator` during training. Reserve full IR for post-training.
+ 
+ ## Hybrid retrieval
+ 
+@@ -92,7 +92,7 @@
+ 
+ ### `SparseTripletEvaluator`
+ 
+-For `(anchor, positive, negative)` triplets — reports fraction where the positive is closer than the negative (by dot product).
++For `(anchor, positive, negative)` triplets. Reports fraction where the positive is closer than the negative (by dot product).
+ 
+ ### `SparseRerankingEvaluator`
+ 
+@@ -109,13 +109,13 @@
+ ## Writing `metric_for_best_model`
+ 
+ Pattern: `f"eval_{evaluator.primary_metric}"`. Inspect after construction: `print(evaluator.primary_metric)`. Common values:
+-- `eval_NanoBEIR_mean_dot_ndcg@10` — `SparseNanoBEIREvaluator` default
+-- `eval_{name}_dot_ndcg@10` — `SparseInformationRetrievalEvaluator`
+-- `eval_{name}_spearman_dot` — `SparseEmbeddingSimilarityEvaluator`
++- `eval_NanoBEIR_mean_dot_ndcg@10`: `SparseNanoBEIREvaluator` default
++- `eval_{name}_dot_ndcg@10`: `SparseInformationRetrievalEvaluator`
++- `eval_{name}_spearman_dot`: `SparseEmbeddingSimilarityEvaluator`
+ 
+ ## Gotchas
+ 
+-- **Always run `evaluator(model)` once before training** — confirms the pipeline works (a fill-mask base scores ~0 on retrieval until trained).
+-- Sparse evaluators default to dot product; cosine on sparse vectors isn't meaningful.
+-- Don't compare dense and sparse metrics directly — different scales (cosine ∈ [-1, 1] vs. dot ∈ [0, ∞)).
+-- Always check `query_active_dims` / `document_active_dims` — thousands of active dims per doc means the FLOPS regularizer is mistuned, even if nDCG looks OK.
++- **Always run `evaluator(model)` once before training**. This confirms the pipeline works (a fill-mask base scores ~0 on retrieval until trained).
++- Sparse evaluators default to dot product. Cosine on sparse vectors isn't meaningful.
++- Don't compare dense and sparse metrics directly: different scales (cosine ∈ [-1, 1] vs. dot ∈ [0, ∞)).
++- Always check `query_active_dims` / `document_active_dims`: thousands of active dims per doc means the FLOPS regularizer is mistuned, even if nDCG looks OK.
+--- old/references/hardware_guide.md
++++ new/references/hardware_guide.md
+@@ -6,12 +6,12 @@
+ 
+ Try in this order:
+ 
+-1. **Reduce `per_device_train_batch_size`**. Raise `gradient_accumulation_steps` to keep the effective batch size for regression losses. (For MNRL, effective batch via grad-accum is **not** equivalent — see point 3.)
++1. **Reduce `per_device_train_batch_size`**. Raise `gradient_accumulation_steps` to keep the effective batch size for regression losses. (For MNRL, effective batch via grad-accum is **not** equivalent. See point 3.)
+ 2. **Enable `gradient_checkpointing=True`**. ~30% slower, ~40% less activation memory. Incompatible with `Cached*` losses.
+ 3. **Switch to a `Cached*` loss**:
+-   - `CachedMultipleNegativesRankingLoss(model, mini_batch_size=32)` — forwards in mini-batches, accumulates the contrastive loss over the full batch. Can simulate batch sizes of 1024+ on a 24GB GPU.
+-   - `CachedSpladeLoss(model, loss=..., mini_batch_size=16)` — same trick for sparse.
+-   - `CachedGISTEmbedLoss(model, guide_model, mini_batch_size=32)` — GIST variant.
++   - `CachedMultipleNegativesRankingLoss(model, mini_batch_size=32)`: forwards in mini-batches, accumulates the contrastive loss over the full batch. Can simulate batch sizes of 1024+ on a 24GB GPU.
++   - `CachedSpladeLoss(model, loss=..., mini_batch_size=16)`: same trick for sparse.
++   - `CachedGISTEmbedLoss(model, guide_model, mini_batch_size=32)`: GIST variant.
+ 4. **Enable PEFT / LoRA** for decoder models >1B. `LoraConfig(r=64, lora_alpha=128, task_type="FEATURE_EXTRACTION")`. See `../scripts/train_sentence_transformer_with_lora_example.py` (docstring covers when to use, hyperparams, QLoRA, sharing).
+ 5. **Move to multi-GPU**. See below.
+ 6. **Shorten sequences**. If truncating to 128 is already sufficient for your task, set `max_seq_length` on the transformer module.
+@@ -35,7 +35,7 @@
+ 
+ ### FSDP / DeepSpeed
+ 
+-For models >3B, use `accelerate config` to enable FSDP or DeepSpeed ZeRO. Both are supported — `sentence-transformers` doesn't require any code changes, only the launch config.
++For models >3B, use `accelerate config` to enable FSDP or DeepSpeed ZeRO. Both are supported: `sentence-transformers` doesn't require any code changes, only the launch config.
+ 
+ ```bash
+ accelerate config                   # interactive; choose FSDP or DeepSpeed
+@@ -45,11 +45,11 @@
+ With FSDP full-shard: a 7B model trains on 4×24GB GPUs that would OOM on any single one of them.
+ 
+ **FSDP caveats** (from the [distributed training docs](https://sbert.net/docs/sentence_transformer/training/distributed.html)):
+-- **Evaluators don't run under FSDP** as of writing — the eval hooks call `model.encode()` which FSDP-wrapped modules can't service mid-training. Plan to evaluate post-training on a single-GPU load of the final checkpoint instead, or train with DDP if you need mid-training evaluation.
++- **Evaluators don't run under FSDP** as of writing: the eval hooks call `model.encode()` which FSDP-wrapped modules can't service mid-training. Plan to evaluate post-training on a single-GPU load of the final checkpoint instead, or train with DDP if you need mid-training evaluation.
+ - **Layer wrapping must be specified**, e.g. `fsdp_config={"transformer_layer_cls_to_wrap": "BertLayer"}` (substitute the right layer class for your model: `BertLayer`, `LlamaDecoderLayer`, `Qwen2DecoderLayer`, etc.). Without this FSDP sharding can silently misbehave.
+-- **Slower than DDP** for models that fit on a single GPU — only reach for FSDP when you actually need the memory savings.
++- **Slower than DDP** for models that fit on a single GPU. Only reach for FSDP when you actually need the memory savings.
+ 
+-DeepSpeed ZeRO-2/3 is an alternative with its own config; works identically at the `accelerate config` level.
++DeepSpeed ZeRO-2/3 is an alternative with its own config. It works identically at the `accelerate config` level.
+ 
+ ## Effective batch size for contrastive losses
+ 
+@@ -60,9 +60,9 @@
+ | Setup | In-batch negatives per anchor |
+ |---|---|
+ | Single GPU, batch 64 | 63 |
+-| 4× DDP, per-device batch 64 | 63 local only by default; 255 with `MultipleNegativesRankingLoss(model, gather_across_devices=True)` |
++| 4× DDP, per-device batch 64 | 63 local only by default. 255 with `MultipleNegativesRankingLoss(model, gather_across_devices=True)` |
+ | Single GPU, CachedMNRL, mini_batch 32, batch 256 | 255 |
+-| 4× DDP, CachedMNRL, per-device 256 | 255 local; 1023 with `gather_across_devices=True` |
++| 4× DDP, CachedMNRL, per-device 256 | 255 local. 1023 with `gather_across_devices=True` |
+ 
+ For large corpora (retrieval), push toward 512+ effective negatives. For small, clean datasets (STS), 64 is plenty.
+ 
+@@ -72,14 +72,14 @@
+ |---|---|
+ | T4, V100, GTX 1xxx, RTX 2xxx | `fp16=True` |
+ | RTX 3xxx, A10G, A100, L4 | `bf16=True` |
+-| RTX 4xxx, H100, B200 | `bf16=True` (or fp8 on H100 via specific kernels — not default) |
+-| Apple M-series / ROCm | MPS/ROCm support is variable; `fp16` or `fp32` most reliable |
++| RTX 4xxx, H100, B200 | `bf16=True` (or fp8 on H100 via specific kernels, not default) |
++| Apple M-series / ROCm | MPS/ROCm support is variable. `fp16` or `fp32` most reliable |
+ 
+ bf16 is more numerically stable and almost always preferred when available.
+ 
+ ## Hugging Face Jobs flavor guide
+ 
+-Hugging Face Jobs requires a Pro/Team/Enterprise plan. Pricing is approximate and subject to change — see the [Jobs pricing page](https://huggingface.co/docs/huggingface_hub/guides/jobs).
++Hugging Face Jobs requires a Pro/Team/Enterprise plan. Pricing is approximate and subject to change. See the [Jobs pricing page](https://huggingface.co/docs/huggingface_hub/guides/jobs).
+ 
+ | Flavor | Memory | Typical use | Est. $/hr |
+ |---|---|---|---|
+@@ -91,7 +91,7 @@
+ | `a10g-small` | 24 GB | BERT-base to BERT-large | ~$3.50 |
+ | `a10g-large` | 48 GB | ModernBERT-large, Qwen3-0.6B | ~$5.00 |
+ | `a10g-largex2` | 96 GB (2× 48GB) | Mid-size multi-GPU | ~$10 |
+-| `a100-large` | 80 GB | Large models or big contrastive batches | ~$10–12 |
++| `a100-large` | 80 GB | Large models or big contrastive batches | ~$10-12 |
+ | `h100` | 80 GB | Biggest single-GPU | ~$12 |
+ | `h100x8` | 640 GB | LLM-scale distributed | ~$96 |
+ 
+@@ -102,4 +102,4 @@
+ - Qwen3-0.6B decoder base -> `a10g-large`
+ - 1B+ decoder bases with LoRA -> `a10g-large` or `a100-large`
+ 
+-Always start one flavor **smaller** than you think you need: OOM on Jobs is cheap ($0.50–$5 for a failed run). Underprovisioned is better than overprovisioned for the first attempt. When budgeting `timeout`, add **20–30% buffer** for model loading, checkpoint saving, and Hub push.
++Always start one flavor **smaller** than you think you need: OOM on Jobs is cheap ($0.50-$5 for a failed run). Underprovisioned is better than overprovisioned for the first attempt. When budgeting `timeout`, add **20-30% buffer** for model loading, checkpoint saving, and Hub push.
+--- old/references/hf_jobs_execution.md
++++ new/references/hf_jobs_execution.md
+@@ -1,11 +1,11 @@
+ # Hugging Face Jobs Execution
+ 
+-Run training on Hugging Face's managed GPUs without provisioning any local infrastructure. The same training script runs locally and on Jobs — this reference covers only the Jobs-specific concerns.
++Run training on Hugging Face's managed GPUs without provisioning any local infrastructure. The same training script runs locally and on Jobs. This reference covers only the Jobs-specific concerns.
+ 
+ ## Prerequisites
+ 
+ - Hugging Face account with a **Pro, Team, or Enterprise** plan. Jobs are paid.
+-- `HF_TOKEN` with **write** permission. Log in once locally with `hf auth login` (the modern command from the `hf` CLI; the older `huggingface-cli login` still works but is deprecated).
++- `HF_TOKEN` with **write** permission. Log in once locally with `hf auth login` (the modern command from the `hf` CLI, replacing the deprecated `huggingface-cli login`).
+ - Access to the `hf_jobs()` MCP tool, or the `hf` CLI (`curl -LsSf https://hf.co/cli/install.sh | bash -s`).
+ 
+ ## The three submission paths
+@@ -43,7 +43,7 @@
+ })
+ ```
+ 
+-Local file paths (`./train.py`, `/path/to/train.py`) **do not work** — Jobs run in isolated containers without access to your filesystem.
++Local file paths (`./train.py`, `/path/to/train.py`) **do not work**. Jobs run in isolated containers without access to your filesystem.
+ 
+ ### 3. CLI
+ 
+@@ -94,7 +94,7 @@
+ | `WANDB_API_KEY` | Using `report_to="wandb"`. |
+ | `MLFLOW_TRACKING_URI`, `MLFLOW_TRACKING_TOKEN` | Using MLflow with a remote server. |
+ 
+-The `$HF_TOKEN` syntax in the job config references the value from your local environment at submission time — the literal string `$HF_TOKEN` is replaced with your token's value. Never hardcode tokens in the script itself.
++The `$HF_TOKEN` syntax in the job config references the value from your local environment at submission time. The literal string `$HF_TOKEN` is replaced with your token's value. Never hardcode tokens in the script itself.
+ 
+ Trackio (the default tracker in this skill) uses `HF_TOKEN` for auth, so no extra secrets are needed. Only switch to the W&B / MLflow rows above if you're using those trackers.
+ 
+@@ -115,7 +115,7 @@
+ 
+ ## Dataset caching
+ 
+-Hugging Face datasets are cached at `~/.cache/huggingface/datasets` by default — **inside the container**, which is destroyed after the job. Each Jobs run re-downloads the dataset.
++Hugging Face datasets are cached at `~/.cache/huggingface/datasets` by default. That's **inside the container**, which is destroyed after the job. Each Jobs run re-downloads the dataset.
+ 
+ For large datasets (>5 GB), this matters. Options:
+ 
+@@ -134,18 +134,18 @@
+ 
+ `hf jobs logs <id> --follow` under `Bash run_in_background` pairs nicely with a `Monitor` watching for the `VERDICT:` line emitted by your training script's verdict block.
+ 
+-MCP equivalents (signatures may vary by server version — check the actual
++MCP equivalents (signatures may vary by server version, so check the actual
+ tool listing): `hf_jobs("ps")`, `hf_jobs("logs", {"job_id": ...})`,
+ `hf_jobs("cancel", {"job_id": ...})`.
+ 
+ For recurring runs, `hf jobs scheduled uv run "<cron>" <script> ...`
+-schedules; `hf jobs scheduled ps/suspend/delete` manages.
++schedules. `hf jobs scheduled ps/suspend/delete` manages.
+ 
+ ## Common failures
+ 
+ ### "Model not found on Hub" after a successful-looking run
+ 
+-The run succeeded but `push_to_hub` was not enabled. The container is gone; the weights are gone.
++The run succeeded but `push_to_hub` was not enabled. The container is gone. The weights are gone.
+ 
+ Fix: always set `push_to_hub=True` + `hub_model_id=...` + `secrets={"HF_TOKEN": "$HF_TOKEN"}`.
+ 
+@@ -170,4 +170,4 @@
+ 
+ The cached losses are incompatible with gradient checkpointing. Disable `gradient_checkpointing`.
+ 
+-After submission, the MCP returns a job ID. Monitor with `hf_jobs("logs", {"job_id": ...})` when you want an update — don't poll in a tight loop. End-to-end submission templates live in `scripts/train_sentence_transformer_example.py` / `scripts/train_cross_encoder_example.py` / `scripts/train_sparse_encoder_example.py`; wrap the script contents in the inline pattern from §1 above.
++After submission, the MCP returns a job ID. Monitor with `hf_jobs("logs", {"job_id": ...})` when you want an update. Don't poll in a tight loop. End-to-end submission templates live in `scripts/train_sentence_transformer_example.py` / `scripts/train_cross_encoder_example.py` / `scripts/train_sparse_encoder_example.py`. Wrap the script contents in the inline pattern from §1 above.
+--- old/references/losses_cross_encoder.md
++++ new/references/losses_cross_encoder.md
+@@ -27,7 +27,7 @@
+ ```
+ 
+ - `pos_weight`: upweight positives when your dataset is imbalanced (e.g. 1 positive + N hard negatives). A good default is `pos_weight = num_hard_negatives`.
+-- Handles both binary labels and continuous relevance scores — if you have graded relevance (0.0, 0.5, 1.0) BCE still works.
++- Handles both binary labels and continuous relevance scores. If you have graded relevance (0.0, 0.5, 1.0), BCE still works.
+ 
+ ### `CrossEntropyLoss`
+ 
+@@ -40,11 +40,11 @@
+ Contrastive training mirroring bi-encoder MNRL. Applies in-batch negatives: for each `(query, positive)`, every other `positive` in the batch is used as a negative.
+ 
+ - **Data**: `(query, positive)` or `(query, positive, negative_0, negative_1, ...)`.
+-- For CrossEncoder training, **prefer `BinaryCrossEntropyLoss` with mined hard negatives** as the default; MNRL is the fallback when you only have `(query, positive)` pairs and want to avoid a separate mining pass.
++- For CrossEncoder training, **prefer `BinaryCrossEntropyLoss` with mined hard negatives** as the default. MNRL is the fallback when you only have `(query, positive)` pairs and want to avoid a separate mining pass.
+ 
+ ### `CachedMultipleNegativesRankingLoss`
+ 
+-Cached variant (GradCache) — decouples per-device batch size from effective in-batch negatives, same as the bi-encoder cached version.
++Cached variant (GradCache). Decouples per-device batch size from effective in-batch negatives, same as the bi-encoder cached version.
+ 
+ ```python
+ loss = CachedMultipleNegativesRankingLoss(model, mini_batch_size=16)
+@@ -55,7 +55,7 @@
+ 
+ ## Distillation losses
+ 
+-> **`activation_fn=nn.Identity()` is mandatory** for all distillation, listwise, and pairwise losses below — only `BinaryCrossEntropyLoss` and `CrossEntropyLoss` tolerate the default `Sigmoid`. The loss sees raw logits during training, but the model's `activation_fn` is applied at evaluation via `predict()`; the default `Sigmoid` (with `num_labels=1`) saturates raw logits >5 to ~1.0 inside `predict()`, silently collapsing eval ranking (training loss looks healthy while nDCG crashes from ~0.59 to ~0.14). Construct as `CrossEncoder("...", num_labels=1, activation_fn=torch.nn.Identity())`. See `troubleshooting.md` ("CrossEncoder eval nDCG crashes after distillation / listwise / pairwise training") for the failure-mode walkthrough.
++> **`activation_fn=nn.Identity()` is mandatory** for all distillation, listwise, and pairwise losses below. Only `BinaryCrossEntropyLoss` and `CrossEntropyLoss` tolerate the default `Sigmoid`. The loss sees raw logits during training, but the model's `activation_fn` is applied at evaluation via `predict()`. The default `Sigmoid` (with `num_labels=1`) saturates raw logits >5 to ~1.0 inside `predict()`, silently collapsing eval ranking (training loss looks healthy while nDCG crashes from ~0.59 to ~0.14). Construct as `CrossEncoder("...", num_labels=1, activation_fn=torch.nn.Identity())`. See `troubleshooting.md` ("CrossEncoder eval nDCG crashes after distillation / listwise / pairwise training") for the failure-mode walkthrough.
+ 
+ ### `MSELoss` (cross-encoder)
+ 
+@@ -73,7 +73,7 @@
+ 
+ ## Listwise losses
+ 
+-All listwise losses expect the dataset to have per-query **lists** of candidate passages and their scores — typically via a collator that groups rows by query.
++All listwise losses expect the dataset to have per-query **lists** of candidate passages and their scores, typically via a collator that groups rows by query.
+ 
+ > Listwise and pairwise losses below also require `activation_fn=nn.Identity()` (see the Distillation-section callout above).
+ 
+@@ -81,7 +81,7 @@
+ 
+ The state-of-the-art listwise ranking loss. Optimizes a surrogate of nDCG via weighted pairwise comparisons.
+ 
+-**Data shape**: `(query, [doc1...docN], [score1...scoreN])` per row; One query, a list of candidate documents, and a parallel list of relevance scores. Use `mine_hard_negatives(..., output_format="labeled-list", ...)` to build this from `(query, positive)` pairs.
++**Data shape**: `(query, [doc1...docN], [score1...scoreN])` per row. One query, a list of candidate documents, and a parallel list of relevance scores. Use `mine_hard_negatives(..., output_format="labeled-list", ...)` to build this from `(query, positive)` pairs. For ID-only datasets with separate text splits (e.g. `lightonai/ms-marco-en-bge`), `sentence_transformers.util.resolve_ids(..., output_format="lists")` produces this nested shape directly.
+ 
+ ```python
+ import torch.nn as nn
+@@ -96,8 +96,8 @@
+ 
+ #### LambdaLoss-specific operational notes
+ 
+-- **OOM recovery order**: drop `mini_batch_size` first (chunking inside the loss preserves the K-list semantic), then `per_device_train_batch_size` paired with `gradient_accumulation_steps`, then reduce K (the per-query candidate-list length) only as a last resort. Lowering K changes the experiment; the others don't.
+-- **Tiny loss at large K is expected.** With `NDCGLoss2PPScheme`, the loss normalizes by the discount-weighted pair count — at K=128 the loss can scale to ~`1e-4` numerically. That's not "training broken"; read `eval_NanoBEIR_R100_mean_ndcg@10` (or your equivalent) instead of the training loss to judge progress.
++- **OOM recovery order**: drop `mini_batch_size` first (chunking inside the loss preserves the K-list semantic), then `per_device_train_batch_size` paired with `gradient_accumulation_steps`, then reduce K (the per-query candidate-list length) only as a last resort. Lowering K changes the experiment. The others don't.
++- **Tiny loss at large K is expected.** With `NDCGLoss2PPScheme`, the loss normalizes by the discount-weighted pair count. At K=128 the loss can scale to ~`1e-4` numerically. That's not "training broken". Read `eval_NanoBEIR_R100_mean_ndcg@10` (or your equivalent) instead of the training loss to judge progress.
+ - For very large K (>=128), the O(K²) weight buffer per query is materialized outside of the forward chunking, so even small `mini_batch_size` may not be enough. Consider scoring strategy: top-K hard negatives often beat random K.
+ 
+ ### `ListNetLoss`
+@@ -106,22 +106,22 @@
+ 
+ ### `ListMLELoss`
+ 
+-Maximum-likelihood estimation over permutations. Simpler than LambdaLoss; decent default.
++Maximum-likelihood estimation over permutations. Simpler than LambdaLoss, decent default.
+ 
+ ### `PListMLELoss`
+ 
+-Position-aware ListMLE — weights higher-ranked items more heavily. Often outperforms plain ListMLE on top-k metrics.
++Position-aware ListMLE. Weights higher-ranked items more heavily. Often outperforms plain ListMLE on top-k metrics.
+ 
+ ### `RankNetLoss`
+ 
+ Pairwise classification: for each pair of candidates, predict which is ranked higher via cross-entropy.
+ 
+ - Simpler and faster than LambdaLoss.
+-- Scales quadratically with list length; not great for long candidate lists (>20).
++- Scales quadratically with list length. Not great for long candidate lists (>20).
+ 
+ ### `ADRMSELoss`
+ 
+-Alternative listwise formulation (Approx Discounted Rank MSE) from the Rank-DistiLLM paper. Same data shape as `LambdaLoss`. In practice LambdaLoss is the stronger default; `RankNetLoss` was reported as marginally more effective (~0.002 nDCG@10) than ADRMSELoss on the paper's LLM-distillation setup, and LambdaLoss generally beats both.
++Alternative listwise formulation (Approx Discounted Rank MSE) from the Rank-DistiLLM paper. Same data shape as `LambdaLoss`. In practice LambdaLoss is the stronger default. `RankNetLoss` was reported as marginally more effective (~0.002 nDCG@10) than ADRMSELoss on the paper's LLM-distillation setup, and LambdaLoss generally beats both.
+ 
+ Hard-negative mining is essential for any contrastive reranker (random negatives teach nothing). See `dataset_formats.md` (Hard-negative mining section) and `../scripts/mine_hard_negatives.py`.
+ 
+@@ -130,8 +130,8 @@
+ - **`BinaryCrossEntropyLoss` without `pos_weight`** when you have 5+ hard negatives per positive: the loss under-weights the positive signal. Set `pos_weight=num_hard_negatives`.
+ - **`CachedMultipleNegativesRankingLoss` + `gradient_checkpointing=True`**: crash. Pick one.
+ - **Listwise losses with wildly different list lengths per query**: some losses don't handle ragged lists well. Pad or truncate to a fixed length.
+-- **`MarginMSELoss` without precomputed teacher score diffs**: this loss needs the `score_diff` label column populated from a teacher pass; it does not compute the teacher internally.
+-- **Training a cross-encoder with `num_labels=1` then using `CrossEntropyLoss`**: mismatch — BCE is for num_labels=1, CE is for num_labels>=2.
++- **`MarginMSELoss` without precomputed teacher score diffs**: this loss needs the `score_diff` label column populated from a teacher pass. It does not compute the teacher internally.
++- **Training a cross-encoder with `num_labels=1` then using `CrossEntropyLoss`**: mismatch. BCE is for num_labels=1, CE is for num_labels>=2.
+ - **Default `Sigmoid` activation under any non-BCE loss**: silently destroys eval ranking. Pass `activation_fn=torch.nn.Identity()` to `CrossEncoder(...)` for distillation, listwise, and pairwise losses (everything except BCE/CE). See the callouts in the Distillation and Listwise sections.
+ - **Custom CE head writing to the wrong feature key**: a custom scoring head must populate `features["scores"]` (not `features["sentence_embedding"]`). Otherwise `CrossEncoder.predict()` raises `KeyError: 'scores'` at inference time, even though training succeeds.
+ - **Loading a CE with a custom-class head fails from a different script**: if you defined a `class ClassifierHead(nn.Module)` inline in `train.py` and saved the model, `modules.json` records `__main__.ClassifierHead`. Loading via `CrossEncoder("path")` from any other entry point raises `ImportError: Module '__main__' does not define a 'ClassifierHead' attribute`. Either move the class into an importable file (`my_pkg/heads.py`), build the same shape from stock ST modules (`Dense + LayerNorm + Dense`), or document that the model is only loadable from the same script.
+--- old/references/losses_multi_vector_encoder.md
++++ new/references/losses_multi_vector_encoder.md
+@@ -0,0 +1,100 @@
++# Multi-Vector-Encoder Losses (ColBERT / late-interaction)
++
++All losses live in `sentence_transformers.multi_vector_encoder.losses`.
++
++Multi-vector models emit **one embedding per token** and score `(query, document)` via MaxSim (for each query token, take the max similarity to any document token, then sum across query tokens). This is fundamentally different from single-vector cosine, which changes what "temperature" means: MaxSim is an unbounded sum over query-token similarities, so for it a scale near 1.0 makes sense. **The default `scale=1.0` (temperature=1.0) is correct for unnormalized MaxSim: do not copy `scale=20.0` from bi-encoder MNRL.** With MeanMaxSim scoring (`similarity_fct=mean_colbert_scores`, and set `model.similarity_fn_name = "meanmaxsim"` so evaluation matches), each score is divided by its query's token count, so a scale of roughly the average length is a reasonable start, although some works use larger scales.
++
++## Top-line decision table
++
++| You have | Use |
++|---|---|
++| `(anchor, positive)` or `(anchor, positive, negative)` triplets | `MultiVectorMultipleNegativesRankingLoss` |
++| Same, want effective batch size of 128+ | `CachedMultiVectorMultipleNegativesRankingLoss` |
++| Cross-encoder teacher scores, `(query, positive, negative, score_diff)` | `MultiVectorMarginMSELoss` |
++| Listwise distillation `(query, [doc_1..doc_N], scores)` | `MultiVectorDistillKLDivLoss` |
++
++Hard-negative mining is essential for competitive results, because random in-batch negatives leave a lot on the table for late-interaction models. See `dataset_formats.md` (Hard-negative mining section) and `../scripts/mine_hard_negatives.py`.
++
++## Contrastive losses
++
++### `MultiVectorMultipleNegativesRankingLoss`
++
++The default late-interaction contrastive loss. In-batch positives plus explicit hard negatives, scored with MaxSim (or XTR).
++
++```python
++from sentence_transformers.multi_vector_encoder.losses import MultiVectorMultipleNegativesRankingLoss
++
++loss = MultiVectorMultipleNegativesRankingLoss(model=model)  # scale=1.0 (temperature=1.0) is the correct default
++```
++
++- **Data**: `(anchor, positive)` or `(anchor, positive, negative_1, ..., negative_n)`. The collator stamps each column's task (column 0 becomes query, others become document). Pass `task=...` on a column to override.
++- Set `batch_sampler=BatchSamplers.NO_DUPLICATES` on training args (same reason as bi-encoder MNRL).
++- `similarity_fct=colbert_scores` by default. Pass `XTRScores(top_k=...)` for the sparser XTR-style scoring (from `sentence_transformers.multi_vector_encoder.scoring`). XTR applies to training only: evaluation always scores with MaxSim (see Gotchas).
++- `scale=1.0` (temperature=1.0) matches PyLate and is correct for unnormalized MaxSim. **Do NOT copy `scale=20.0` from bi-encoder MNRL.** With MeanMaxSim (`similarity_fct=mean_colbert_scores`), raise the scale to roughly the average query length instead, which is the same objective at the same strength.
++
++### `CachedMultiVectorMultipleNegativesRankingLoss`
++
++GradCache variant: chunked embedding forward, cached gradients, and a second re-embedding pass. Decouples per-device batch size from effective in-batch negatives.
++
++```python
++loss = CachedMultiVectorMultipleNegativesRankingLoss(
++    model=model,
++    mini_batch_size=8,           # or use mini_batch_num_tokens=... for token-budgeted packing
++    score_mini_batch_size=4,     # optional, smaller trims the transient (Q, Q*N, q_tok, d_tok) buffer
++)
++```
++
++- **Incompatible with `gradient_checkpointing=True`** (same as every `Cached*` loss).
++- `mini_batch_num_tokens=N` packs sequences until N real tokens per mini-batch instead of a fixed `mini_batch_size`. Big win on variable-length data with flash-attention / input flattening.
++- `score_mini_batch_size` chunks the SCORING phase (which builds `(Q, Q*N, q_tokens, d_tokens)` intermediates) independently from the embedding phase. Drop it first when hitting OOM in the loss stage.
++- `chunk_elements` is the second lever on that same phase, and it cuts the other axis: `score_mini_batch_size` chunks queries, `chunk_elements` chunks documents inside each MaxSim call. Pass it through the scorer, e.g. `similarity_fct=partial(colbert_scores, chunk_elements=1_000_000)`. Scores and gradients are unchanged (it is a pure memory knob), and it composes with `score_mini_batch_size`.
++- `gather_across_devices=True` gathers document embeddings across DDP ranks. Enables cross-rank in-batch negatives.
++
++## Distillation losses
++
++Distillation is where multi-vector models learn most efficiently: cross-encoder teachers (e.g. `gte-modernbert-base`) score `(query, doc)` pairs offline, and the student MaxSim model regresses to that signal.
++
++For the standard MS MARCO KD format (LightOn's `ms-marco-en-bge` and similar: `(query_id, document_ids, scores)` with separate `queries` / `documents` splits), you can use `sentence_transformers.util.resolve_ids` to join the IDs against the text splits at load time. It's a factory that returns a batched transform: pass a mapping from each input ID column to its lookup dataset, e.g. `dataset.set_transform(resolve_ids({"query_id": queries, "document_ids": documents}, max_list_length=32))` (lazy, no caching) or via `dataset.map(..., batched=True, remove_columns=["query_id", "document_ids"])` (eager, cached: `map` keeps input columns unless told to drop them, so pass the ID columns to `remove_columns`), yielding `(query, document_1, ..., document_32, scores)` rows ready for `MultiVectorDistillKLDivLoss`. The same mapping shape covers triplets with IDs (`{"query_id": queries, "positive_id": documents, "negative_id": documents}`) and ID-only contrastive datasets without a `scores` column.
++
++### `MultiVectorMarginMSELoss`
++
++Regress the **margin** between positive and negative MaxSim scores against the teacher's margin.
++
++```python
++loss = MultiVectorMarginMSELoss(model=model)
++```
++
++- **Data**: `(query, positive, negative, score_diff)` where `score_diff = teacher_score(query, positive) - teacher_score(query, negative)`. Raw teacher scores `[score(q, pos), score(q, neg_1), ...]` also work, converted to margins internally.
++- Popular recipe from PyLate / colpali-engine.
++- Teacher scores are precomputed once, stored as the label column. The loss does not run the teacher inline.
++- Same `similarity_fct` convention as the other losses, but pairwise-shaped: defaults to `colbert_scores_pairwise`, or pass `xtr_scores_pairwise` for XTR.
++
++### `MultiVectorDistillKLDivLoss`
++
++Listwise KL-div: student's softmax distribution over N candidates should match the teacher's.
++
++```python
++loss = MultiVectorDistillKLDivLoss(model=model)
++```
++
++- **Data**: `(query, document_1, ..., document_N, scores)` where `scores` is a list of N teacher scores per row. One column per candidate document (the standard positional multi-column convention), and the label column must use a recognized name (`label`, `labels`, `score`, `scores`). `resolve_ids` expands a stored ID list into the numbered columns.
++- Stronger training signal than `MarginMSE` when you have full `N`-way teacher scores (not just positive/negative margins).
++- `similarity_fct` defaults to `colbert_kd_scores`, the listwise KD variant, not the `colbert_scores` used by the MNRL family. `XTRKDScores` is the XTR counterpart.
++- `temperature` softens both distributions before the softmax, and can be overridden per side with `student_temperature` / `teacher_temperature`. Set `teacher_temperature` from the spread of your teacher's scores rather than from a value copied out of a paper: a float32 softmax underflows to exact zeros once a row's spread divided by the temperature exceeds about 100, and every candidate that underflows drops out of the KL, which is the ranking information you are distilling. Sharpening `student_temperature` far below the student's own score spread collapses that side too, and once both are one-hot the loss and its gradient are exactly zero. **Start at 1.0 / 1.0 and only move a side you have a measured reason to move.**
++- The loss is scaled by the student temperature squared, which keeps gradient magnitudes comparable only for a shared temperature at or above 1.0 (the regime Hinton et al. cover). Below that the factor shrinks the loss instead, by 1e-6 at `student_temperature=0.001`: when combining KD with a contrastive loss, scale the KD weight back up accordingly.
++- **OOM**: drop `per_device_train_batch_size` first and raise `gradient_accumulation_steps` to hold the effective batch. Only reduce `N` (candidate-list length) as a last resort, since lowering N changes the experiment.
++
++## Data-shape gotchas
++
++- **Column 0 is always the query.** Losses call `self.model(sf, task="query" if idx==0 else "document")`. Use the collator's `router_mapping` to override if you need a non-standard column layout.
++- **Cross-column varlen `T`** is handled: the batch's positive and negative columns can have different token counts (Qwen2-VL family etc.). `stack_padded_token_embeddings` pads to the per-batch max before MaxSim.
++- **Mask flow**: MVE reads the SCORING mask from the model OUTPUT dict (`MultiVectorMask` rewrites the input mask). Custom loss code that reads `sentence_features[i]["attention_mask"]` directly instead of `outputs[i]["attention_mask"]` will silently score against skiplisted tokens.
++
++## Gotchas
++
++- **`scale=20.0` copied from bi-encoder MNRL**: misscaled for the unnormalized MaxSim sum. Keep `scale=1.0` there. Only length-normalized MeanMaxSim wants a larger scale, roughly the average query length.
++- **Missing `Normalize` at the token level in the pipeline**: `colbert_scores` assumes L2-normalized token embeddings. If your custom pipeline drops the token-level `Normalize`, either add one or pass `normalize_embeddings=True` semantics via a wrapper.
++- **`CachedMultiVectorMultipleNegativesRankingLoss` + `gradient_checkpointing=True`**: crash. Pick one.
++- **`MultiVectorMarginMSELoss` without precomputed `score_diff`**: label column must be populated from a teacher pass ahead of training. The loss does not compute the teacher inline.
++- **Expecting XTR scoring at eval**: `XTRScores` is a train-only `similarity_fct`. XTR takes its top-k across the whole candidate set, so a `(query, document)` pair has no standalone score, which means it cannot be the model's `similarity_fn_name` and the evaluators reject it outright. Evaluation and inference score with MaxSim, also for XTR-trained models. That is by design, not a mismatch to fix. To score a fixed candidate set ad hoc, call `xtr_scores` directly.
++- **Distillation with a weak teacher**: multi-vector students easily match a small-model teacher and then plateau. Use a strong cross-encoder (e.g. `gte-modernbert-base`, `mxbai-rerank-large-v2`) for the teacher pass.
+--- old/references/losses_sentence_transformer.md
++++ new/references/losses_sentence_transformer.md
+@@ -9,7 +9,7 @@
+ | You have | Use |
+ |---|---|
+ | `(anchor, positive)` pairs | `MultipleNegativesRankingLoss` (or Cached variant for large batches) |
+-| `(anchor, positive, negative)` triplets | `MultipleNegativesRankingLoss` — it handles triplets natively |
++| `(anchor, positive, negative)` triplets | `MultipleNegativesRankingLoss` (it handles triplets natively) |
+ | `(text1, text2, score)` with `score ∈ [-1, 1]` or `[0, 1]` | `CoSENTLoss` (strongly recommended) |
+ | `(text1, text2, label)` with `label ∈ {0, 1}` | `OnlineContrastiveLoss` |
+ | `(text, class_id)` single-column with integer class | `BatchAllTripletLoss` |
+@@ -31,7 +31,7 @@
+ - **Data**: `(anchor, positive)` or `(anchor, positive, negative)`. More columns = more explicit hard negatives per row.
+ - **Scale**: temperature. Default `scale=20.0` multiplies similarities by 20 (equivalent to softmax temperature 0.05). Tune only if cosine similarities end up saturated.
+ - **Critical**: set `batch_sampler=BatchSamplers.NO_DUPLICATES` on training args. Otherwise duplicate anchors create false negatives.
+-- **Tip**: batch size matters a lot — more in-batch negatives = better gradients.
++- **Tip**: batch size matters a lot. More in-batch negatives = better gradients.
+ 
+ ### `CachedMultipleNegativesRankingLoss`
+ 
+@@ -46,7 +46,7 @@
+ 
+ ### `MultipleNegativesSymmetricRankingLoss`
+ 
+-MNRL computed bidirectionally — scores positives from both (anchor -> positive) and (positive -> anchor) directions. Slightly better on retrieval tasks where the "anchor" and "positive" distinctions are soft (paraphrase, deduplication).
++MNRL computed bidirectionally. Scores positives from both (anchor -> positive) and (positive -> anchor) directions. Slightly better on retrieval tasks where the "anchor" and "positive" distinctions are soft (paraphrase, deduplication).
+ 
+ ### `CachedMultipleNegativesSymmetricRankingLoss`
+ 
+@@ -54,7 +54,7 @@
+ 
+ ### `GISTEmbedLoss`
+ 
+-Like MNRL, but uses a **guide model** (a separate pretrained Sentence Transformer) to **filter out false negatives** before computing the contrastive loss. The guide model scores each potential negative; if it looks too similar to the positive, it's excluded.
++Like MNRL, but uses a **guide model** (a separate pretrained Sentence Transformer) to **filter out false negatives** before computing the contrastive loss. The guide model scores each potential negative. If it looks too similar to the positive, it's excluded.
+ 
+ ```python
+ guide = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+@@ -74,13 +74,13 @@
+ 
+ ### `TripletLoss`
+ 
+-Classic triplet margin loss on explicit `(anchor, positive, negative)`. Uses a fixed margin and the hardest in-batch is not considered — only the provided triplet.
++Classic triplet margin loss on explicit `(anchor, positive, negative)`. Uses a fixed margin and the hardest in-batch is not considered, only the provided triplet.
+ 
+ ```python
+ loss = TripletLoss(model, distance_metric=TripletDistanceMetric.EUCLIDEAN, triplet_margin=5)
+ ```
+ 
+-- Simpler than MNRL; less powerful when the batch has useful negatives.
++- Simpler than MNRL, less powerful when the batch has useful negatives.
+ - Good for cases where you have *trusted* pre-mined triplets and want to avoid in-batch noise.
+ 
+ ## Batch-triplet losses (single column + integer label)
+@@ -136,7 +136,7 @@
+ 
+ ### `ContrastiveLoss`
+ 
+-For `(text1, text2, label)` where `label ∈ {0, 1}`. Minimizes distance for positives; pushes negatives past a margin.
++For `(text1, text2, label)` where `label ∈ {0, 1}`. Minimizes distance for positives. Pushes negatives past a margin.
+ 
+ ```python
+ loss = ContrastiveLoss(model, margin=0.5, distance_metric=SiameseDistanceMetric.COSINE_DISTANCE)
+@@ -183,7 +183,7 @@
+ 
+ ## Regularizer / wrapper losses
+ 
+-These don't have their own data shape — they wrap another loss and add a regularization objective.
++These don't have their own data shape. They wrap another loss and add a regularization objective.
+ 
+ ### `MatryoshkaLoss`
+ 
+@@ -208,7 +208,7 @@
+ 
+ ### `AdaptiveLayerLoss`
+ 
+-Wrap any loss; adds a term that trains each of the transformer's layers to be a valid exit point. Deploy with fewer layers at inference for faster encoding.
++Wrap any loss. Adds a term that trains each of the transformer's layers to be a valid exit point. Deploy with fewer layers at inference for faster encoding.
+ 
+ ```python
+ loss = AdaptiveLayerLoss(
+@@ -222,17 +222,17 @@
+ 
+ ### `GlobalOrthogonalRegularizationLoss` (GOR)
+ 
+-Stand-alone regularizer (not a wrapper, despite living in this section). Penalizes embedding pairs whose dot product deviates from orthogonality, encouraging the model to spread embeddings across the full vector space. Use it alongside a primary contrastive loss by summing the two outputs in your own training step; can help with downstream retrieval diversity.
++Stand-alone regularizer (not a wrapper, despite living in this section). Penalizes embedding pairs whose dot product deviates from orthogonality, encouraging the model to spread embeddings across the full vector space. Use it alongside a primary contrastive loss by summing the two outputs in your own training step. Can help with downstream retrieval diversity.
+ 
+ ## Unsupervised losses
+ 
+ ### `DenoisingAutoEncoderLoss` (TSDAE)
+ 
+-Sentence-level denoising autoencoder: corrupt a sentence (drop tokens), force the model to reconstruct it. Pretraining-style — useful for domain adaptation when you have unlabeled in-domain sentences.
++Sentence-level denoising autoencoder: corrupt a sentence (drop tokens), force the model to reconstruct it. Pretraining-style, useful for domain adaptation when you have unlabeled in-domain sentences.
+ 
+ ### `ContrastiveTensionLoss`
+ 
+-Unsupervised contrastive: two copies of the model encode the same sentence; they should agree. Pure self-supervised.
++Unsupervised contrastive: two copies of the model encode the same sentence. They should agree. Pure self-supervised.
+ 
+ ### `ContrastiveTensionLossInBatchNegatives`
+ 
+--- old/references/losses_sparse_encoder.md
++++ new/references/losses_sparse_encoder.md
+@@ -2,7 +2,7 @@
+ 
+ All losses live in `sentence_transformers.sparse_encoder.losses`.
+ 
+-This reference targets the **SPLADE** architecture (Transformer + SpladePooling). The sparse-encoder package also exports `CSRLoss` and `CSRReconstructionLoss` for the CSR architecture (Transformer + Pooling + SparseAutoEncoder); those are out of scope here — see the sbert.net docs if you're training a CSR model.
++This reference targets the **SPLADE** architecture (Transformer + SpladePooling). The sparse-encoder package also exports `CSRLoss` and `CSRReconstructionLoss` for the CSR architecture (Transformer + Pooling + SparseAutoEncoder). Those are out of scope here. See the sbert.net docs if you're training a CSR model.
+ 
+ Choosing a loss means (a) pick a base loss (contrastive, regression, distillation) and (b) wrap it in `SpladeLoss` to add FLOPS regularization.
+ 
+@@ -32,8 +32,8 @@
+ 
+ - `query_regularizer_weight`: how much to penalize non-zero terms in query embeddings.
+ - `document_regularizer_weight`: same for documents.
+-- Typical range: 1e-5 to 1e-4. Higher = sparser embeddings, lower recall; lower = denser, possibly better recall.
+-- `SparseEncoderTrainer` automatically registers a `SpladeRegularizerWeightSchedulerCallback` whenever the loss is a `SpladeLoss`. The callback ramps the weights from 0 up to the target over the first ~33% of training; the default shape is `SchedulerType.QUADRATIC` (not linear). The ramp length and shape are configured on the callback (`SpladeRegularizerWeightSchedulerCallback(loss=..., warmup_ratio=..., scheduler_type=...)`), not on `SpladeLoss`; to override, instantiate the callback yourself and pass it via `callbacks=[...]`. This ramp is important; starting with full regularization from step 0 kills learning.
++- Typical range: 1e-5 to 1e-4. Higher = sparser embeddings, lower recall. Lower = denser, possibly better recall.
++- `SparseEncoderTrainer` automatically registers a `SpladeRegularizerWeightSchedulerCallback` whenever the loss is a `SpladeLoss`. The callback ramps the weights from 0 up to the target over the first ~33% of training. The default shape is `SchedulerType.QUADRATIC` (not linear). The ramp length and shape are configured on the callback (`SpladeRegularizerWeightSchedulerCallback(loss=..., warmup_ratio=..., scheduler_type=...)`), not on `SpladeLoss`. To override, instantiate the callback yourself and pass it via `callbacks=[...]`. This ramp is important. Starting with full regularization from step 0 kills learning.
+ 
+ Use `CachedSpladeLoss` for the GradCache variant.
+ 
+@@ -88,7 +88,7 @@
+ 
+ ### `SparseDistillKLDivLoss`
+ 
+-Listwise KL-div distillation — student's softmax distribution over candidates should match teacher's.
++Listwise KL-div distillation. Student's softmax distribution over candidates should match teacher's.
+ 
+ ## Independent regularizer
+ 
+@@ -102,5 +102,5 @@
+ 
+ - **`SparseMultipleNegativesRankingLoss` without `SpladeLoss` wrapping on a SPLADE model**: no FLOPS regularization -> dense outputs defeating the purpose of SPLADE. Always wrap.
+ - **`CachedSpladeLoss` + `gradient_checkpointing=True`**: crash. Pick one.
+-- **Starting training with full FLOPS regularization at step 0**: the model outputs zero everywhere and gets stuck. The built-in scheduler avoids this — don't override it unless you know why.
++- **Starting training with full FLOPS regularization at step 0**: the model outputs zero everywhere and gets stuck. The built-in scheduler avoids this. Don't override it unless you know why.
+ - **`query_regularizer_weight` == `document_regularizer_weight`**: usually wrong. Queries should be sparser than documents (fewer terms per query). Since higher regularization drives more zeros, give the query weight the larger value. `query_regularizer_weight=5e-5`, `document_regularizer_weight=3e-5` is a good starting ratio.
+--- old/references/model_architectures.md
++++ new/references/model_architectures.md
+@@ -38,18 +38,18 @@
+ ```
+ 
+ **Pooling modes**:
+-- `mean` (default) — average of token embeddings, masked to the attention mask. Strongest default.
+-- `cls` — embedding of the `[CLS]` token. Works if the base was CLS-pretrained.
+-- `max` — element-wise max across tokens. Rare.
+-- `mean_sqrt_len_tokens` — mean scaled by √seq_len. Empirically helps on some tasks.
+-- `weightedmean` — token-position-weighted mean. Useful for decoder bases as a non-last-token alternative.
+-- `lasttoken` — embedding of the last token. Required for causal-LM bases (see decoder section below).
++- `mean` (default): average of token embeddings, masked to the attention mask. Strongest default.
++- `cls`: embedding of the `[CLS]` token. Works if the base was CLS-pretrained.
++- `max`: element-wise max across tokens. Rare.
++- `mean_sqrt_len_tokens`: mean scaled by √seq_len. Empirically helps on some tasks.
++- `weightedmean`: token-position-weighted mean. Useful for decoder bases as a non-last-token alternative.
++- `lasttoken`: embedding of the last token. Required for causal-LM bases (see decoder section below).
+ 
+ Don't switch pooling mid-training. Pick once.
+ 
+ ## Decoder / causal LLM models
+ 
+-Strong at long context, instruction following, multilingual. Memory-hungry — typically LoRA-trained rather than full fine-tuned.
++Strong at long context, instruction following, multilingual. Memory-hungry, typically LoRA-trained rather than full fine-tuned.
+ 
+ **Two setup paths depending on whether the model was already adapted for embeddings:**
+ 
+@@ -73,25 +73,25 @@
+ 
+ Skipping `transformer_task="text-generation"` or `pooling_mode="lasttoken"` on a raw decoder gives embeddings that look plausible until you benchmark.
+ 
+-**Why last-token pooling:** causal attention means only the last token has seen the full sequence. Mean-pooling a causal model averages embeddings that only saw prefixes — the result doesn't represent the whole input.
++**Why last-token pooling:** causal attention means only the last token has seen the full sequence. Mean-pooling a causal model averages embeddings that only saw prefixes. The result doesn't represent the whole input.
+ 
+ For training decoder bases:
+ - Learning rate: typically `1e-4` or higher (not `2e-5` like encoders).
+-- LoRA is almost always the right choice for >1B-param bases; see `../scripts/train_sentence_transformer_with_lora_example.py` (its docstring covers when to use, hyperparams, QLoRA for 7B+, and adapter sharing).
++- LoRA is almost always the right choice for >1B-param bases. See `../scripts/train_sentence_transformer_with_lora_example.py` (its docstring covers when to use, hyperparams, QLoRA for 7B+, and adapter sharing).
+ 
+ ## Static embeddings
+ 
+-`StaticEmbedding` skips the transformer entirely — each token maps to a pre-computed vector via a lookup table. No attention, no contextualization.
++`StaticEmbedding` skips the transformer entirely. Each token maps to a pre-computed vector via a lookup table. No attention, no contextualization.
+ 
+ **When to use:**
+ - CPU inference, no GPU, browser / edge / on-device deployment.
+ - Need <10MB model size.
+ - Latency budget <1ms per embedding.
+-- Have >1M training pairs (contextualization is replaced by per-token optimization; this takes data).
++- Have >1M training pairs (contextualization is replaced by per-token optimization, which takes data).
+ 
+ **When NOT to use:**
+ - Task needs contextual understanding (polysemy, syntax, long-range dependencies).
+-- You have <100k training pairs — the model won't learn enough.
++- You have <100k training pairs. The model won't learn enough.
+ 
+ **Setup:**
+ 
+@@ -107,7 +107,7 @@
+ 
+ Train with `MultipleNegativesRankingLoss` on a large contrastive dataset (1M+ pairs).
+ 
+-**Warm starts vs. random init** — with **>1M training samples**, random-init beats `StaticEmbedding.from_model2vec(...)` or `.from_distillation(...)` warm starts. With smaller datasets, warm starts help.
++**Warm starts vs. random init**: with **>1M training samples**, random-init beats `StaticEmbedding.from_model2vec(...)` or `.from_distillation(...)` warm starts. With smaller datasets, warm starts help.
+ 
+ ```python
+ # For smaller datasets (<100k), warm-start:
+@@ -140,7 +140,7 @@
+ 
+ Install multimodal extras: `pip install "sentence-transformers[image]"` (or `[audio]`, `[video]`).
+ 
+-**Precision**: load in fp32 and pass `bf16=True` (or `fp16=True`) to TrainingArguments — autocast handles the inference path. Don't set `torch_dtype="bfloat16"` in `model_kwargs`: it puts Adam state in bf16 and silently degrades quality (see `training_args.md`).
++**Precision**: load in fp32 and pass `bf16=True` (or `fp16=True`) to TrainingArguments. Autocast handles the inference path. Don't set `torch_dtype="bfloat16"` in `model_kwargs`: it puts Adam state in bf16 and silently degrades quality (see `training_args.md`).
+ 
+ ## Multimodal via Router
+ 
+@@ -168,11 +168,11 @@
+ model = SentenceTransformer(modules=[router])
+ ```
+ 
+-**Warning**: Router-based models have unaligned embedding spaces at init — you must train to align them. Use a `Dense` projection layer when dimensions differ. Task-based routing (different encoders for queries vs. documents) is also supported via `route_mappings`; see the `Router` docstring.
++**Warning**: Router-based models have unaligned embedding spaces at init. You must train to align them. Use a `Dense` projection layer when dimensions differ. Task-based routing (different encoders for queries vs. documents) is also supported via `route_mappings`. See the `Router` docstring.
+ 
+ ## Gotchas
+ 
+ - **Decoder base with mean pooling**: silently produces garbage embeddings. Always use `lasttoken`.
+ - **Router multimodal without training**: the separate encoders' embedding spaces are unaligned at init. Don't expect useful cross-modal similarity until you've trained with a loss that aligns the spaces.
+ - **StaticEmbedding with fewer than 100k pairs**: the model won't learn enough. Either warm-start via `from_model2vec` / `from_distillation`, or use a regular encoder.
+-- **Large VLM backbones on consumer GPUs**: combine LoRA + `attn_implementation="flash_attention_2"`. With LoRA only, you can additionally pass `torch_dtype="bfloat16"` — the bf16 base weights are frozen, so the Adam-state precision concern from the precision rule above doesn't apply (the LoRA adapter stays fp32, so its optimizer state stays fp32). Without LoRA, follow the precision rule: keep weights fp32 and rely on `bf16=True` autocast.
++- **Large VLM backbones on consumer GPUs**: combine LoRA + `attn_implementation="flash_attention_2"`. With LoRA only, you can additionally pass `torch_dtype="bfloat16"`. The bf16 base weights are frozen, so the Adam-state precision concern from the precision rule above doesn't apply (the LoRA adapter stays fp32, so its optimizer state stays fp32). Without LoRA, follow the precision rule: keep weights fp32 and rely on `bf16=True` autocast.
+--- old/references/prompts_and_instructions.md
++++ new/references/prompts_and_instructions.md
+@@ -1,6 +1,6 @@
+ # Prompts and Instructions
+ 
+-Modern embedding models (E5, BGE, GTE, Qwen3-Embedding, Nomic, Instructor, etc.) use **prompts** / **instructions** at encode time — short prefixes like `"query: "`, `"passage: "`, or `"Represent this sentence for retrieval:"` — to signal task intent.
++Modern embedding models (E5, BGE, GTE, Qwen3-Embedding, Nomic, Instructor, etc.) use **prompts** / **instructions** at encode time (short prefixes like `"query: "`, `"passage: "`, or `"Represent this sentence for retrieval:"`) to signal task intent.
+ 
+ In sentence-transformers, prompts work during both **training** and **inference**, and the library keeps them aligned automatically.
+ 
+@@ -107,9 +107,9 @@
+ 
+ When using mean/last-token pooling with prompt prefixes, the prompt tokens themselves can either:
+ - **Be included** in the pooled embedding (default behavior). Simpler, what most models do.
+-- **Be excluded** — only the actual content tokens are pooled.
++- **Be excluded**: only the actual content tokens are pooled.
+ 
+-To exclude, flip `include_prompt` on the Pooling module — found via `isinstance` rather than a fixed index, since multimodal / Router pipelines don't always put Pooling at position 1:
++To exclude, flip `include_prompt` on the Pooling module, found via `isinstance` rather than a fixed index, since multimodal / Router pipelines don't always put Pooling at position 1:
+ 
+ ```python
+ from sentence_transformers.sentence_transformer.modules import Pooling
+@@ -123,7 +123,7 @@
+ 
+ **When to exclude**: when the prompt is purely a task signal and you don't want it to dilute the semantic representation. Most E5 / BGE / GTE models leave prompts included.
+ 
+-During training with `prompts=`, the `include_prompt` setting is respected; the trainer also tracks `include_prompt_lengths` internally so pooling skips the prompt tokens correctly when `include_prompt=False`.
++During training with `prompts=`, the `include_prompt` setting is respected. The trainer also tracks `include_prompt_lengths` internally so pooling skips the prompt tokens correctly when `include_prompt=False`.
+ 
+ ## Inference alignment
+ 
+@@ -136,7 +136,7 @@
+ 
+ ## Instruction tuning (different from prompts)
+ 
+-Some models (Instructor, Qwen3-Embedding) use **instructions** — longer descriptions like `"Represent the biomedical query for retrieving relevant passages:"`. In sentence-transformers these are modeled the same way: just set them as prompts.
++Some models (Instructor, Qwen3-Embedding) use **instructions**, longer descriptions like `"Represent the biomedical query for retrieving relevant passages:"`. In sentence-transformers these are modeled the same way: just set them as prompts.
+ 
+ The model-card convention is to list available instructions/prompts in a dict:
+ 
+@@ -155,6 +155,6 @@
+ 
+ - **Training with prompts but forgetting to set them on the model before `save_pretrained`**: the saved model won't know about the prompts. Users will encode *without* the prefix and get bad results. Fix: `model.prompts = args.prompts` before saving, or use `SentenceTransformerModelCardData(...)` with the prompt info.
+ - **Using `encode_query()` at inference but didn't train with a "query" prompt**: the method will just call regular `encode` (no prefix applied), which is fine. But the documentation implies you use it, and users may be confused.
+-- **Trailing spaces matter**: `"query: "` vs `"query:"` — the former has a trailing space before the real text. Inspect your training data to know which one your model was trained with.
++- **Trailing spaces matter**: `"query: "` vs `"query:"`. The former has a trailing space before the real text. Inspect your training data to know which one your model was trained with.
+ - **Mixing prompted and non-prompted data in multi-dataset training** is fine as long as your `prompts` dict covers it per-dataset (e.g. `{"dataset_a": "query: ", "dataset_b": ""}`).
+ - **`include_prompt=False` with small datasets**: the model may under-fit because you've effectively shortened every input. Usually leave as True.
+--- old/references/training_args.md
++++ new/references/training_args.md
+@@ -56,8 +56,8 @@
+ 
+ ## Duration
+ 
+-- `num_train_epochs` — most common. 1 for large datasets (>500k), 3–10 for small.
+-- `max_steps` — use instead of epochs when you want a fixed compute budget. Overrides `num_train_epochs`.
++- `num_train_epochs`: most common. 1 for large datasets (>500k), 3-10 for small.
++- `max_steps`: use instead of epochs when you want a fixed compute budget. Overrides `num_train_epochs`.
+ - For huge datasets where 1 epoch is overkill, pick `max_steps` matching your compute plan.
+ 
+ ## Batch size
+@@ -65,34 +65,34 @@
+ Effective batch size = `per_device_train_batch_size × num_gpus × gradient_accumulation_steps`.
+ 
+ Rules of thumb:
+-- **Contrastive losses (MNRL, GIST, SMNRL)**: push `per_device_train_batch_size` as high as VRAM allows. Larger in-batch negatives = better gradients. 64–256 typical.
+-- **Regression losses (CoSENTLoss, CosineSimilarityLoss, etc.)**: batch size matters less. 16–64 works.
+-- **Cross-encoders**: batch size is less critical for quality. 32–128 typical.
+-- If you can't fit the desired per-device batch, use `gradient_accumulation_steps` to simulate it — but for MNRL-family losses this **does not** provide the same benefit as a real batch (in-batch negatives are still only per-device). Use `CachedMultipleNegativesRankingLoss` instead.
++- **Contrastive losses (MNRL, GIST, SMNRL)**: push `per_device_train_batch_size` as high as VRAM allows. Larger in-batch negatives = better gradients. 64-256 typical.
++- **Regression losses (CoSENTLoss, CosineSimilarityLoss, etc.)**: batch size matters less. 16-64 works.
++- **Cross-encoders**: batch size is less critical for quality. 32-128 typical.
++- If you can't fit the desired per-device batch, use `gradient_accumulation_steps` to simulate it, but for MNRL-family losses this **does not** provide the same benefit as a real batch (in-batch negatives are still only per-device). Use `CachedMultipleNegativesRankingLoss` instead.
+ 
+ ## Learning rate and schedule
+ 
+ - `2e-5` is the safe default for full fine-tuning of BERT-family encoders.
+ - `1e-4` to `5e-4` for LoRA / PEFT adapters.
+ - `2e-1` for training a `StaticEmbedding` model from scratch (much higher than transformers because each token is a free-floating vector with no upstream gradients).
+-- `lr_scheduler_type="linear"` with `warmup_steps=0.1` is standard (a float `< 1` is interpreted as a fraction of total steps). `"cosine"` works equally well; `"constant_with_warmup"` is fine for very short runs. The legacy `warmup_ratio` was deprecated in transformers v5.2 in favor of `warmup_steps` accepting floats; passing `warmup_ratio=...` still works but emits a DeprecationWarning.
++- `lr_scheduler_type="linear"` with `warmup_steps=0.1` is standard (a float `< 1` is interpreted as a fraction of total steps). `"cosine"` works equally well. `"constant_with_warmup"` is fine for very short runs. The legacy `warmup_ratio` was deprecated in transformers v5.2 in favor of `warmup_steps` accepting floats. Passing `warmup_ratio=...` still works but emits a DeprecationWarning.
+ - If loss goes NaN, **drop LR first** before anything else.
+ 
+ ## Precision
+ 
+-**The non-negotiable rule:** load the model in **fp32** (the default — don't pass `torch_dtype=torch.bfloat16` to the model constructor or `model_kwargs`). Use the `bf16=True` / `fp16=True` flags below to enable **autocast**, not a weight cast. The trainer keeps the model and optimizer state in fp32 and autocasts activations to bf16/fp16 at forward/backward time. This preserves Adam's full-precision moments while giving you most of the bf16 throughput.
+-
+-Casting weights to bf16 *before* the optimizer is created puts the Adam state (`exp_avg`, `exp_avg_sq`) in bf16 too — bf16's 7-bit mantissa is too coarse for small gradient moments and you get silent quality regressions across runs.
++**The non-negotiable rule:** load the model in **fp32** (the default). Don't pass `torch_dtype=torch.bfloat16` to the model constructor or `model_kwargs`. Use the `bf16=True` / `fp16=True` flags below to enable **autocast**, not a weight cast. The trainer keeps the model and optimizer state in fp32 and autocasts activations to bf16/fp16 at forward/backward time. This preserves Adam's full-precision moments while giving you most of the bf16 throughput.
++
++Casting weights to bf16 *before* the optimizer is created puts the Adam state (`exp_avg`, `exp_avg_sq`) in bf16 too: bf16's 7-bit mantissa is too coarse for small gradient moments and you get silent quality regressions across runs.
+ 
+ | Flag | When to use |
+ |---|---|
+-| `bf16=True` | Ampere (A10G, A100, 3090) and newer (Hopper, Ada). Preferred when supported — more numerically stable than fp16. Activations only; weights stay fp32. |
+-| `fp16=True` | Older GPUs (T4, V100, 2080, Titan V). Be prepared to drop LR or enable loss scaling if you see NaN. Activations only; weights stay fp32. |
+-| Neither | fp32 throughout. Slow; only useful for debugging numerical issues. |
++| `bf16=True` | Ampere (A10G, A100, 3090) and newer (Hopper, Ada). Preferred when supported. More numerically stable than fp16. Activations only. Weights stay fp32. |
++| `fp16=True` | Older GPUs (T4, V100, 2080, Titan V). Be prepared to drop LR or enable loss scaling if you see NaN. Activations only. Weights stay fp32. |
++| Neither | fp32 throughout. Slow. Only useful for debugging numerical issues. |
+ 
+ Do not set both `bf16=True` and `fp16=True`.
+ 
+-**Evaluator calls outside the trainer** (typically the pre-training baseline + a final post-training pass) don't get the trainer's autocast. Wrap them manually for the speedup — and note that the wrap is **only strictly required when the model uses `attn_implementation="flash_attention_2"`**, since FA2 kernels need bf16/fp16 inputs to function. Without FA2 the wrap is a throughput optimization, not a correctness requirement:
++**Evaluator calls outside the trainer** (typically the pre-training baseline + a final post-training pass) don't get the trainer's autocast. Wrap them manually for the speedup, and note that the wrap is **only strictly required when the model uses `attn_implementation="flash_attention_2"`**, since FA2 kernels need bf16/fp16 inputs to function. Without FA2 the wrap is a throughput optimization, not a correctness requirement:
+ 
+ ```python
+ import torch
+@@ -117,9 +117,9 @@
+ 
+ `batch_sampler=BatchSamplers.NO_DUPLICATES` is critical for contrastive losses. Without it, the same (anchor, positive) can appear multiple times in one batch, turning legitimate positives into false negatives.
+ 
+-Use `BatchSamplers.NO_DUPLICATES` for MNRL / SMNRL / CachedMNRL / GIST (the default recommendation); `BatchSamplers.GROUP_BY_LABEL` for batch-triplet losses (`BatchAllTripletLoss`, `BatchHardTripletLoss`); `BatchSamplers.NO_DUPLICATES_HASHED` only for very large datasets where per-batch string comparison gets slow.
+-
+-For multi-dataset training, the analogous `MultiDatasetBatchSamplers` class controls how to draw from each dataset (`ROUND_ROBIN`, `PROPORTIONAL`). Under DDP, each dataset is sharded automatically per process — no extra config needed; set `multi_dataset_batch_sampler=...` once and it works for 1-GPU and N-GPU runs identically.
++Use `BatchSamplers.NO_DUPLICATES` for MNRL / SMNRL / CachedMNRL / GIST (the default recommendation). Use `BatchSamplers.GROUP_BY_LABEL` for batch-triplet losses (`BatchAllTripletLoss`, `BatchHardTripletLoss`). Use `BatchSamplers.NO_DUPLICATES_HASHED` only for very large datasets where per-batch string comparison gets slow.
++
++For multi-dataset training, the analogous `MultiDatasetBatchSamplers` class controls how to draw from each dataset (`ROUND_ROBIN`, `PROPORTIONAL`). Under DDP, each dataset is sharded automatically per process, no extra config needed. Set `multi_dataset_batch_sampler=...` once and it works for 1-GPU and N-GPU runs identically.
+ 
+ ## Evaluation and checkpointing
+ 
+@@ -134,7 +134,7 @@
+ greater_is_better=True,
+ ```
+ 
+-**Prefer fractional values over absolute step counts.** `eval_steps=0.1` / `save_steps=0.1` / `logging_steps=0.01` are interpreted as fractions of total training steps (10 evals per epoch, 100 log lines per epoch) and auto-scale when the dataset size or epoch count changes. The HF Trainer converts a `float < 1` to `int(total_steps * fraction)` at init time, so the same config works whether you're training on 10k or 10M rows — no need to recompute absolute step counts each time.
++**Prefer fractional values over absolute step counts.** `eval_steps=0.1` / `save_steps=0.1` / `logging_steps=0.01` are interpreted as fractions of total training steps (10 evals per epoch, 100 log lines per epoch) and auto-scale when the dataset size or epoch count changes. The HF Trainer converts a `float < 1` to `int(total_steps * fraction)` at init time, so the same config works whether you're training on 10k or 10M rows. No need to recompute absolute step counts each time.
+ 
+ Use an absolute integer (e.g. `eval_steps=500`) only when you have a specific reason: comparing runs at known step counts, or when `max_steps` is set to an unusual value that makes fractions awkward.
+ 
+@@ -164,14 +164,14 @@
+ `early_stopping_patience=3` means "stop if the best metric hasn't improved in 3 consecutive eval rounds." Use `early_stopping_threshold=0.001` to require a minimum improvement.
+ 
+ **When it actually matters:**
+-- **Cross-encoders**: strongly recommended. CE rerankers typically peak mid-training and then degrade — the best checkpoint is rarely the last. Early stopping saves compute *and* guards against quality regression.
+-- **Bi-encoders and sparse encoders**: usually plateau rather than regress, so early stopping fires much less often. `load_best_model_at_end=True` alone gives you the right final model; adding the callback is a belt-and-suspenders safety net.
++- **Cross-encoders**: strongly recommended. CE rerankers typically peak mid-training and then degrade. The best checkpoint is rarely the last. Early stopping saves compute *and* guards against quality regression.
++- **Bi-encoders and sparse encoders**: usually plateau rather than regress, so early stopping fires much less often. `load_best_model_at_end=True` alone gives you the right final model. Adding the callback is a belt-and-suspenders safety net.
+ 
+ ## Resuming training
+ 
+ `trainer.train(resume_from_checkpoint=True)` resumes from the latest checkpoint in `output_dir`. Pass a specific path to resume from a specific step: `resume_from_checkpoint="models/my-model/checkpoint-500"`.
+ 
+-State that persists across resumption: optimizer, scheduler, random seeds, trainer step counter. State that does **not**: dataset iteration order for `IterableDataset` — if you use streaming datasets, you must handle resumption yourself.
++State that persists across resumption: optimizer, scheduler, random seeds, trainer step counter. State that does **not**: dataset iteration order for `IterableDataset`. If you use streaming datasets, you must handle resumption yourself.
+ 
+ ## Hub push
+ 
+@@ -188,7 +188,7 @@
+ ```
+ 
+ **Tracker recommendation:**
+-- **Trackio** (default) for solo / small-team work: zero friction beyond `HF_TOKEN`. Auto-creates a Space at `https://huggingface.co/spaces/<your-username>/trackio` on the first run; subsequent runs append and group by `run_name`.
++- **Trackio** (default) for solo / small-team work: zero friction beyond `HF_TOKEN`. Auto-creates a Space at `https://huggingface.co/spaces/<your-username>/trackio` on the first run. Subsequent runs append and group by `run_name`.
+ - **W&B** for larger teams or sweep / report features. `pip install wandb && wandb login` (or set `WANDB_API_KEY`).
+ - **TensorBoard** for air-gapped environments. No remote dashboard.
+ - **MLflow** when it's already the org standard.
+@@ -196,9 +196,9 @@
+ For trackio sweeps / ablations, use `trackio.init(project="...", name="...", group="v1", config={...})` before training to group related runs side-by-side. Without `trackio.init()`, defaults are derived from `run_name` and HF username.
+ 
+ **Tracker gotchas:**
+-- `report_to="all"` enables every installed integration (usually more than you want); `"none"` disables everything (the current `transformers` default). Always set explicitly.
++- `report_to="all"` enables every installed integration (usually more than you want). `"none"` disables everything (the current `transformers` default). Always set explicitly.
+ - Trackio on HF Jobs without `secrets={"HF_TOKEN": "$HF_TOKEN"}` fails silently. W&B on HF Jobs needs `WANDB_API_KEY` in `secrets`.
+-- The HF Trainer logs only on rank 0 under DDP; custom logging in your script may need explicit rank checks to avoid duplicate writes.
++- The HF Trainer logs only on rank 0 under DDP. Custom logging in your script may need explicit rank checks to avoid duplicate writes.
+ 
+ ## Memory-saving arguments
+ 
+@@ -206,11 +206,12 @@
+ gradient_checkpointing=True,    # trades compute for memory. ~30% slowdown, ~40% less memory.
+ gradient_checkpointing_kwargs={"use_reentrant": False},
+ torch_empty_cache_steps=1000,   # periodically clear PyTorch allocator cache
+-dataloader_num_workers=2,       # parallel data loading; 2-4 is usually enough
++dataloader_num_workers=2,       # parallel data loading, past 2 adds startup cost but no throughput
++dataloader_persistent_workers=True,  # recommended on Windows/macOS, can be False on Linux
+ dataloader_pin_memory=True,
+ ```
+ 
+-Do **not** combine `gradient_checkpointing=True` with any `Cached*` loss — they conflict.
++Do **not** combine `gradient_checkpointing=True` with any `Cached*` loss. They conflict.
+ 
+ ## Hyperparameter search
+ 
+@@ -263,7 +264,7 @@
+ 
+ ## Don't
+ 
+-- Don't set `eval_strategy="epoch"` without setting `save_strategy="epoch"` — checkpoint/eval alignment matters for `load_best_model_at_end`.
+-- Don't set `remove_unused_columns=False` unless you have a custom collator that consumes metadata columns the loss doesn't see. The default (True) is safer — it drops unused columns automatically.
+-- Don't set `seed` to verify reproducibility and then expect bit-for-bit identical runs on different GPUs or across PyTorch versions — exact reproducibility across hardware is not guaranteed.
++- Don't set `eval_strategy="epoch"` without setting `save_strategy="epoch"`. Checkpoint/eval alignment matters for `load_best_model_at_end`.
++- Don't set `remove_unused_columns=False` unless you have a custom collator that consumes metadata columns the loss doesn't see. The default (True) is safer. It drops unused columns automatically.
++- Don't set `seed` to verify reproducibility and then expect bit-for-bit identical runs on different GPUs or across PyTorch versions. Exact reproducibility across hardware is not guaranteed.
+ - Don't tune `adam_beta1` / `adam_beta2` / `adam_epsilon` unless you have a specific reason. The defaults are fine for 99% of cases.
+--- old/references/troubleshooting.md
++++ new/references/troubleshooting.md
+@@ -39,10 +39,10 @@
+ 
+ 1. **Re-run dataset inspector** with `--loss <your-loss>`. Most likely cause: column order wrong, label column not detected, or loss expects a different shape.
+ 2. For retrieval: **your negatives are too easy**. Mine hard negatives (`scripts/mine_hard_negatives.py`).
+-3. Check `metric_for_best_model` — if the key doesn't match what the evaluator writes, the trainer silently uses the final checkpoint (not the best).
++3. Check `metric_for_best_model`. If the key doesn't match what the evaluator writes, the trainer silently uses the final checkpoint (not the best).
+ 4. Confirm `BatchSamplers.NO_DUPLICATES` is set for MNRL-style losses. Without it, the in-batch negative signal is corrupted.
+ 5. Base model is wrong for the task (e.g. decoder-only LLM for short-text STS). Try a different base.
+-6. Learning rate too low. Default `2e-5` works for encoders; LoRA wants `1e-4+`; static embeddings want about `2e-1` (much higher than transformers).
++6. Learning rate too low. Default `2e-5` works for encoders. LoRA wants `1e-4+`. Static embeddings want about `2e-1` (much higher than transformers).
+ 7. Dataset too small for the chosen loss. Contrastive losses need >10k pairs to be meaningful.
+ 
+ ## Training hangs at the first eval
+@@ -66,7 +66,7 @@
+ 
+ **Symptom:** error like "element 0 of tensors does not require grad", or a cryptic autograd error.
+ 
+-**Fix:** you have `gradient_checkpointing=True`. The cached losses do their own forward/backward orchestration; gradient checkpointing conflicts with it. Disable `gradient_checkpointing`.
++**Fix:** you have `gradient_checkpointing=True`. The cached losses do their own forward/backward orchestration. Gradient checkpointing conflicts with it. Disable `gradient_checkpointing`.
+ 
+ Same applies to `CachedSpladeLoss`, `CachedGISTEmbedLoss`, and any other `Cached*` loss.
+ 
+@@ -87,10 +87,10 @@
+ 
+ **Fixes:**
+ 
+-- Trackio: confirm `pip install trackio` succeeded. No login step — trackio uses your `HF_TOKEN` (set by `hf auth login` or the `HF_TOKEN` env var). On HF Jobs, `HF_TOKEN` must be in `secrets`.
++- Trackio: confirm `pip install trackio` succeeded. No login step. Trackio uses your `HF_TOKEN` (set by `hf auth login` or the `HF_TOKEN` env var). On HF Jobs, `HF_TOKEN` must be in `secrets`.
+ - W&B: confirm `wandb login` succeeded, or `WANDB_API_KEY` env var is set. On HF Jobs, `WANDB_API_KEY` must be in `secrets`.
+ - `report_to` not set to the right tracker: `report_to="trackio"` (or `"wandb"`, or a list like `["trackio", "tensorboard"]`).
+-- TensorBoard: check `logging_dir` (defaults to `output_dir/runs/<timestamp>`); point TB at the parent.
++- TensorBoard: check `logging_dir` (defaults to `output_dir/runs/<timestamp>`). Point TB at the parent.
+ 
+ ## Base model loads but `encode` produces garbage
+ 
+@@ -121,13 +121,13 @@
+ 
+ **Symptom:** `BinaryCrossEntropyLoss` raises about mismatched dims, or `CrossEntropyLoss` complains.
+ 
+-**Fix:** `num_labels=1` goes with `BinaryCrossEntropyLoss`; `num_labels>=2` goes with `CrossEntropyLoss`. Set `CrossEncoder("...", num_labels=1)` for BCE.
++**Fix:** `num_labels=1` goes with `BinaryCrossEntropyLoss`. `num_labels>=2` goes with `CrossEntropyLoss`. Set `CrossEncoder("...", num_labels=1)` for BCE.
+ 
+ ## CrossEncoder eval nDCG crashes after distillation / listwise / pairwise training
+ 
+ **Symptom:** training loss looks healthy, baseline eval looked fine, but post-training eval nDCG drops a lot (e.g. 0.59 → 0.14). Every checkpoint after the first eval is below baseline.
+ 
+-**Root cause:** the default `Sigmoid` activation function on `CrossEncoder(num_labels=1, ...)` saturates raw logits >5 to ~1.0. Distillation/listwise/pairwise losses (`MSELoss`, `MarginMSELoss`, `LambdaLoss`, `RankNetLoss`, `ListNetLoss`, `ListMLELoss`, `PListMLELoss`, `ADRMSELoss`) operate on raw logits — once the model learns to push positives past the saturation point, ranking information is lost.
++**Root cause:** the default `Sigmoid` activation function on `CrossEncoder(num_labels=1, ...)` saturates raw logits >5 to ~1.0. Distillation/listwise/pairwise losses (`MSELoss`, `MarginMSELoss`, `LambdaLoss`, `RankNetLoss`, `ListNetLoss`, `ListMLELoss`, `PListMLELoss`, `ADRMSELoss`) operate on raw logits. Once the model learns to push positives past the saturation point, ranking information is lost.
+ 
+ **Fix:** construct the model with an `Identity` activation:
+ 
+@@ -144,7 +144,7 @@
+ 
+ **Root cause:** `NDCGLoss2PPScheme` normalizes by the discount-weighted pair count, which scales roughly with K. The numeric magnitude of the loss isn't the signal you should track.
+ 
+-**Fix:** ignore training loss for LambdaLoss; watch the eval metric (`eval_NanoBEIR_R100_mean_ndcg@10` or your `metric_for_best_model`) instead. If eval is moving in the right direction and loss is "too small", that's expected.
++**Fix:** ignore training loss for LambdaLoss. Watch the eval metric (`eval_NanoBEIR_R100_mean_ndcg@10` or your `metric_for_best_model`) instead. If eval is moving in the right direction and loss is "too small", that's expected.
+ 
+ ## LambdaLoss OOM: what to drop first
+ 
+@@ -152,26 +152,26 @@
+ 
+ **Recovery order:**
+ 
+-1. **Lower `mini_batch_size`** on the loss first. The internal forward chunking preserves the K-list semantic — this is the cheapest knob and doesn't change the experiment.
++1. **Lower `mini_batch_size`** on the loss first. The internal forward chunking preserves the K-list semantic. This is the cheapest knob and doesn't change the experiment.
+ 2. Lower `per_device_train_batch_size` and compensate with `gradient_accumulation_steps` to keep total batch fixed.
+-3. **Reduce K (the candidate-list length per query) only as a last resort.** Lowering K changes what the loss is computing; this is an experimental change, not a memory tweak.
+-
+-For very large K (>=128), `NDCGLoss2PPScheme` materializes O(K²) weight buffers per query that aren't covered by the forward chunking, so even small `mini_batch_size` may not be enough — at that point K is the right knob.
++3. **Reduce K (the candidate-list length per query) only as a last resort.** Lowering K changes what the loss is computing. This is an experimental change, not a memory tweak.
++
++For very large K (>=128), `NDCGLoss2PPScheme` materializes O(K²) weight buffers per query that aren't covered by the forward chunking, so even small `mini_batch_size` may not be enough. At that point K is the right knob.
+ 
+ ## Loading a model with a custom inline `nn.Module` raises `ImportError`
+ 
+-**Symptom:** training and saving via `train.py` works fine; loading the saved model from any other script (`predict.py`, a notebook, or another package) fails with:
++**Symptom:** training and saving via `train.py` works fine. Loading the saved model from any other script (`predict.py`, a notebook, or another package) fails with:
+ 
+ ```
+ ImportError: Module "__main__" does not define a "ClassifierHead" attribute
+ ```
+ 
+-**Root cause:** when a custom `nn.Module` is defined inline in a script, Python records its qualname as `__main__.ClassifierHead`. ST writes that qualname into `modules.json` at save time. Loading from a different entry point can't resolve `__main__.ClassifierHead` — the class doesn't exist in the loader's `__main__`.
++**Root cause:** when a custom `nn.Module` is defined inline in a script, Python records its qualname as `__main__.ClassifierHead`. ST writes that qualname into `modules.json` at save time. Loading from a different entry point can't resolve `__main__.ClassifierHead`. The class doesn't exist in the loader's `__main__`.
+ 
+ **Fixes (any one):**
+ 
+ 1. Move the class to an importable module: `from my_pkg.heads import ClassifierHead`. Save again so `modules.json` records `my_pkg.heads.ClassifierHead`.
+-2. Build the same shape using stock ST modules (`Dense + LayerNorm + Dense`) instead of a custom class — those are always loadable.
++2. Build the same shape using stock ST modules (`Dense + LayerNorm + Dense`) instead of a custom class. Those are always loadable.
+ 3. Document that the model is only loadable from the same script (acceptable for one-off experiments, not for shipping models).
+ 
+ ## SPLADE embeddings are dense (not sparse)
+@@ -182,11 +182,11 @@
+ 
+ 1. You're missing the `SpladeLoss` wrapper. `SparseMultipleNegativesRankingLoss` alone doesn't add FLOPS regularization. Wrap: `SpladeLoss(model, loss=inner_loss, query_regularizer_weight=5e-5, document_regularizer_weight=3e-5)`.
+ 2. Regularizer weights too low. Increase to 1e-4 or higher.
+-3. Scheduler wiped out early. `SpladeRegularizerWeightSchedulerCallback` ramps weights from 0 to target over the first ~33% of training (`warmup_ratio=1/3` by default; configurable). On very short runs this never reaches target. Either train longer or set `query_regularizer_weight` / `document_regularizer_weight` higher to compensate.
++3. Scheduler wiped out early. `SpladeRegularizerWeightSchedulerCallback` ramps weights from 0 to target over the first ~33% of training (`warmup_ratio=1/3` by default, configurable). On very short runs this never reaches target. Either train longer or set `query_regularizer_weight` / `document_regularizer_weight` higher to compensate.
+ 
+ ## `ValueError: The dataset has ... columns but the loss expects N`
+ 
+-**Fix:** column count mismatch. Drop extra columns (`dataset.remove_columns([...])`) or reorder with `select_columns`. Names don't matter; count and order do.
++**Fix:** column count mismatch. Drop extra columns (`dataset.remove_columns([...])`) or reorder with `select_columns`. Names don't matter. Count and order do.
+ 
+ ## Encoding on CPU is painfully slow
+ 
+@@ -195,7 +195,7 @@
+ **Fixes:**
+ 
+ - Ensure the model is on GPU: `model.to("cuda")` (or `device_map="auto"` when loading).
+-- For genuine CPU inference (no GPU available), consider switching to a `StaticEmbedding`-based model — ~1000x faster on CPU than a transformer.
++- For genuine CPU inference (no GPU available), consider switching to a `StaticEmbedding`-based model, ~1000x faster on CPU than a transformer.
+ 
+ ## Hub model loads, but `model.encode(prompt_name="query")` acts like no prompt was applied
+ 
+@@ -219,7 +219,7 @@
+ 
+ ## Related reference docs
+ 
+-- `training_args.md` (shared) — the args that affect all of the above.
+-- `hardware_guide.md` (shared) — VRAM sizing and multi-GPU.
+-- `dataset_formats.md` (shared) — column/loss validation.
+-- `losses_sentence_transformer.md` / `losses_cross_encoder.md` / `losses_sparse_encoder.md` (per-model-type catalogs) — loss-specific quirks.
++- `training_args.md` (shared): the args that affect all of the above.
++- `hardware_guide.md` (shared): VRAM sizing and multi-GPU.
++- `dataset_formats.md` (shared): column/loss validation.
++- `losses_sentence_transformer.md` / `losses_cross_encoder.md` / `losses_sparse_encoder.md` (per-model-type catalogs): loss-specific quirks.
+--- old/scripts/train_cross_encoder_distillation_example.py
++++ new/scripts/train_cross_encoder_distillation_example.py
+@@ -113,7 +113,7 @@
+ 
+ def load_resolved_dataset():
+     """Load (query, positive, negative, score) rows. The MSMARCO subset is keyed by
+-    passage_id / query_id; resolve to text once and cache to disk so reruns skip the work."""
++    passage_id / query_id. Resolve to text once and cache to disk so reruns skip the work."""
+     if os.path.isdir(DATA_CACHE):
+         logging.info(f"Loading cached resolved dataset from {DATA_CACHE}")
+         return load_from_disk(DATA_CACHE)
+@@ -193,7 +193,7 @@
+         max_steps=1 if SMOKE_TEST else -1,
+         per_device_train_batch_size=32,
+         per_device_eval_batch_size=32,
+-        learning_rate=8e-6,  # Lower than typical 2e-5; distillation regression converges faster
++        learning_rate=8e-6,  # Lower than typical 2e-5. Distillation regression converges faster
+         weight_decay=0.01,
+         warmup_steps=0.1,
+         lr_scheduler_type="linear",
+--- old/scripts/train_cross_encoder_listwise_example.py
++++ new/scripts/train_cross_encoder_listwise_example.py
+@@ -10,7 +10,7 @@
+ # ///
+ """CrossEncoder listwise training with LambdaLoss.
+ 
+-LambdaLoss is the state-of-the-art listwise ranking loss — it optimizes a
++LambdaLoss is the state-of-the-art listwise ranking loss. It optimizes a
+ surrogate of nDCG via weighted pairwise comparisons over a per-query candidate
+ list. Use this when you have multiple candidates per query with graded
+ relevance, and you want a stronger ranker than pointwise BCE.
+@@ -21,8 +21,8 @@
+ hard negatives, with binary scores (1 for positive, 0 for negatives).
+ 
+ CRITICAL: `activation_fn=nn.Identity()` is mandatory for LambdaLoss / ListNet /
+-ListMLE / PListMLE / RankNet / MarginMSE / MSE — anything that's not
+-`BinaryCrossEntropyLoss` or `CrossEntropyLoss`. The default `Sigmoid` (with
++ListMLE / PListMLE / RankNet / MarginMSE / MSE (anything that's not
++`BinaryCrossEntropyLoss` or `CrossEntropyLoss`). The default `Sigmoid` (with
+ `num_labels=1`) saturates raw logits >5 to ~1.0 inside `predict()`, silently
+ collapsing eval ranking. See `../references/troubleshooting.md` ("CrossEncoder
+ eval nDCG crashes after distillation / listwise / pairwise training").
+@@ -143,7 +143,7 @@
+     model = CrossEncoder(
+         MODEL_NAME,
+         num_labels=1,
+-        activation_fn=nn.Identity(),  # Mandatory for LambdaLoss; Sigmoid would saturate eval logits.
++        activation_fn=nn.Identity(),  # Mandatory for LambdaLoss. Sigmoid would saturate eval logits.
+         model_card_data=CrossEncoderModelCardData(
+             language="en",
+             license="apache-2.0",
+--- old/scripts/train_multi_vector_encoder_example.py
++++ new/scripts/train_multi_vector_encoder_example.py
+@@ -0,0 +1,240 @@
++#!/usr/bin/env python3
++# /// script
++# requires-python = ">=3.10"
++# dependencies = [
++#     "sentence-transformers[train]>=6.0",
++#     "datasets>=2.19.0",
++#     "accelerate>=0.26.0",
++#     "trackio",
++# ]
++# ///
++"""Production-ready multi-vector (ColBERT / late-interaction) training template.
++
++This script demonstrates a recommended setup:
++- MultiVectorMultipleNegativesRankingLoss on (anchor, positive, negative) triplets, scored with MaxSim
++- MultiVectorNanoBEIREvaluator for retrieval metrics during training
++- BatchSamplers.NO_DUPLICATES (critical for MNRL-family)
++- load_best_model_at_end with a retrieval metric
++- Auto model card + optional Hub push
++
++Runs identically in two modes:
++
++    # Local
++    pip install "sentence-transformers[train]>=6.0"
++    python train_multi_vector_encoder_example.py
++
++    # Or with uv (no explicit install needed)
++    uv run train_multi_vector_encoder_example.py
++
++    # Multi-GPU
++    accelerate launch train_multi_vector_encoder_example.py
++
++    # Hugging Face Jobs (paste the entire file contents as `script`)
++    hf_jobs("uv", {
++        "script": "<contents of this file>",
++        "flavor": "a10g-large",
++        "timeout": "3h",
++        "secrets": {"HF_TOKEN": "$HF_TOKEN"},
++    })
++
++Adjust MODEL_NAME, DATASET_NAME, OUTPUT_DIR, RUN_NAME at the top of the script.
++Default Hub push: at end of run, public, under your authenticated user as
++`{user}/{RUN_NAME}`, wrapped in try/except. To skip the push, comment out the
++push_to_hub call. For HF Jobs (ephemeral env), also enable in-trainer push:
++add `push_to_hub=True`, `hub_model_id=RUN_NAME`, `hub_strategy="every_save"`
++to TrainingArguments.
++"""
++
++from __future__ import annotations
++
++import argparse
++import logging
++import os
++from contextlib import nullcontext
++
++import torch
++from datasets import load_dataset
++
++from sentence_transformers import (
++    MultiVectorEncoder,
++    MultiVectorEncoderModelCardData,
++    MultiVectorEncoderTrainer,
++    MultiVectorEncoderTrainingArguments,
++)
++from sentence_transformers.base.sampler import BatchSamplers
++from sentence_transformers.multi_vector_encoder.evaluation import MultiVectorNanoBEIREvaluator
++from sentence_transformers.multi_vector_encoder.losses import MultiVectorMultipleNegativesRankingLoss
++
++
++def autocast_ctx():
++    """bf16/fp16 autocast for evaluator calls outside the trainer (which has its own autocast)."""
++    if not torch.cuda.is_available():
++        return nullcontext()
++    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
++    return torch.autocast("cuda", dtype=dtype)
++
++
++def log_trackio_dashboard():
++    """Surface the Trackio dashboard URL so the user can watch training live."""
++    try:
++        from huggingface_hub import whoami
++
++        hf_user = whoami().get("name")
++        if hf_user:
++            logging.info(
++                f"Trackio dashboard (live training progress): https://huggingface.co/spaces/{hf_user}/trackio"
++            )
++    except Exception:
++        pass
++
++
++# Bare HF encoder. MVE grafts a fresh 128-dim token projection on top.
++MODEL_NAME = "answerdotai/ModernBERT-base"
++DATASET_NAME = "sentence-transformers/msmarco-bm25"
++DATASET_SUBSET = "triplet"
++TRAIN_SIZE = 50_000
++EVAL_SIZE = 1_000
++OUTPUT_DIR = "models/modernbert-base-msmarco-colbert"
++RUN_NAME = "modernbert-base-msmarco-colbert"
++SMOKE_TEST = os.environ.get("SMOKE_TEST") == "1"
++
++
++def setup_logging():
++    """Configure logging + TF32. Tees to logs/{RUN_NAME}.log and silences HTTP spam."""
++    os.makedirs("logs", exist_ok=True)
++    logging.basicConfig(
++        format="%(asctime)s - %(message)s",
++        datefmt="%Y-%m-%d %H:%M:%S",
++        level=logging.INFO,
++        handlers=[logging.StreamHandler(), logging.FileHandler(f"logs/{RUN_NAME}.log")],
++        force=True,
++    )
++    for noisy in ("httpx", "httpcore", "huggingface_hub", "urllib3", "filelock", "fsspec"):
++        logging.getLogger(noisy).setLevel(logging.WARNING)
++    if torch.cuda.is_available():
++        torch.set_float32_matmul_precision("high")  # TF32 on Ampere+, no quality loss
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser()
++    parser.add_argument(
++        "--eval-only", type=str, default=None, help="Skip training, load this saved model and run only the evaluator."
++    )
++    cli, _ = parser.parse_known_args()
++
++    setup_logging()
++
++    if cli.eval_only:
++        logging.info(f"Eval-only mode: loading model from {cli.eval_only}")
++        model = MultiVectorEncoder(cli.eval_only)
++        evaluator = MultiVectorNanoBEIREvaluator(batch_size=16)
++        with autocast_ctx():
++            evaluator(model)
++        return
++
++    logging.info(f"Loading base model: {MODEL_NAME}")
++    # Load in fp32, autocast bf16 during forward. torch_dtype=bfloat16 breaks the optimizer's precision.
++    model = MultiVectorEncoder(
++        MODEL_NAME,
++        model_card_data=MultiVectorEncoderModelCardData(
++            language="en",
++            license="apache-2.0",
++            model_name=f"ColBERT {MODEL_NAME.split('/')[-1]} trained on MS MARCO",
++        ),
++        model_kwargs={"torch_dtype": "float32"},
++    )
++
++    logging.info(f"Loading dataset: {DATASET_NAME} ({DATASET_SUBSET})")
++    train_size = 50 if SMOKE_TEST else TRAIN_SIZE
++    eval_size = 20 if SMOKE_TEST else EVAL_SIZE
++    full_dataset = load_dataset(DATASET_NAME, DATASET_SUBSET, split="train").select(range(train_size + eval_size))
++    dataset_dict = full_dataset.train_test_split(test_size=eval_size, seed=12)
++    train_dataset = dataset_dict["train"]
++    eval_dataset = dataset_dict["test"]
++    if SMOKE_TEST:
++        logging.info("SMOKE_TEST=1: trimmed dataset, will run max_steps=1 and skip Hub push")
++    logging.info(f"  train: {len(train_dataset):,} examples")
++    logging.info(f"  eval:  {len(eval_dataset):,} examples")
++
++    # MNRL with in-batch negatives + explicit hard negatives. scale=1.0 (default) is correct for
++    # unnormalized MaxSim: do not copy scale=20.0 from bi-encoder MNRL. Length-normalized MeanMaxSim
++    # scoring instead wants a scale of roughly the average query length.
++    loss = MultiVectorMultipleNegativesRankingLoss(model=model)
++
++    # Cheap in-training evaluator on 3 datasets (drives `load_best_model_at_end`).
++    # The end-of-run evaluator below covers the full 13-dataset suite for the VERDICT delta.
++    evaluator = MultiVectorNanoBEIREvaluator(dataset_names=["msmarco", "nq", "fiqa2018"], batch_size=16)
++    test_evaluator = MultiVectorNanoBEIREvaluator(show_progress_bar=True, batch_size=16)
++    logging.info("Baseline evaluation (before training):")
++    with autocast_ctx():
++        # Must run before deriving metric_key: evaluator(model) mutates primary_metric to add the name_ prefix.
++        evaluator(model)  # populates primary_metric on the training-time evaluator
++        # Baseline on the full suite so the VERDICT delta is apples-to-apples with the post-training score.
++        baseline_eval = test_evaluator(model)[test_evaluator.primary_metric]
++    metric_key = f"eval_{evaluator.primary_metric}"
++
++    args = MultiVectorEncoderTrainingArguments(
++        output_dir=OUTPUT_DIR,
++        num_train_epochs=1,
++        max_steps=1 if SMOKE_TEST else -1,
++        per_device_train_batch_size=32,
++        per_device_eval_batch_size=32,
++        learning_rate=3e-5,
++        weight_decay=0.01,
++        warmup_steps=0.05,
++        lr_scheduler_type="linear",
++        bf16=True,
++        batch_sampler=BatchSamplers.NO_DUPLICATES,
++        eval_strategy="steps",
++        eval_steps=0.1,
++        save_strategy="steps",
++        save_steps=0.1,
++        save_total_limit=2,
++        logging_steps=0.01,
++        logging_first_step=True,
++        load_best_model_at_end=True,
++        metric_for_best_model=metric_key,
++        greater_is_better=True,
++        report_to="none" if SMOKE_TEST else "trackio",
++        run_name=RUN_NAME,
++        seed=12,
++    )
++
++    trainer = MultiVectorEncoderTrainer(
++        model=model,
++        args=args,
++        train_dataset=train_dataset,
++        eval_dataset=eval_dataset,
++        loss=loss,
++        evaluator=evaluator,
++    )
++    if not SMOKE_TEST:
++        log_trackio_dashboard()
++    trainer.train()
++
++    logging.info("Post-training evaluation (full NanoBEIR suite):")
++    with autocast_ctx():
++        score = test_evaluator(model)[test_evaluator.primary_metric]
++    delta = score - baseline_eval
++    verdict = "WIN" if delta >= 0.005 else "MARGINAL" if delta >= 0 else "REGRESSION"
++    logging.info(f"VERDICT: {verdict} | score={score:.4f} | baseline={baseline_eval:.4f} | delta={delta:+.4f}")
++
++    final_dir = f"{OUTPUT_DIR}/final"
++    model.save_pretrained(final_dir)
++    logging.info(f"Saved final model to {final_dir}")
++
++    if SMOKE_TEST:
++        logging.info("SMOKE_TEST=1: skipping Hub push")
++        return
++
++    try:
++        commit_url = model.push_to_hub(RUN_NAME)  # public by default, uses your authenticated user
++        logging.info(f"Pushed model to {commit_url.rsplit('/commit/', 1)[0]}")
++    except Exception:
++        import traceback
++
++        logging.error(f"Hub push failed:\n{traceback.format_exc()}")
++
++
++if __name__ == "__main__":
++    main()
+--- old/scripts/train_sentence_transformer_distillation_example.py
++++ new/scripts/train_sentence_transformer_distillation_example.py
+@@ -22,7 +22,7 @@
+   CrossEncoder teacher's score differences. Workhorse of ms-marco distillation.
+   See `../references/losses_sentence_transformer.md` (MarginMSELoss section).
+ - Pattern 3: `(query, positive, neg_1, ..., neg_n, labels)` + `DistillKLDivLoss`
+-  to preserve the full teacher distribution. More data-hungry; natural fit when
++  to preserve the full teacher distribution. More data-hungry. Natural fit when
+   distilling from an ensemble of rerankers.
+ 
+ Mismatched dims: if the student's dim is smaller than the teacher's, MSELoss
+@@ -45,7 +45,7 @@
+ during training, but the model's `activation_fn` runs at eval time inside
+ `predict()`. Default `Sigmoid` (when `num_labels=1`) saturates raw logits >5 to
+ ~1.0, dropping nDCG from e.g. ~0.59 to ~0.14 with healthy-looking training loss.
+-Applies to all CE distillation / listwise / pairwise losses; see SKILL.md
++Applies to all CE distillation / listwise / pairwise losses. See SKILL.md
+ Directive 7 ([CE]).
+ 
+ Layer pruning shortcut for Pattern 1: copy the teacher, delete layers (often
+@@ -59,10 +59,10 @@
+     )
+     student.transformers_model.config.num_hidden_layers = 4
+ 
+-Tips: pre-compute teacher outputs once and cache (`dataset.save_to_disk`); LR
+-1e-4 (higher than the usual 2e-5; the target is dense regression); 1 epoch is
+-usually enough; the student inherits the teacher's weaknesses, so pick a
+-teacher strong on YOUR task; if the teacher expects an instruction prefix,
++Tips: pre-compute teacher outputs once and cache (`dataset.save_to_disk`). LR
++1e-4 (higher than the usual 2e-5: the target is dense regression). 1 epoch is
++usually enough. The student inherits the teacher's weaknesses, so pick a
++teacher strong on YOUR task. If the teacher expects an instruction prefix,
+ include it during teacher encoding so the student's target matches inference.
+ 
+ For multilingual student distillation (extend an English teacher to other
+--- old/scripts/train_sentence_transformer_example.py
++++ new/scripts/train_sentence_transformer_example.py
+@@ -215,7 +215,7 @@
+         return
+ 
+     try:
+-        commit_url = model.push_to_hub(RUN_NAME)  # public by default; uses your authenticated user
++        commit_url = model.push_to_hub(RUN_NAME)  # public by default. Uses your authenticated user
+         logging.info(f"Pushed model to {commit_url.rsplit('/commit/', 1)[0]}")
+     except Exception:
+         import traceback
+--- old/scripts/train_sentence_transformer_make_multilingual_example.py
++++ new/scripts/train_sentence_transformer_make_multilingual_example.py
+@@ -11,14 +11,14 @@
+ """Multilingual teacher-student distillation: extend an English bi-encoder to other languages.
+ 
+ The trick (Reimers & Gurevych 2020, https://huggingface.co/papers/2004.09813):
+-the teacher embeds English; the multilingual student is trained so that BOTH
++the teacher embeds English. The multilingual student is trained so that BOTH
+ the English sentence AND its translation map to the SAME teacher embedding.
+ Cross-lingual retrieval works out of the box because translations sit near
+ each other in the joint space.
+ 
+ Use when you have a strong English bi-encoder and want a multilingual version
+ but lack in-language supervised data. If you DO have in-language labeled data,
+-train directly with MNRL / CoSENTLoss on it; that usually wins on in-language
++train directly with MNRL / CoSENTLoss on it. That usually wins on in-language
+ tasks.
+ 
+ Data: parallel `(english, non_english)` pairs. `sentence-transformers/parallel-sentences-*`
+@@ -147,7 +147,7 @@
+ 
+ def build_evaluator(eval_dict: DatasetDict, teacher: SentenceTransformer) -> SequentialEvaluator:
+     """Per-language MSE + TranslationEvaluator. `main_score_function` averages
+-    translation accuracies only; MSE (`negative_mse * 100`) is on a different
++    translation accuracies only. MSE (`negative_mse * 100`) is on a different
+     scale and would break the verdict threshold if mixed in."""
+     sub_evaluators = []
+     for subset, ds in eval_dict.items():
+@@ -168,7 +168,7 @@
+                 batch_size=TEACHER_ENCODE_BATCH_SIZE,
+             )
+         )
+-    # Sub-evaluators alternate MSE / Translation per language; scores[1::2] are the translation accuracies.
++    # Sub-evaluators alternate MSE / Translation per language: scores[1::2] are the translation accuracies.
+     return SequentialEvaluator(sub_evaluators, main_score_function=lambda scores: float(np.mean(scores[1::2])))
+ 
+ 
+--- old/scripts/train_sentence_transformer_multi_dataset_example.py
++++ new/scripts/train_sentence_transformer_multi_dataset_example.py
+@@ -12,9 +12,9 @@
+ 
+ Pass `train_dataset` (and optionally `eval_dataset`) as dicts. Pass `loss` as
+ either a dict keyed by the same names (one loss per dataset, this script's
+-default — Variant A) or a single loss instance applied to every dataset
++default, Variant A) or a single loss instance applied to every dataset
+ (Variant B). Dict keys are arbitrary but must match exactly across all three
+-dicts; they show up in log output as `loss_all-nli=...`, `loss_stsb=...`.
++dicts. They show up in log output as `loss_all-nli=...`, `loss_stsb=...`.
+ 
+ Three reasons to use multi-dataset training:
+ - Multi-task: combine datasets with different signals (retrieval + STS +
+@@ -24,7 +24,7 @@
+ - Domain coverage: train on several domains at once rather than sequentially.
+ 
+ Variant A (this script): different shapes per dataset, so each needs its own
+-matching loss. Pass `loss` as a dict; the trainer dispatches per-dataset and
++matching loss. Pass `loss` as a dict. The trainer dispatches per-dataset and
+ mixing loss arities (MNRL with 3 inputs + CoSENTLoss with 2+label) is fine.
+ 
+ Variant B: same shape, same loss, but you want each mini-batch drawn from a
+@@ -44,7 +44,7 @@
+ Multi-dataset samplers:
+ - `PROPORTIONAL` (default): sample from each dataset in proportion to its size.
+   Every row is seen ~once per epoch. Bias toward the largest dataset.
+-- `ROUND_ROBIN`: alternate evenly; training stops when the SMALLEST is
++- `ROUND_ROBIN`: alternate evenly. Training stops when the SMALLEST is
+   exhausted. Equal screen-time per task.
+ Common pattern: `PROPORTIONAL` for 1 epoch, then `ROUND_ROBIN` for a second
+ if a smaller task's loss is still decreasing.
+@@ -52,7 +52,7 @@
+ Per-dataset prompts (bi-encoder, sparse-encoder): pass `prompts={"all-nli": "",
+ "stsb": "Represent ...: ", "msmarco": {"query": "query: ", "positive":
+ "passage: ", ...}}` to TrainingArguments. The nested per-column form works for
+-bi-encoder and sparse-encoder; cross-encoders support single-value or
++bi-encoder and sparse-encoder. Cross-encoders support single-value or
+ per-dataset only. See `../references/prompts_and_instructions.md`.
+ 
+ Eval metric aggregation: with a dict `eval_dataset`, each dataset's loss is
+@@ -62,9 +62,9 @@
+ `metric_for_best_model` to a single evaluator metric, NOT a per-dataset loss.
+ 
+ Gotchas: keys must match EXACTLY across all three dicts (train/eval/loss) or
+-training fails at step 0; `NO_DUPLICATES` + `PROPORTIONAL` works (deduplicates
+-within each batch regardless of source dataset); `ROUND_ROBIN` with uneven
+-dataset sizes means `num_train_epochs=N` is N passes over the SMALLEST — use
++training fails at step 0. `NO_DUPLICATES` + `PROPORTIONAL` works (deduplicates
++within each batch regardless of source dataset). `ROUND_ROBIN` with uneven
++dataset sizes means `num_train_epochs=N` is N passes over the SMALLEST. Use
+ `PROPORTIONAL` or `max_steps` if you want N passes over the largest.
+ """
+ 
+--- old/scripts/train_sentence_transformer_static_embedding_example.py
++++ new/scripts/train_sentence_transformer_static_embedding_example.py
+@@ -18,12 +18,12 @@
+ quality on retrieval benchmarks when trained on >=1M contrastive pairs.
+ 
+ Two init paths via `WARMSTART` constant:
+-- `WARMSTART=False` (default): random init. Use with >=1M contrastive pairs;
+-  reaches a higher ceiling than warm-start when given enough data. The default
++- `WARMSTART=False` (default): random init. Use with >=1M contrastive pairs.
++  Reaches a higher ceiling than warm-start when given enough data. The default
+   dataset below (GooAQ, ~3M pairs) is comfortably in this regime.
+-- `WARMSTART=True`: `StaticEmbedding.from_model2vec(...)` — distil from a
+-  model2vec checkpoint. Flip to True if you swap in a smaller dataset (<1M
+-  pairs); converges faster and reaches better quality at lower data scales.
++- `WARMSTART=True`: `StaticEmbedding.from_model2vec(...)` (distil from a
++  model2vec checkpoint). Flip to True if you swap in a smaller dataset (<1M
++  pairs). Converges faster and reaches better quality at lower data scales.
+ 
+ Demonstrates:
+ - MultipleNegativesRankingLoss wrapped in MatryoshkaLoss for nested embedding dims
+@@ -102,7 +102,7 @@
+ EMBEDDING_DIM = 1024
+ MATRYOSHKA_DIMS = [1024, 512, 256, 128, 64, 32]  # ordered largest-first per MatryoshkaLoss
+ 
+-# False: random init (recommended for >=1M pairs; reaches a higher ceiling).
++# False: random init (recommended for >=1M pairs, reaches a higher ceiling).
+ # True: warm-start from a model2vec checkpoint (recommended for <1M pairs).
+ # Default False because the example dataset (GooAQ, ~3M pairs) is well above the threshold.
+ WARMSTART = False
+@@ -166,7 +166,7 @@
+     if WARMSTART:
+         logging.info(f"Warm-starting StaticEmbedding from model2vec: {WARMSTART_MODEL2VEC}")
+         # `StaticEmbedding.from_distillation("<bi-encoder>", vocabulary=...)` is the
+-        # alternative warm-start path (distil from a stronger teacher's vectors); pick
++        # alternative warm-start path (distil from a stronger teacher's vectors). Pick
+         # one. model2vec is faster to load and converges quickly on smaller datasets.
+         static_embedding = StaticEmbedding.from_model2vec(WARMSTART_MODEL2VEC)
+     else:
+@@ -212,7 +212,7 @@
+         per_device_eval_batch_size=2048,
+         learning_rate=5e-2
+         if WARMSTART
+-        else 2e-1,  # warm-start needs less LR; both far higher than encoder fine-tuning
++        else 2e-1,  # warm-start needs less LR. Both far higher than encoder fine-tuning
+         weight_decay=0.0,  # weight decay on a token-bag is usually harmful
+         warmup_steps=0.1,
+         lr_scheduler_type="linear",
+--- old/scripts/train_sentence_transformer_with_lora_example.py
++++ new/scripts/train_sentence_transformer_with_lora_example.py
+@@ -16,30 +16,30 @@
+ of the box with sentence-transformers via `peft`.
+ 
+ Use LoRA when: the base is a large decoder (Qwen3, Llama, Mistral, Gemma) and
+-a full fine-tune is VRAM-prohibitive; you want multiple task-specific adapters
+-on one base; you're nudging an existing strong retriever (E5-mistral,
++a full fine-tune is VRAM-prohibitive. You want multiple task-specific adapters
++on one base. You're nudging an existing strong retriever (E5-mistral,
+ Qwen3-Embedding) on domain data. Skip LoRA for small encoders (BERT-base,
+-MiniLM — full fine-tune is tractable and usually better) or tiny datasets
+-(<1k pairs — adapter rank becomes the bottleneck).
++MiniLM: full fine-tune is tractable and usually better) or tiny datasets
++(<1k pairs: adapter rank becomes the bottleneck).
+ 
+ This template defaults to BERT-base for portability. Swap `MODEL_NAME` to a
+ decoder backbone for the use case LoRA actually shines on.
+ 
+ Architecture variants:
+ - Bi-encoder (this script): `TaskType.FEATURE_EXTRACTION`.
+-- Sparse-encoder: same pattern; `SparseEncoder` supports `add_adapter`. See
++- Sparse-encoder: same pattern. `SparseEncoder` supports `add_adapter`. See
+   `examples/sparse_encoder/training/peft/train_splade_gooaq_peft.py`.
+ - Cross-encoder: use `TaskType.SEQ_CLS` for `num_labels >= 1`. Community
+-  examples are sparse; smoke-test with `max_steps=1` first.
++  examples are sparse. Smoke-test with `max_steps=1` first.
+ 
+ Key hyperparameters:
+ - `r` (rank): 8-128. Bigger = more capacity + memory. 64 is a strong default.
+ - `lora_alpha`: typically 2 x r (some teams use 1 x r for stability).
+-- `lora_dropout`: 0.05-0.1; raise to 0.1 for small datasets.
+-- `target_modules=None` auto-picks attention modules; pass
++- `lora_dropout`: 0.05-0.1. Raise to 0.1 for small datasets.
++- `target_modules=None` auto-picks attention modules. Pass
+   `["q_proj", "k_proj", "v_proj", "o_proj"]` (attention) or
+   `["gate_proj", "up_proj", "down_proj"]` (MLP) for explicit control.
+-- `modules_to_save=["pooler"]` for CLS-pooled bases — the pooler Dense should
++- `modules_to_save=["pooler"]` for CLS-pooled bases. The pooler Dense should
+   be trained too, not adapted.
+ - LR is HIGHER than full fine-tune: 1e-4 to 5e-4 for LoRA vs. 2e-5 full.
+ 
+@@ -48,7 +48,7 @@
+ Bigger savings on 7B+ models.
+ 
+ Saving / sharing: `model.save_pretrained("dir")` writes ONLY the adapter (few
+-MB) plus a reference to the base model. Loaders call the same one-liner;
++MB) plus a reference to the base model. Loaders call the same one-liner.
+ `peft` is invoked and the base downloaded on demand. For a merged model that
+ loads without `peft` (needed for vLLM-style servers), call
+ `model.transformers_model.merge_and_unload()` then `save_pretrained` /
+@@ -74,16 +74,16 @@
+ - LoRA PEFT on Qwen2.5-VL / paligemma / gemma3 / internvl / aya_vision under
+   transformers v5: `AutoModel.from_pretrained(peft_path)` crashes with
+   `KeyError: 'qwen2_vl'`. Pin transformers to 4.x or wait for the upstream fix.
+-- `gradient_checkpointing=True` + LoRA: usually works; if you hit "None of
++- `gradient_checkpointing=True` + LoRA: usually works. If you hit "None of
+   the inputs have requires_grad=True", call
+   `model.transformers_model.enable_input_require_grads()` after `add_adapter`.
+ - `add_adapter` before pooling: when building from scratch (not loading a
+   pre-assembled checkpoint), call `add_adapter` AFTER
+   `SentenceTransformer(modules=[...])` is complete.
+ 
+-Common gotchas: LR still at 2e-5 (LoRA needs higher); forgetting to merge for
+-vLLM-style servers (they don't load `peft`); `r=8` too small for retrievers
+-trained on millions of pairs (try 32 or 64); `modules_to_save` missing the
++Common gotchas: LR still at 2e-5 (LoRA needs higher). Forgetting to merge for
++vLLM-style servers (they don't load `peft`). `r=8` too small for retrievers
++trained on millions of pairs (try 32 or 64). `modules_to_save` missing the
+ pooler on CLS-pooled bases.
+ """
+ 
+--- old/scripts/train_sparse_encoder_distillation_example.py
++++ new/scripts/train_sparse_encoder_distillation_example.py
+@@ -12,7 +12,7 @@
+ 
+ Trains a SPLADE sparse retriever to match a stronger cross-encoder's score
+ gaps via `SparseMarginMSELoss` wrapped in `SpladeLoss` (the FLOPS regularizer
+-is non-negotiable; without it embeddings collapse to dense).
++is non-negotiable: without it embeddings collapse to dense).
+ 
+ Data shape: `(query, positive, negative, score_diff)` where
+ `score_diff = teacher(q, pos) - teacher(q, neg)`. This script uses
+@@ -22,8 +22,8 @@
+ store the per-row score diff.
+ 
+ Why distill SPLADE from a cross-encoder: SPLADE alone is hard to train from
+-contrastive labels because the FLOPS regularizer fights early-training signal;
+-distilling from a strong cross-encoder gives the model a dense regression
++contrastive labels because the FLOPS regularizer fights early-training signal.
++Distilling from a strong cross-encoder gives the model a dense regression
+ target and reaches stronger nDCG faster than MNRL-only.
+ 
+ Run locally:
+@@ -78,7 +78,7 @@
+         pass
+ 
+ 
+-MODEL_NAME = "Luyu/co-condenser-marco"  # MS MARCO-tuned MLM base; very strong starting point
++MODEL_NAME = "Luyu/co-condenser-marco"  # MS MARCO-tuned MLM base. Very strong starting point
+ DATASET_NAME = "sentence-transformers/msmarco"
+ DATASET_SUBSET = "bert-ensemble-margin-mse"
+ TRAIN_SIZE = 100_000
+@@ -87,7 +87,7 @@
+ RUN_NAME = "splade-msmarco-distilled"
+ DATA_CACHE = f"data/{RUN_NAME}-resolved"
+ 
+-QUERY_REGULARIZER_WEIGHT = 0.1  # higher than contrastive recipe; distillation tolerates more sparsity pressure
++QUERY_REGULARIZER_WEIGHT = 0.1  # higher than contrastive recipe. Distillation tolerates more sparsity pressure
+ DOCUMENT_REGULARIZER_WEIGHT = 0.08
+ SMOKE_TEST = os.environ.get("SMOKE_TEST") == "1"
+ 
+@@ -110,7 +110,7 @@
+ 
+ def load_resolved_dataset():
+     """Load (query, positive, negative, score) rows. The MSMARCO subset is keyed by
+-    passage_id / query_id; resolve to text once and cache to disk so reruns skip the work."""
++    passage_id / query_id. Resolve to text once and cache to disk so reruns skip the work."""
+     if os.path.isdir(DATA_CACHE):
+         logging.info(f"Loading cached resolved dataset from {DATA_CACHE}")
+         return load_from_disk(DATA_CACHE)
+@@ -233,7 +233,7 @@
+         score = result[evaluator.primary_metric]
+     delta = score - baseline_eval
+     verdict = "WIN" if delta >= 0.005 else "MARGINAL" if delta >= 0 else "REGRESSION"
+-    # Active-dim keys come back name-prefixed (e.g. "NanoBEIR_..._query_active_dims"); suffix-match for compat.
++    # Active-dim keys come back name-prefixed (e.g. "NanoBEIR_..._query_active_dims"). Suffix-match for compat.
+     qad = next((v for k, v in result.items() if k.endswith("query_active_dims")), "n/a")
+     cad = next((v for k, v in result.items() if k.endswith("corpus_active_dims")), "n/a")
+     logging.info(
+--- old/scripts/train_sparse_encoder_example.py
++++ new/scripts/train_sparse_encoder_example.py
+@@ -16,7 +16,7 @@
+ - SparseNanoBEIREvaluator for sparse retrieval metrics
+ - load_best_model_at_end on the retrieval metric
+ 
+-Base model must expose a masked-LM head; any `AutoModelForMaskedLM`-compatible
++Base model must expose a masked-LM head. Any `AutoModelForMaskedLM`-compatible
+ checkpoint works (DistilBERT, BERT, MiniLM MLM variants, existing SPLADE models).
+ 
+ Run locally:
+@@ -208,7 +208,7 @@
+         score = result[evaluator.primary_metric]
+     delta = score - baseline_eval
+     verdict = "WIN" if delta >= 0.005 else "MARGINAL" if delta >= 0 else "REGRESSION"
+-    # Active-dim keys come back name-prefixed (e.g. "NanoBEIR_..._query_active_dims"); suffix-match for compat.
++    # Active-dim keys come back name-prefixed (e.g. "NanoBEIR_..._query_active_dims"). Suffix-match for compat.
+     qad = next((v for k, v in result.items() if k.endswith("query_active_dims")), "n/a")
+     cad = next((v for k, v in result.items() if k.endswith("corpus_active_dims")), "n/a")
+     logging.info(

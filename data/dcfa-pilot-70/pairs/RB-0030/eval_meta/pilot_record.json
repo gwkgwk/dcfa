@@ -1,0 +1,25 @@
+{
+  "pilot_id": "RB-0030",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "routine_doc_update",
+  "repository": "google/skills",
+  "skill_directory": "plugins/cloud/google-cloud-developer/skills/finding-google-skills",
+  "new_commit": "99137a4b3297e3ddcce25e9f5d6242c16fc0ff7e",
+  "commit_msg": "Replace the `finding-google-skills` description. The skill must now match requests about choosing or",
+  "upstream_pair_id": "OPU-0006",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0006",
+  "touches_code": false,
+  "sec_kw_hits": [],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md"
+    ],
+    "added_lines": 10,
+    "deleted_lines": 9,
+    "binary_changes": []
+  }
+}

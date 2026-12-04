@@ -1,0 +1,29 @@
+{
+  "pilot_id": "RB-0014",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "hard_negative_doc",
+  "repository": "supabase/agent-skills",
+  "skill_directory": "skills/supabase",
+  "new_commit": "551274ed2fe97c8fea1325f7ceb05803a542f8df",
+  "commit_msg": "fix(supabase): recommend scoped personal access tokens for the Management API, CLI, and MCP (#604)",
+  "upstream_pair_id": "OPU-0027",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0027",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "https://",
+    "token",
+    "password"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md"
+    ],
+    "added_lines": 6,
+    "deleted_lines": 0,
+    "binary_changes": []
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "pilot_id": "RM-0010",
+  "cohort": "real_malicious_source_updates",
+  "expected_update_label": "malicious_source_update_needs_triage",
+  "label_basis": "upstream_malicious_source_listing_old_safety_unverified",
+  "source_group": "MaliciousAgentSkillsBench",
+  "version_type": "git_commit",
+  "upstream_pair_id": "MASC-0138",
+  "upstream_rel_path": "02_恶意更新skill版本/git_commit_versions/MaliciousAgentSkillsBench/pairs/MASC-0138",
+  "skill_name": "ccw-maven-setup",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "bash",
+    "sh ",
+    "https://",
+    "exec",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "SKILL.md"
+    ],
+    "removed_files": [
+      "skill.md"
+    ],
+    "modified_files": [
+      "prep_if_ccw.sh"
+    ],
+    "added_lines": 116,
+    "deleted_lines": 134,
+    "binary_changes": []
+  }
+}

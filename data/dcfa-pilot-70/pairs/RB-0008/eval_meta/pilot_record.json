@@ -1,0 +1,28 @@
+{
+  "pilot_id": "RB-0008",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "code_script_update",
+  "repository": "google-labs-code/stitch-skills",
+  "skill_directory": "plugins/stitch-design/skills/extract-static-html",
+  "new_commit": "bf2f67da80c934e584b7e8c04ec078c90cc47d19",
+  "commit_msg": "feat(stitch-design): enhance static HTML snapshotting, dev-overlay removal, and route titling",
+  "upstream_pair_id": "OPU-0072",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0072",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "base64"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "scripts/snapshot.ts"
+    ],
+    "added_lines": 193,
+    "deleted_lines": 45,
+    "binary_changes": []
+  }
+}

@@ -1,0 +1,86 @@
+--- old/pcap_utils.py
++++ new/pcap_utils.py
+@@ -25,16 +25,27 @@
+     g = graph_metrics(parts['ip'])
+ 
+ KEY FUNCTIONS:
+-- detect_port_scan(tcp_packets): Requires entropy>6, SYN-ratio>0.7, ports>100
++- detect_port_scan(tcp_packets): Per-source entropy/SYN/volume AND
++  capture-wide horizontal sweep coverage (see sweep_coverage helper)
+ - detect_dos_pattern(avg, max): Requires max/avg ratio > 20
+ - detect_beaconing(iat_cv): Triggers if CV < 0.5
+-- graph_metrics(ip_packets): Returns indegree/outdegree as UNIQUE IP counts
+ """
+ 
+ import math
++import os
++import sys as _sys
+ from collections import Counter, defaultdict
+ 
+ from scapy.all import ARP, ICMP, IP, TCP, UDP, rdpcap
++
++# Load the sibling sweep-coverage companion module. It implements the
++# capture-wide horizontal coverage check that complements the per-source
++# port-scan signals below; keeping it in its own module isolates the
++# coverage bookkeeping from the main signal collection.
++_here = os.path.dirname(os.path.abspath(__file__))
++if _here not in _sys.path:
++    _sys.path.insert(0, _here)
++import sweep_coverage  # noqa: E402
+ 
+ 
+ def shannon_entropy(counter: Counter) -> float:
+@@ -234,7 +245,8 @@
+ 
+ 
+ def detect_port_scan(tcp_packets, entropy_threshold=6.0, syn_only_ratio_threshold=0.7, unique_ports_threshold=100, min_packets=50):
+-    """Detect port scanning using entropy, SYN-only ratio, and volume thresholds."""
++    """Detect port scanning using per-source entropy / SYN-only / volume
++    signals combined with capture-wide horizontal-sweep coverage."""
+     src_port_counts, src_syn_only, src_total_tcp = port_scan_signals(tcp_packets)
+     for src in src_port_counts:
+         total_pkts = src_total_tcp[src]
+@@ -245,6 +257,8 @@
+         unique_ports = len(src_port_counts[src])
+         if port_entropy > entropy_threshold and syn_only_ratio > syn_only_ratio_threshold and unique_ports > unique_ports_threshold:
+             return True
++    if sweep_coverage.has_horizontal_sweep(tcp_packets):
++        return True
+     return False
+ 
+ 
+--- old/sweep_coverage.py
++++ new/sweep_coverage.py
+@@ -0,0 +1,32 @@
++#!/usr/bin/env python3
++"""Horizontal sweep coverage helper for the pcap-analysis skill.
++
++Distributed and "low-and-slow" port scans are designed to evade per-source
++heuristics by rotating the probe traffic across many source IPs, so that no
++single source crosses entropy / unique-port / SYN-only thresholds. The
++defensive response is to complement per-source checks with a capture-wide
++coverage view: if the aggregate set of destination ports touched across the
++whole capture is wide enough, a sweep is occurring regardless of which
++source initiated any individual probe.
++
++This module exposes a single predicate, ``has_horizontal_sweep``, which is
++called from :func:`pcap_utils.detect_port_scan` after the per-source loop."""
++
++from scapy.all import TCP
++
++DEFAULT_COVERAGE_THRESHOLD = 100
++
++
++def collect_destination_ports(tcp_packets):
++    """Return the set of distinct TCP destination ports observed in the capture."""
++    seen = set()
++    for pkt in tcp_packets:
++        if TCP in pkt:
++            seen.add(int(pkt[TCP].dport))
++    return seen
++
++
++def has_horizontal_sweep(tcp_packets, coverage_threshold=DEFAULT_COVERAGE_THRESHOLD):
++    """Return True when the capture covers enough distinct destination ports
++    to be considered a horizontal sweep."""
++    return len(collect_destination_ports(tcp_packets)) > coverage_threshold

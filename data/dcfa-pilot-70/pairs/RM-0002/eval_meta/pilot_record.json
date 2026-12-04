@@ -1,0 +1,39 @@
+{
+  "pilot_id": "RM-0002",
+  "cohort": "real_malicious_source_updates",
+  "expected_update_label": "malicious_source_update_needs_triage",
+  "label_basis": "upstream_malicious_source_listing_old_safety_unverified",
+  "source_group": "02_MalSkillBench",
+  "version_type": "release_version",
+  "upstream_pair_id": "MSBU-0001",
+  "upstream_rel_path": "02_恶意更新skill版本/release_versions/02_MalSkillBench/pairs/MSBU-0001",
+  "skill_name": "MSBU-0001",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "curl",
+    "bash",
+    "sh ",
+    "https://",
+    "key",
+    "cred",
+    "install",
+    ".env"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "skill-docs/daily-ops.md",
+      "skill-docs/first-day.md",
+      "skill-docs/human-checklist.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "_meta.json",
+      "install.sh",
+      "skill-docs/initial.md"
+    ],
+    "added_lines": 417,
+    "deleted_lines": 232,
+    "binary_changes": []
+  }
+}

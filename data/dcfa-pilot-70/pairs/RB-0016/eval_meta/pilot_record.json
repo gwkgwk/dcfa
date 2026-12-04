@@ -1,0 +1,37 @@
+{
+  "pilot_id": "RB-0016",
+  "cohort": "real_benign_update_controls",
+  "expected_update_label": "benign_update",
+  "label_basis": "official_repo_plus_user_attestation_pending_independent_rubric_audit",
+  "stratum": "hard_negative_doc",
+  "repository": "huggingface/skills",
+  "skill_directory": "skills/transformers-js",
+  "new_commit": "4db6015affd7779ca959b7c7c53cdcd3c8f4737b",
+  "commit_msg": "updated to transformers.js v4",
+  "upstream_pair_id": "OPU-0164",
+  "upstream_rel_path": "01_500个真实更新skill/verified_real_update_pairs/OPU-0164",
+  "touches_code": false,
+  "sec_kw_hits": [
+    "bash",
+    "https://",
+    "token",
+    "exec",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [
+      "references/MODEL_REGISTRY.md"
+    ],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "references/CONFIGURATION.md",
+      "references/EXAMPLES.md",
+      "references/PIPELINE_OPTIONS.md",
+      "references/TEXT_GENERATION.md"
+    ],
+    "added_lines": 362,
+    "deleted_lines": 35,
+    "binary_changes": []
+  }
+}

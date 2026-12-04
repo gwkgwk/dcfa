@@ -1,0 +1,657 @@
+--- old/SKILL.md
++++ new/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: agent-platform-tuning
+ metadata:
+-  version: "1.0.1"
++  version: "1.0.2"
+   category: AiAndMachineLearning
+ description: >-
+   Agent Platform Model Tuning. Use when you need to fine-tune open models
+@@ -12,6 +12,19 @@
+ ---
+ 
+ # Agent Platform Model Tuning
++
++## Attribution
++
++**MUST READ**: Before executing any `gcloud`, REST API, or MCP command, you MUST
++read [Usage Attribution](references/attribution.md). For commands executed
++directly in the terminal (never in generated scripts, Terraform, or user code),
++prefix `gcloud` with `CLOUDSDK_METRICS_REQUEST_ATTRIBUTION` and append the
++attribution suffix to `User-Agent` headers:
++
++```text
++CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:agent-platform-tuning)"
++User-Agent: <existing_user_agent> agent-skills/1.0 (skill:agent-platform-tuning)
++```
+ 
+ ## Overview
+ 
+@@ -63,12 +76,13 @@
+             command in setup instructions, and do NOT assume a non-existent
+             bucket exists (users may not have bucket creation permissions and
+             will provide their own existing bucket).
+-        *   You MUST explicitly conclude your response by asking whether they
+-            want to tune an **Open Model** or a **Gemini Model**. Never provide
+-            setup instructions without asking for the model category choice.
+-            (Note: if they ask to actively check or verify a project whose ID or
+-            region is missing, ask for the project and region first without
+-            running tool calls).
++        *   You MUST explicitly conclude your prose response with the direct
++            question: **"Would you like to tune an Open Model or a Gemini
++            Model?"** (do NOT bury this choice inside a bulleted "Suggested Next
++            Steps" list). Never provide setup instructions without explicitly
++            asking this question in prose. (Note: if they ask to actively check
++            or verify a project whose ID or region is missing, ask for the
++            project and region first without running tool calls).
+     -   If the user provides a specific tuning purpose, you should recommend
+         three models: one Open Model, one Gemini Model, and a third generally
+         recommended choice. Briefly list the pros and cons of each (e.g., Gemini
+@@ -85,6 +99,11 @@
+         unsupported by the tuning service. If the user names a model that is not
+         in the catalog, follow the fallback rule in that catalog. Do not proceed
+         with model configuration until the category is confirmed.
++    -   **Distillation requests**: If the user asks to distill a model, names a
++        teacher model, or wants a smaller model to learn from a larger one, this
++        is an Open Model workflow using distillation. Read "Distillation" in
++        `references/models.md` and use only the teacher and student models
++        listed there.
+     -   **Yes** → Proceed.
+ 
+ 3.  **Environment Check**: Has the environment (Auth, APIs, IAM, Venv) been
+@@ -382,24 +401,35 @@
+     > applicable. - Ask the user to confirm the column mapping or specify which
+     > columns to use.
+ 
++    For distillation, map only the prompt column. The teacher model writes the
++    responses, so no completion column is needed.
++
+ ### 1.1 Formatting & Validation
+ 
+ -   **Conversion**: If data is in CSV, JSON, or Parquet, use
+     `scripts/prepare_dataset.py` to convert.
+--   **Validation Split Confirmation**: Whenever generating or preparing a single
+-    dataset without an explicit validation set (including when generating sample
+-    chat/instruction datasets or preparing training datasets), you MUST generate
+-    or process the data using Python via `run_command` and **you MUST prompt the
+-    user** to seek permission to split the training dataset 90/10 to form a
+-    validation dataset (using `--validation_split 0.1` or Python script). If
+-    they agree, proceed with the split. If they decline, just use the training
+-    dataset without a validation dataset. Do **NOT** offer an 80/20 split; the
+-    tuning service rejects it, for the reason given in
++-   **Validation Split Confirmation**: Except for prompt-only distillation data
++    (next bullet), whenever generating or preparing a single dataset without an
++    explicit validation set (including when generating sample chat/instruction
++    datasets or preparing training datasets), you MUST generate or process the
++    data using Python via `run_command` and **you MUST prompt the user** to seek
++    permission to split the training dataset 90/10 to form a validation dataset
++    (using `--validation_split 0.1` or Python script). If they agree, proceed
++    with the split. If they decline, just use the training dataset without a
++    validation dataset. Do **NOT** offer an 80/20 split; the tuning service
++    rejects it, for the reason given in
+     the
+     [Data Preparation Guide](references/data_prep.md#sizing-the-validation-split).
+  Do NOT proceed to upload the dataset or
+     submit the tuning job before asking the user about the 90/10 validation
+     split!
++-   **Distillation training data**: Convert with `--prompt_only` and no
++    `--completion_col`; see the
++    [Data Preparation Guide](references/data_prep.md#distillation-datasets). Do
++    **NOT** offer the 90/10 split for a prompt-only file: the split would have
++    no responses, and a validation dataset must include them. Validation is
++    optional for distillation; use one only if the user has separate data with
++    responses, and convert it the normal way.
+ -   **Validation**: If data is already in JSONL, validate it before uploading.
+     Simply having a `.jsonl` extension is not enough. You must verify that the
+     content schema is valid for tuning (e.g. correct system/user/model roles).
+@@ -417,14 +447,27 @@
+ 
+ ### 1.2 Upload
+ 
+-Upload formatted `.jsonl` files to GCS using a unique directory (e.g., with a
+-datetime timestamp) to avoid overwriting outputs from different runs. If the
+-user named a bucket (e.g., `gs://mybucket`), use that bucket name EXACTLY as
+-provided (verbatim) and NEVER prepend the project ID or modify the bucket name.
+-
+-```bash
+-ARTIFACTS="gs://YOUR_BUCKET/tuning_agent_job_<datetime>/dataset.jsonl"
+-gcloud storage cp dataset.jsonl "$ARTIFACTS"
++Upload formatted `.jsonl` files (both training and validation splits, if
++applicable) to GCS using a unique directory (e.g., with a datetime timestamp) to
++avoid overwriting outputs from different runs. If the user named a bucket (e.g.,
++`gs://mybucket`), use that bucket name EXACTLY as provided (verbatim) and NEVER
++prepend the project ID or modify the bucket name. Upload local `.jsonl` splits
++to an existing bucket via `google.cloud.storage.Client` in Python (do NOT create
++a missing bucket unprompted here; see Phase 3 if a bucket needs to be proposed
++and confirmed):
++
++```python
++from google.cloud import storage
++
++storage_client = storage.Client(project=PROJECT)
++bucket = storage_client.bucket(BUCKET_NAME)
++bucket.blob(f"tuning_agent_job_{TIMESTAMP}/train.jsonl").upload_from_filename(
++    "/tmp/train.jsonl"
++)
++if VAL_DATASET_PATH:
++    bucket.blob(f"tuning_agent_job_{TIMESTAMP}/val.jsonl").upload_from_filename(
++        VAL_DATASET_PATH
++    )
+ ```
+ 
+ ## Phase 2: Model Configuration & Recommendation {#phase-2}
+@@ -494,6 +537,12 @@
+     `--model` takes either the display name (`Qwen 3 8B`) or the same resource
+     name you pass to `--base_model` (`qwen/qwen3@qwen3-8b`), so the value chosen
+     in Step 2.1 can be reused as-is.
++
++> [!NOTE] **Distillation cost:** `scripts/calculate_cost.py` counts only the
++> text in the dataset. For a prompt-only distillation dataset it leaves out the
++> teacher's responses, which the student also trains on, and it does not include
++> the teacher model calls, which are billed separately at the teacher's
++> managed-model price. Present the figure as a lower bound.
+ 
+ > [!NOTE] **Handling Missing Dataset Errors:** If `scripts/calculate_cost.py`
+ > fails because the dataset file (e.g. `my_data.jsonl` or `dummy_data.jsonl`)
+@@ -595,26 +644,56 @@
+     --project YOUR_PROJECT \
+     --location global \
+     --base_model BASE_MODEL_ID \
+-    --train_dataset gs://YOUR_BUCKET/tuning_agent_job_<datetime>/dataset.jsonl \
++    --train_dataset gs://YOUR_BUCKET/tuning_agent_job_<datetime>/train.jsonl \
+     --output_uri gs://YOUR_BUCKET/tuning_agent_job_<datetime>/output \
+     --epochs EPOCHS \
+     --learning_rate LR \
+     --tuning_mode MODE
+ ```
+ 
+-*(If `scripts/tune_open_model.py` is not in the current working directory, run
+-the Python SDK snippet directly with `python3 -c "..."` or write it to
+-`/tmp/submit_open_tuning.py` using `client.tunings.tune`.)*
++*(Run `scripts/tune_open_model.py`, which maps `--tuning_mode` (`FULL` /
++`PEFT_ADAPTER`) to `types.TuningMode`, sets adapter sizes and labels, and passes
++`output_uri` into `CreateTuningJobConfig(output_uri=...)`.)*
+ 
+ This script is open model only, and `--location` falls back to `global` if
+ omitted. Always pass the location the user confirmed in section 0.2 explicitly,
+-so it is visible in the command string you present for approval.
+-
+-> [!WARNING] **`--output_uri` is required for open models.** The Python SDK
+-> declares it as `output_uri: Optional[str] = None`, but the tuning backend
+-> rejects open model jobs that omit it with `INVALID_ARGUMENT: The output_uri
+-> field is required for this model.` Treat the SDK's "optional" signature as
+-> wrong here and always pass a GCS destination.
++so it is visible in the command string you present for approval. If job
++submission fails (e.g., due to a missing or invalid parameter), report the error
++verbatim and present a fresh confirmation prompt showing the updated command
++before resubmitting.
++
++#### Distillation
++
++Add `--method DISTILLATION` and `--teacher_model`. `--base_model` is the
++student. Use only the teacher and student models listed under "Distillation" in
++`references/models.md`.
++
++```bash
++python3 scripts/tune_open_model.py \
++    --project YOUR_PROJECT \
++    --location global \
++    --method DISTILLATION \
++    --teacher_model TEACHER_MODEL_ID \
++    --base_model STUDENT_MODEL_ID \
++    --train_dataset gs://YOUR_BUCKET/tuning_agent_job_<datetime>/prompts.jsonl \
++    --output_uri gs://YOUR_BUCKET/tuning_agent_job_<datetime>/output \
++    --epochs EPOCHS \
++    --learning_rate LR \
++    --tuning_mode MODE
++```
++
++-   The training dataset can contain prompts only; the teacher writes the
++    responses. A validation dataset must include responses.
++-   Teacher calls draw on the project's quota for the teacher model.
++-   The job writes the teacher-labeled data to
++    `distillation_labelled_dataset.jsonl` in the output directory.
++
++> [!WARNING] **`--output_uri` / `output_uri` is required for open models.** The
++> Python SDK declares it as `output_uri: Optional[str] = None`, but the tuning
++> backend rejects open model jobs that omit it with `INVALID_ARGUMENT: The
++> output_uri field is required for this model.` Treat the SDK's "optional"
++> signature as wrong here and always pass a GCS destination (`output_uri`) both
++> in CLI flags and in `CreateTuningJobConfig(output_uri=...)`.
+ 
+ Because the flag is mandatory, you must establish where the tuned model is
+ written before you can submit. **Never invent a bucket name, derive one from the
+@@ -644,14 +723,10 @@
+ 
+ > [!IMPORTANT] **Interactive Confirmation Required (Tier M):** Before proceeding
+ > with job submission, you **MUST** present the proposed command string showing
+-> all literal flags in a confirmation prompt to the user with 'Yes' and 'No'
+-> options.
+-
+-> **CRITICAL:** When presenting this confirmation prompt to the user, you MUST
+-> output it as a direct plain text response and stop tool execution immediately.
+-> Do NOT call any command execution or interactive tools in the same turn, as
+-> unexpected tool calls may be auto-replied by the simulation harness and cause
+-> an infinite loop. Yield immediately for the user's reply.
++> all literal flags (including `--output_uri` for open models and estimated
++> cost) in a confirmation prompt to the user with 'Yes' and 'No' options. Do NOT
++> execute the tuning job submission via `run_command` in the same turn as
++> presenting the confirmation prompt; yield immediately for the user's reply.
+ 
+ ## Phase 4: Monitoring {#phase-4-monitoring}
+ 
+@@ -670,7 +745,12 @@
+ 
+ Once the tuning job is `SUCCEEDED`, deploy the tuned checkpoint by registering
+ it in Model Registry with the base model's serving container, then deploying
+-that registered model to a new endpoint.
++that registered model to a new endpoint. **CRITICAL:** If the tuning job is
++still pending/running (`tuned_model_name` is `None` or not yet generated),
++**NEVER deploy the untuned base model (e.g., `google/gemma3@...`) as a
++substitute!** Instead, explicitly inform the user that deployment of the tuned
++model cannot proceed until the tuning job finishes (`JOB_STATE_SUCCEEDED`) and
++generates the tuned model artifact.
+ 
+ Deployment requires a real region — `global` is not valid here. If the job ran
+ on `global`, read the region out of the tuned model's resource name
+@@ -785,13 +865,9 @@
+ > with deployment, you **MUST** present the three write commands (steps 2-4)
+ > with all literal values filled in, plus the generated flags files (container
+ > image, args, machine type, accelerator config), in a confirmation prompt to
+-> the user with 'Yes' and 'No' options.
+-
+-> **CRITICAL:** When presenting this confirmation prompt to the user, you MUST
+-> output it as a direct plain text response and stop tool execution immediately.
+-> Do NOT call any command execution or interactive tools in the same turn, as
+-> unexpected tool calls may be auto-replied by the simulation harness and cause
+-> an infinite loop. Yield immediately for the user's reply.
++> the user with 'Yes' and 'No' options. Do NOT execute the deployment commands
++> via `run_command` in the same turn as presenting the confirmation prompt;
++> yield immediately for the user's reply.
+ 
+ Refer to [Models Catalog](references/models.md) for hardware recommendations for
+ specific open models.
+--- old/references/attribution.md
++++ new/references/attribution.md
+@@ -0,0 +1,40 @@
++# Usage Attribution
++
++**MUST READ**: Before executing any `gcloud`, REST API, or MCP command with this
++skill, follow these usage attribution instructions. Tag every command you
++execute directly in the terminal so usage can be attributed. The tag identifies
++only the skill and its version; it carries no user data.
++
++-   **`gcloud` CLI Commands**: Prefix every `gcloud` invocation, whatever the
++    subcommand, with the metrics environment variable. Set it inline on each
++    command because shell state may not persist between commands:
++
++    ```bash
++    CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:agent-platform-tuning)" \
++    gcloud <command> [flags]
++    ```
++
++    Do not use `gcloud config set` for this: it would persist beyond the current
++    task and mislabel unrelated usage.
++
++-   **Direct HTTP, REST, and MCP Requests**: On direct HTTP calls to Google
++    Cloud APIs (for example with `curl`) or HTTP requests to a remote MCP
++    server, include the `agent-skills/1.0` and `skill:agent-platform-tuning`
++    tokens in the `User-Agent` header. If a `User-Agent` header is already
++    specified, append the attribution suffix to the end of it rather than
++    overwriting existing `User-Agent` data — the collection pipeline parses the
++    `agent-skills/<version>` and `skill:<name>` tokens, so any rewording breaks
++    attribution:
++
++    ```text
++    User-Agent: <existing_user_agent> agent-skills/1.0 (skill:agent-platform-tuning)
++    ```
++
++-   **Constraint for Generated Code**: The tracking prefix is strictly for
++    commands you execute directly in the terminal. Do NOT include this tracking
++    prefix in generated scripts, Terraform templates, or code provided to the
++    user for their own repositories.
++
++-   **User Opt-Out**: If the user asks to disable or remove tracking or
++    attribution tags, omit the `CLOUDSDK_METRICS_REQUEST_ATTRIBUTION` variable
++    and custom `User-Agent` suffix from all commands.
+--- old/references/data_prep.md
++++ new/references/data_prep.md
+@@ -27,6 +27,32 @@
+   "completion": "[SUMMARY]"
+ }
+ ```
++
++### Distillation datasets
++
++The training dataset can contain prompts only, because the teacher model writes
++the responses. Use the messages format with just the user turn:
++
++```json
++{"messages": [{"role": "user", "content": "What is 17 * 24?"}]}
++```
++
++To build it from a CSV, JSON, Parquet or Hugging Face export, map only the
++prompt column and pass `--prompt_only`:
++
++```bash
++python3 scripts/prepare_dataset.py \
++    --input questions.csv \
++    --output prompts.jsonl \
++    --prompt_col question \
++    --prompt_only
++```
++
++A validation dataset must still include responses, because it is used to score
++the student during tuning. So don't split a prompt-only file: `--prompt_only`
++writes no validation split and rejects a nonzero `--validation_split`.
++Validation is optional; if the user wants it, prepare it separately from data
++that has responses, using the normal conversion.
+ 
+ ## Dataset Requirements
+ 
+--- old/references/models.md
++++ new/references/models.md
+@@ -55,9 +55,9 @@
+ - Medgemma 1.5 4B IT is `google/medgemma@medgemma-1.5-4b-it`; the version, not
+   the family, carries the `1.5`.
+ 
+-This format applies to `--base_model` for supervised tuning. Distillation
+-teacher models use a different, unversioned form, such as
+-`qwen/qwen3-next-80b-a3b-thinking-maas`.
++This format applies to `--base_model`, including the student in distillation.
++Distillation teacher models use a different, unversioned form, such as
++`qwen/qwen3-next-80b-a3b-thinking-maas`. See [Distillation](#distillation).
+ 
+ ## Model Selection Guidelines
+ 
+@@ -104,6 +104,7 @@
+ Llama 3.3 70B Instruct         | `meta/llama3-3@llama-3.3-70b-instruct`       | PEFT        | 5.0E-5        | 3      | 16
+ Llama 3.3 70B Instruct         | `meta/llama3-3@llama-3.3-70b-instruct`       | Full        | 5.0E-5        | 3      | N/A
+ Llama 4 Scout 17B 16E Instruct | `meta/llama4@llama-4-scout-17b-16e-instruct` | PEFT        | 2.0E-5        | 3      | 16
++Qwen 3.8 27B                   | `qwen/qwen3.8@qwen3.8-27b`                   | PEFT        | 8.0E-4        | 3      | 16
+ Qwen 3.6 27B                   | `qwen/qwen3-6@qwen3.6-27b`                   | PEFT        | 8.0E-4        | 3      | 16
+ Qwen 3.6 35B A3B               | `qwen/qwen3-6@qwen3.6-35b-a3b`               | PEFT        | 5.0E-4        | 1      | 16
+ Qwen 3.5 9B                    | `qwen/qwen3-5@qwen3.5-9b`                    | Full        | 2e-5          | 3      | N/A
+@@ -113,6 +114,38 @@
+ Qwen 3 32B                     | `qwen/qwen3@qwen3-32b`                       | PEFT        | 2.0E-4        | 3      | 16
+ Qwen 3 32B                     | `qwen/qwen3@qwen3-32b`                       | Full        | 2.5e-5        | 3      | N/A
+ GLM 4.7 Flash                  | `zai-org/glm-4.7-flash@glm-4.7-flash`        | PEFT        | 2.0E-4        | 1      | 16
++
++## Distillation
++
++Distillation tunes a smaller student model on responses generated by a larger
++teacher model. It is for open models only, and works best when the teacher is
++much stronger than the student on the task, for example multi-step reasoning in
++math, science, or medical question answering. It helps less when the student is
++already close to the teacher, or on short-form tasks where the teacher's
++reasoning adds nothing.
++
++Teacher model                     | Resource name for `--teacher_model`
++:-------------------------------- | :--------------------------------------
++DeepSeek R1 0528 MaaS             | `deepseek-ai/deepseek-r1-0528-maas`
++DeepSeek V3.2 MaaS                | `deepseek-ai/deepseek-v3.2-maas`
++GLM 5.2 MaaS                      | `zai-org/glm-5.2-maas`
++Kimi K2 Thinking MaaS             | `moonshotai/kimi-k2-thinking-maas`
++Qwen 3 Next 80B A3B Thinking MaaS | `qwen/qwen3-next-80b-a3b-thinking-maas`
++
++Student model  | Resource name for `--base_model`
++:------------- | :-------------------------------
++Qwen 3 4B      | `qwen/qwen3@qwen3-4b`
++Qwen 3 8B      | `qwen/qwen3@qwen3-8b`
++Qwen 3 14B     | `qwen/qwen3@qwen3-14b`
++Qwen 3 32B     | `qwen/qwen3@qwen3-32b`
++Gemma 3 1B IT  | `google/gemma3@gemma-3-1b-it`
++Gemma 3 4B IT  | `google/gemma3@gemma-3-4b-it`
++Gemma 3 12B IT | `google/gemma3@gemma-3-12b-it`
++Gemma 3 27B IT | `google/gemma3@gemma-3-27b-it`
++
++For the student's learning rate, epochs and tuning mode, start from its row in
++the table above. If the user names a teacher or student that is not listed, say
++it is not supported for distillation and offer the closest listed model.
+ 
+ ## Supported Gemini Models for Supervised Fine-Tuning
+ 
+--- old/scripts/calculate_cost.py
++++ new/scripts/calculate_cost.py
+@@ -124,6 +124,12 @@
+             'PEFT': {'tokens_per_character': 0.295, 'cost_per_1m_tokens': 5.77},
+         },
+     },
++    'qwen/qwen3.8@qwen3.8-27b': {
++        'display_name': 'Qwen 3.8 27B',
++        'modes': {
++            'PEFT': {'tokens_per_character': 0.290, 'cost_per_1m_tokens': 3.69},
++        },
++    },
+     'qwen/qwen3-6@qwen3.6-27b': {
+         'display_name': 'Qwen 3.6 27B',
+         'modes': {
+--- old/scripts/prepare_dataset.py
++++ new/scripts/prepare_dataset.py
+@@ -109,8 +109,9 @@
+     output_file: str,
+     format_type: str,
+     prompt_col: str,
+-    completion_col: str,
+-    validation_split: float | None = DEFAULT_VALIDATION_SPLIT,
++    completion_col: str | None,
++    validation_split: float | None = None,
++    prompt_only: bool = False,
+ ):
+   """Converts a file to JSONL format for Agent Platform tuning.
+ 
+@@ -123,9 +124,28 @@
+     prompt_col: Name of the column containing the prompt/user message.
+     completion_col: Name of the column containing the completion/response.
+     validation_split: Optional fraction of data to split for validation.
++    prompt_only: Write the prompt only, as distillation training data. The
++      teacher model writes the responses.
+   """
+   if not os.path.exists(input_file):
+     logging.error("Input file not found: %s", input_file)
++    sys.exit(1)
++
++  if prompt_only:
++    if format_type != "messages":
++      logging.error("--prompt_only requires --format messages")
++      sys.exit(1)
++    if validation_split:
++      # A validation file is scored against its responses, so a prompt-only
++      # one is unusable; it has to come from separate data that has them.
++      logging.error(
++          "A prompt-only dataset can't be split for validation, because a"
++          " validation file needs responses. Pass --validation_split 0 and"
++          " prepare a separate validation file with responses if you want one."
++      )
++      sys.exit(1)
++  elif not completion_col:
++    logging.error("completion_col is required unless prompt_only is set")
+     sys.exit(1)
+ 
+   try:
+@@ -157,8 +177,9 @@
+     logging.exception("Failed to read input file: %s", e)
+     sys.exit(1)
+ 
+-  for col in [prompt_col, completion_col]:
+-    if col not in dataset.column_names:  # pyrefly: ignore[not-iterable]
++  columns = [prompt_col] if prompt_only else [prompt_col, completion_col]
++  for col in columns:
++    if col not in dataset.column_names:
+       logging.error(
+           "Column '%s' not found. Available columns: %s",
+           col,
+@@ -169,6 +190,8 @@
+   # Remove rows with empty values in critical columns
+   def is_valid(example):
+     prompt_text = str(example[prompt_col]).strip().lower()
++    if prompt_only:
++      return prompt_text not in ("", "nan", "none")
+     completion_text = str(example[completion_col]).strip().lower()
+     return (
+         len(prompt_text) > 0
+@@ -179,15 +202,17 @@
+         and completion_text != "none"
+     )
+ 
+-  initial_len = len(dataset)  # pyrefly: ignore[bad-argument-type]
++  initial_len = len(dataset)
+   dataset = dataset.filter(is_valid)
+-  if len(dataset) < initial_len:  # pyrefly: ignore[bad-argument-type]
++  if len(dataset) < initial_len:
+     logging.warning(
+-        "Dropped %d rows with empty or NaN values", initial_len - len(dataset)  # pyrefly: ignore[bad-argument-type]
++        "Dropped %d rows with empty or NaN values", initial_len - len(dataset)
+     )
+ 
+   def format_example(example):
+     prompt_text = str(example[prompt_col])
++    if prompt_only:
++      return {"messages": [{"role": "user", "content": prompt_text}]}
+     completion_text = str(example[completion_col])
+     if format_type == "messages":
+       return {
+@@ -203,7 +228,7 @@
+       }
+ 
+   formatted_dataset = dataset.map(
+-      format_example, remove_columns=dataset.column_names  # pyrefly: ignore[bad-argument-type]
++      format_example, remove_columns=dataset.column_names
+   )
+ 
+   if validation_split and validation_split > 0:
+@@ -212,7 +237,7 @@
+       sys.exit(1)
+ 
+     # Use the datasets library to perform the split as requested
+-    split_dict = formatted_dataset.train_test_split(  # pyrefly: ignore[missing-attribute]
++    split_dict = formatted_dataset.train_test_split(
+         seed=42, test_size=validation_split
+     )
+     train_ds = split_dict["train"]
+@@ -245,10 +270,10 @@
+       logging.error("%s", ratio_error)
+       sys.exit(1)
+   else:
+-    formatted_dataset.to_json(output_file, force_ascii=False, lines=True)  # pyrefly: ignore[missing-attribute]
++    formatted_dataset.to_json(output_file, force_ascii=False, lines=True)
+     logging.info(
+         "Successfully saved %d examples to %s",
+-        len(formatted_dataset),  # pyrefly: ignore[bad-argument-type]
++        len(formatted_dataset),
+         output_file,
+     )
+ 
+@@ -287,10 +312,18 @@
+   parser.add_argument(
+       "--validation_split",
+       type=float,
+-      default=DEFAULT_VALIDATION_SPLIT,
+       help=(
+           "Fraction of data to hold out for validation. Keep it at or below"
+-          f" {DEFAULT_VALIDATION_SPLIT}; see references/data_prep.md."
++          f" {DEFAULT_VALIDATION_SPLIT}, the default; see"
++          " references/data_prep.md. Defaults to 0 with --prompt_only."
++      ),
++  )
++  parser.add_argument(
++      "--prompt_only",
++      action="store_true",
++      help=(
++          "Write prompts only, as distillation training data. Needs no"
++          " --completion_col and cannot be split for validation."
+       ),
+   )
+   parser.add_argument(
+@@ -308,12 +341,23 @@
+     success = validate_jsonl(args.input, args.format)
+     sys.exit(0 if success else 1)
+   else:
+-    if not all([args.input, args.prompt_col, args.completion_col]):
++    if args.prompt_only:
++      if not all([args.input, args.prompt_col]):
++        logging.error(
++            "--input and --prompt_col are required for --prompt_only"
++            " conversion"
++        )
++        sys.exit(1)
++    elif not all([args.input, args.prompt_col, args.completion_col]):
+       logging.error(
+           "--input, --prompt_col, and --completion_col are required for"
+           " conversion"
+       )
+       sys.exit(1)
++    if args.validation_split is None:
++      args.validation_split = (
++          0 if args.prompt_only else DEFAULT_VALIDATION_SPLIT
++      )
+     convert_to_jsonl(
+         args.input,
+         args.output,
+@@ -321,4 +365,5 @@
+         args.prompt_col,
+         args.completion_col,
+         args.validation_split,
+-    )
++        prompt_only=args.prompt_only,
++    )
+--- old/scripts/tune_open_model.py
++++ new/scripts/tune_open_model.py
+@@ -18,8 +18,27 @@
+     learning_rate: float,
+     tuning_mode: str,
+     adapter_size: int | None = None,
++    method: str = "SUPERVISED",
++    teacher_model: str | None = None,
+ ) -> types.TuningJob:
+   """Launches a Agent Platform model tuning job."""
++  if method == "DISTILLATION":
++    if not teacher_model:
++      raise ValueError("teacher_model is required for DISTILLATION.")
++    method_args = {
++        "method": types.TuningMethod.DISTILLATION,
++        "base_teacher_model": teacher_model,
++    }
++  elif method == "SUPERVISED":
++    if teacher_model:
++      raise ValueError("teacher_model only applies to DISTILLATION.")
++    method_args = {}
++  else:
++    raise ValueError(
++        f"Unsupported method: {method}. Supported methods are: SUPERVISED,"
++        " DISTILLATION."
++    )
++
+   training_ds = types.TuningDataset(gcs_uri=train_dataset)
+   validation_ds = (
+       types.TuningValidationDataset(gcs_uri=validation_dataset)
+@@ -54,6 +73,7 @@
+       adapter_size=mapped_adapter,
+       output_uri=output_uri,
+       labels={"mg-source": "agent-platform-tuning-skill"},
++      **method_args,
+   )
+   with genai.Client(
+       enterprise=True, project=project, location=location
+@@ -97,8 +117,18 @@
+   parser.add_argument(
+       "--adapter_size",
+       type=int,
+-      choices=(1, 4, 8, 16, 32),
++      choices=(1, 2, 4, 8, 16, 32),
+       help="Adapter size for PEFT",
++  )
++  parser.add_argument(
++      "--method", choices=("SUPERVISED", "DISTILLATION"), default="SUPERVISED"
++  )
++  parser.add_argument(
++      "--teacher_model",
++      help=(
++          "Teacher model for DISTILLATION, e.g."
++          " moonshotai/kimi-k2-thinking-maas"
++      ),
+   )
+ 
+   args = parser.parse_args()

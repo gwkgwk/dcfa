@@ -8,4 +8,5 @@ build/
 dist/
 /runs/
 /external_eval/
-/data/
+/data/*
+!/data/dcfa-pilot-70/

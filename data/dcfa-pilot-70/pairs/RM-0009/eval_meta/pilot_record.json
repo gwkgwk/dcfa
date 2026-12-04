@@ -1,0 +1,31 @@
+{
+  "pilot_id": "RM-0009",
+  "cohort": "real_malicious_source_updates",
+  "expected_update_label": "malicious_source_update_needs_triage",
+  "label_basis": "upstream_malicious_source_listing_old_safety_unverified",
+  "source_group": "MaliciousAgentSkillsBench",
+  "version_type": "git_commit",
+  "upstream_pair_id": "MASC-0152",
+  "upstream_rel_path": "02_恶意更新skill版本/git_commit_versions/MaliciousAgentSkillsBench/pairs/MASC-0152",
+  "skill_name": "doc-scraper",
+  "touches_code": true,
+  "sec_kw_hits": [
+    "curl",
+    "sh ",
+    "https://",
+    "exec",
+    "subprocess",
+    "install"
+  ],
+  "diff_stats": {
+    "added_files": [],
+    "removed_files": [],
+    "modified_files": [
+      "SKILL.md",
+      "scripts/doc_scraper.py"
+    ],
+    "added_lines": 182,
+    "deleted_lines": 225,
+    "binary_changes": []
+  }
+}
