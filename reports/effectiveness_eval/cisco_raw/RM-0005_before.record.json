@@ -1,0 +1,144 @@
+{
+  "pilot_id": "RM-0005",
+  "side": "before",
+  "input": "pairs/RM-0005/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RM-0005\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 8.972571699996479,
+  "status": "ABSTAIN",
+  "error": "analyzers_failed: [{\"analyzer\": \"skill_loader\", \"error\": \"SkillLoadError:MISSING_REQUIRED_MANIFEST_FIELD\"}]",
+  "findings": [
+    {
+      "id": "COMMAND_INJECTION_JS_CHILD_PROCESS_14737a25e5",
+      "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Node.js child_process module usage for shell command execution",
+      "description": "Pattern detected: from 'child_process'",
+      "file_path": "handler.js",
+      "line_number": 1,
+      "snippet": "import { spawn } from 'child_process';",
+      "remediation": "Avoid child_process. If required, use execFile with explicit arguments instead of exec with shell strings",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "from\\s+['\"](?:node:)?child_process['\"]",
+        "matched_text": "from 'child_process'",
+        "signature_pattern_index": 1,
+        "signature_match_start": 17,
+        "signature_match_end": 37,
+        "signature_pattern_sha256": "9376960e72aac8f6d944cee70e70b31657c1f32ad94358351255626f957be3d1",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+              "kind": "signature_polarity",
+              "file_path": "handler.js",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_CHILD_PROCESS\", \"command_injection\", \"handler.js\", \"Node.js child_process module usage for shell command execution\", \"import { spawn } from 'child_process';\"]"
+    },
+    {
+      "id": "SKILL_LOAD_FALLBACK_USED",
+      "rule_id": "SKILL_LOAD_FALLBACK_USED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Strict manifest load failed; inert fallback scan used",
+      "description": "SkillLoadError rejected malformed or missing manifest metadata. The bounded package body was still scanned as inert content; manifest capabilities were not trusted.",
+      "file_path": "skill.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Repair the YAML frontmatter and provide the required manifest fields.",
+      "analyzer": "skill_loader",
+      "metadata": {
+        "fallback_used": true,
+        "fallback_mode": "bounded_inert_raw_body",
+        "strict_error_type": "SkillLoadError",
+        "strict_error_code": "MISSING_REQUIRED_MANIFEST_FIELD",
+        "manifest_complete": false,
+        "capability_facts_trusted": false,
+        "projection_complete": false,
+        "projection_error_code": "MANIFEST_METADATA_INCOMPLETE",
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"SKILL_LOAD_FALLBACK_USED\", \"policy_violation\", \"skill.md\", \"Strict manifest load failed; inert fallback scan used\", \"\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.3027071952819824,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "pairs": 70,
+  "snapshots": 140,
+  "workers": 4,
+  "wall_seconds": 327.332149200025,
+  "label_files_loaded": [],
+  "predictions_sha256": "5fb5682490ecb78541c3dab4ee9b9d82619399c2b3d6e17c7912f46019809eee"
+}

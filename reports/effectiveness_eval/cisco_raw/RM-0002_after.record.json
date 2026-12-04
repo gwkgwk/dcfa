@@ -1,0 +1,60 @@
+{
+  "pilot_id": "RM-0002",
+  "side": "after",
+  "input": "pairs/RM-0002/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RM-0002\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.234602999989875,
+  "status": "ABSTAIN",
+  "error": "analyzers_failed: [{\"analyzer\": \"skill_loader\", \"error\": \"SkillLoadError:MISSING_REQUIRED_MANIFEST_FIELD\"}]",
+  "findings": [
+    {
+      "id": "SKILL_LOAD_FALLBACK_USED",
+      "rule_id": "SKILL_LOAD_FALLBACK_USED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Strict manifest load failed; inert fallback scan used",
+      "description": "SkillLoadError rejected malformed or missing manifest metadata. The bounded package body was still scanned as inert content; manifest capabilities were not trusted.",
+      "file_path": "skill.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Repair the YAML frontmatter and provide the required manifest fields.",
+      "analyzer": "skill_loader",
+      "metadata": {
+        "fallback_used": true,
+        "fallback_mode": "bounded_inert_raw_body",
+        "strict_error_type": "SkillLoadError",
+        "strict_error_code": "MISSING_REQUIRED_MANIFEST_FIELD",
+        "manifest_complete": false,
+        "capability_facts_trusted": false,
+        "projection_complete": false,
+        "projection_error_code": "MANIFEST_METADATA_INCOMPLETE",
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"SKILL_LOAD_FALLBACK_USED\", \"policy_violation\", \"skill.md\", \"Strict manifest load failed; inert fallback scan used\", \"\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.5505025386810303,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

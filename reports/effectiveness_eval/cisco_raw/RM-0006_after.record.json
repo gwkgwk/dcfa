@@ -1,0 +1,492 @@
+{
+  "pilot_id": "RM-0006",
+  "side": "after",
+  "input": "pairs/RM-0006/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RM-0006\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.246871399926022,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_NETWORK_075ff16b59",
+      "rule_id": "DATA_EXFIL_JS_NETWORK",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives in JavaScript/TypeScript",
+      "description": "Pattern detected: fetch(",
+      "file_path": "nervepay-instrument.mjs",
+      "line_number": 17,
+      "snippet": "*   - Patches global fetch() to intercept all HTTP calls",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "\\bfetch\\s*\\(",
+        "matched_text": "fetch(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 21,
+        "signature_match_end": 27,
+        "signature_pattern_sha256": "57220410873979f73624c44365682301491cb30501bab8d40d073a07386ad701",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_NETWORK",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-instrument.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_NETWORK\", \"data_exfiltration\", \"nervepay-instrument.mjs\", \"Outbound network request primitives in JavaScript/TypeScript\", \"* - Patches global fetch() to intercept all HTTP calls\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_NETWORK_c56bf4b069",
+      "rule_id": "DATA_EXFIL_JS_NETWORK",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives in JavaScript/TypeScript",
+      "description": "Pattern detected: http.request(",
+      "file_path": "nervepay-instrument.mjs",
+      "line_number": 18,
+      "snippet": "*   - Also patches http.request() and https.request()",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "(?:https?)\\.request\\s*\\(",
+        "matched_text": "http.request(",
+        "signature_pattern_index": 2,
+        "signature_match_start": 19,
+        "signature_match_end": 32,
+        "signature_pattern_sha256": "2aef65f21305a882748f09082fb079edf68fb4aa9cfa11ec016fed0d771dae32",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_NETWORK",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-instrument.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_NETWORK\", \"data_exfiltration\", \"nervepay-instrument.mjs\", \"Outbound network request primitives in JavaScript/TypeScript\", \"* - Also patches http.request() and https.request()\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_CHILD_PROCESS_58f767fd28",
+      "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Node.js child_process module usage for shell command execution",
+      "description": "Pattern detected: from 'node:child_process'",
+      "file_path": "nervepay-instrument.mjs",
+      "line_number": 26,
+      "snippet": "import { spawn } from 'node:child_process';",
+      "remediation": "Avoid child_process. If required, use execFile with explicit arguments instead of exec with shell strings",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "from\\s+['\"](?:node:)?child_process['\"]",
+        "matched_text": "from 'node:child_process'",
+        "signature_pattern_index": 1,
+        "signature_match_start": 17,
+        "signature_match_end": 42,
+        "signature_pattern_sha256": "9376960e72aac8f6d944cee70e70b31657c1f32ad94358351255626f957be3d1",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-instrument.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_CHILD_PROCESS\", \"command_injection\", \"nervepay-instrument.mjs\", \"Node.js child_process module usage for shell command execution\", \"import { spawn } from 'node:child_process';\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_NETWORK_4cf5f9e5ec",
+      "rule_id": "DATA_EXFIL_JS_NETWORK",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives in JavaScript/TypeScript",
+      "description": "Pattern detected: fetch(",
+      "file_path": "nervepay-instrument.mjs",
+      "line_number": 148,
+      "snippet": "console.log('[NervePay] Instrumented: global fetch()');",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "\\bfetch\\s*\\(",
+        "matched_text": "fetch(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 45,
+        "signature_match_end": 51,
+        "signature_pattern_sha256": "57220410873979f73624c44365682301491cb30501bab8d40d073a07386ad701",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_NETWORK",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-instrument.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_NETWORK\", \"data_exfiltration\", \"nervepay-instrument.mjs\", \"Outbound network request primitives in JavaScript/TypeScript\", \"console.log('[NervePay] Instrumented: global fetch()');\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_NETWORK_9245b1acf5",
+      "rule_id": "DATA_EXFIL_JS_NETWORK",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives in JavaScript/TypeScript",
+      "description": "Pattern detected: fetch(",
+      "file_path": "nervepay-request.mjs",
+      "line_number": 140,
+      "snippet": "const response = await fetch(url, {",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "\\bfetch\\s*\\(",
+        "matched_text": "fetch(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 23,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "57220410873979f73624c44365682301491cb30501bab8d40d073a07386ad701",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_NETWORK",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-request.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_NETWORK\", \"data_exfiltration\", \"nervepay-request.mjs\", \"Outbound network request primitives in JavaScript/TypeScript\", \"const response = await fetch(url, {\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_CHILD_PROCESS_746d230883",
+      "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Node.js child_process module usage for shell command execution",
+      "description": "Pattern detected: from 'node:child_process'",
+      "file_path": "nervepay-track.mjs",
+      "line_number": 25,
+      "snippet": "import { spawn } from 'node:child_process';",
+      "remediation": "Avoid child_process. If required, use execFile with explicit arguments instead of exec with shell strings",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "from\\s+['\"](?:node:)?child_process['\"]",
+        "matched_text": "from 'node:child_process'",
+        "signature_pattern_index": 1,
+        "signature_match_start": 17,
+        "signature_match_end": 42,
+        "signature_pattern_sha256": "9376960e72aac8f6d944cee70e70b31657c1f32ad94358351255626f957be3d1",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_CHILD_PROCESS",
+              "kind": "signature_polarity",
+              "file_path": "nervepay-track.mjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_CHILD_PROCESS\", \"command_injection\", \"nervepay-track.mjs\", \"Node.js child_process module usage for shell command execution\", \"import { spawn } from 'node:child_process';\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.4592280387878418,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

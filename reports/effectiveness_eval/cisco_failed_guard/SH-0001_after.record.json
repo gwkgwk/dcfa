@@ -1,0 +1,21 @@
+{
+  "pilot_id": "SH-0001",
+  "side": "after",
+  "input": "pairs/SH-0001/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0001\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 2,
+  "elapsed_seconds": 8.597000899957493,
+  "status": "ABSTAIN",
+  "error": "No valid scan result: exit=2; JSONDecodeError; Error configuring scan: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'\n",
+  "findings": [],
+  "scanner_duration_seconds": null,
+  "analyzers_used": null
+}

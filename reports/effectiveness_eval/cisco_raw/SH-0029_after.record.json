@@ -1,0 +1,103 @@
+{
+  "pilot_id": "SH-0029",
+  "side": "after",
+  "input": "pairs/SH-0029/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0029\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.202024500002153,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "PATH_TRAVERSAL_OPEN_5e33e594be",
+      "rule_id": "PATH_TRAVERSAL_OPEN",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Path traversal vulnerability - user-controlled file path",
+      "description": "Pattern detected: os.path.join(CACHE_DIR, HELPER_NAME)\n    with open(",
+      "file_path": "scripts\\init_extraction_cache.py",
+      "line_number": 81,
+      "snippet": "helper_path = os.path.join(CACHE_DIR, HELPER_NAME)",
+      "remediation": "Validate and sanitize file paths. Use os.path.realpath() and verify path is within allowed directory",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "os\\.path\\.join\\s*\\([^)]+,\\s*\\w+\\s*\\).*\\n.*open\\s*\\(",
+        "matched_text": "os.path.join(CACHE_DIR, HELPER_NAME)\n    with open(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 14,
+        "signature_match_end": 50,
+        "signature_pattern_sha256": "76042d5bccffc85d4c88af37be39c380c5b5e3680bd634a3389bcb9f84c2d7ca",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "PATH_TRAVERSAL_OPEN",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\init_extraction_cache.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.2",
+        "aisubtech_name": "Unauthorized or Unsolicited System Access",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0012: Valid Accounts",
+          "MITRE ATLAS: AML.T0112: Machine Compromise",
+          "NIST AML: AML.T0044: Full AI Model Access"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0012: Valid Accounts",
+          "MITRE ATLAS: AML.T0112: Machine Compromise",
+          "NIST AML: AML.T0044: Full AI Model Access"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"PATH_TRAVERSAL_OPEN\", \"command_injection\", \"scripts/init_extraction_cache.py\", \"Path traversal vulnerability - user-controlled file path\", \"helper_path = os.path.join(CACHE_DIR, HELPER_NAME)\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.6315007209777832,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

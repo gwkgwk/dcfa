@@ -1,0 +1,9 @@
+{
+  "pytest": "16 passed in 0.47s",
+  "ruff": "All checks passed",
+  "protected_modules": 34,
+  "modified": [],
+  "independent_review_sha256": "110c6560b04ec4c443387c226eb65ef34eef23216e35f6f8099a379dd9408140",
+  "rules_frozen_before_scoring": true,
+  "outcome": "balanced improvement not established"
+}

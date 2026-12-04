@@ -1,0 +1,151 @@
+{
+  "pilot_id": "RB-0023",
+  "side": "before",
+  "input": "pairs/RB-0023/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0023\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.232503800070845,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_INVALID_NAME_794e30271c",
+      "rule_id": "MANIFEST_INVALID_NAME",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill name does not follow agent skills naming rules",
+      "description": "Skill name 'stitch::react-components' is invalid. Agent skills require lowercase letters, numbers, and hyphens only, with a maximum length of 64 characters.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Rename the skill to match `[a-z0-9-]{1,64}` (e.g., 'pdf-processing')",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_INVALID_NAME\", \"policy_violation\", \"SKILL.md\", \"Skill name does not follow agent skills naming rules\", \"\"]"
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_FS_ACCESS_e0f982aea0",
+      "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Node.js filesystem access candidate for sensitive-flow correlation",
+      "description": "Pattern detected: fs.readFileSync(",
+      "file_path": "scripts\\validate.js",
+      "line_number": 24,
+      "snippet": "const code = fs.readFileSync(filePath, 'utf-8');",
+      "remediation": "Review filesystem operations and correlate sensitive sources with outbound sinks",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "fs\\.(?:readFile|readFileSync|createReadStream)\\s*\\(",
+        "matched_text": "fs.readFileSync(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 13,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "63e5503f1d25cece59cb25665bea6890bc89867830f245f24fce5c40b2000fa7",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\validate.js",
+              "value_class": "active"
+            },
+            {
+              "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+              "kind": "unreferenced_executable",
+              "file_path": "scripts/validate.js",
+              "value_class": "javascript"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_FS_ACCESS\", \"data_exfiltration\", \"scripts/validate.js\", \"Node.js filesystem access candidate for sensitive-flow correlation\", \"const code = fs.readFileSync(filePath, 'utf-8');\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.4178018569946289,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

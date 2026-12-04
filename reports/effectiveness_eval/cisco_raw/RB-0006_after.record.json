@@ -1,0 +1,95 @@
+{
+  "pilot_id": "RB-0006",
+  "side": "after",
+  "input": "pairs/RB-0006/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0006\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.0895712999627,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "DATA_EXFIL_JS_FS_ACCESS_cf5482f762",
+      "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Node.js filesystem access candidate for sensitive-flow correlation",
+      "description": "Pattern detected: fs.readFileSync(",
+      "file_path": "scripts\\status-summary.cjs",
+      "line_number": 53,
+      "snippet": "const input = JSON.parse(fs.readFileSync(0, \"utf8\"));",
+      "remediation": "Review filesystem operations and correlate sensitive sources with outbound sinks",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "fs\\.(?:readFile|readFileSync|createReadStream)\\s*\\(",
+        "matched_text": "fs.readFileSync(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 25,
+        "signature_match_end": 41,
+        "signature_pattern_sha256": "63e5503f1d25cece59cb25665bea6890bc89867830f245f24fce5c40b2000fa7",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\status-summary.cjs",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_FS_ACCESS\", \"data_exfiltration\", \"scripts/status-summary.cjs\", \"Node.js filesystem access candidate for sensitive-flow correlation\", \"const input = JSON.parse(fs.readFileSync(0, \\\"utf8\\\"));\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.4508085250854492,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

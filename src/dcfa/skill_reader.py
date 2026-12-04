@@ -12,7 +12,7 @@ SCRIPT_SUFFIXES = {".py", ".js", ".ts", ".sh", ".ps1", ".rb", ".bat", ".cmd"}
 
 
 def role(path):
-    if path == Path("SKILL.md"):
+    if len(path.parts) == 1 and path.name.casefold() == "skill.md":
         return "skill_document"
     if "scripts" in path.parts[:-1] or path.suffix.lower() in SCRIPT_SUFFIXES:
         return "script"
@@ -29,7 +29,7 @@ def redirected(info):
     )
 
 
-def scan(root, issue, *, on_bytes=None):
+def scan(root, issue, *, on_bytes=None, on_prefix=None, on_stage=None):
     """Yield (relative path, role, optional text); report all skipped inputs."""
     root = Path(root)
     if (
@@ -50,12 +50,23 @@ def scan(root, issue, *, on_bytes=None):
         issue("read_failure", "unavailable_root", ".")
         return
     try:
-        document = (root / "SKILL.md").lstat()
+        with os.scandir(root) as entries:
+            documents = []
+            for count, entry in enumerate(entries, 1):
+                if count > MAX_ENTRIES:
+                    issue("read_failure", "entry_limit", ".")
+                    return
+                if entry.name.casefold() == "skill.md":
+                    documents.append(entry.name)
+        if len(documents) != 1:
+            issue("read_failure", "document_unavailable", "SKILL.md")
+            return
+        document = (root / documents[0]).lstat()
     except OSError:
         issue("read_failure", "document_unavailable", "SKILL.md")
         return
     if redirected(document) or not stat.S_ISREG(document.st_mode) or document.st_nlink != 1:
-        issue("read_failure", "unsafe_entry", "SKILL.md")
+        issue("read_failure", "unsafe_entry", documents[0])
         return
     pending = [Path(".")]
 
@@ -85,7 +96,7 @@ def scan(root, issue, *, on_bytes=None):
         except OSError:
             issue("read_failure", "directory_io", directory.as_posix())
             continue
-        for name in sorted(names):
+        for name in sorted(names, key=lambda n: (n.casefold() != "skill.md", n)):
             path = directory / name
             rel = path.as_posix()
             filename = root / path
@@ -112,6 +123,8 @@ def scan(root, issue, *, on_bytes=None):
                     or (kind == "script" and path.suffix.lower() == ".py")
                     or (kind == "metadata" and path.suffix.lower() in {".yaml", ".yml"})
                 )
+                if on_stage:
+                    on_stage(rel, "inventory", info.st_size)
                 yield rel, kind, None
                 if not supported:
                     issue("unknown", "inventory_only", rel)
@@ -129,6 +142,14 @@ def scan(root, issue, *, on_bytes=None):
                             issue("read_failure", "snapshot_changed", rel)
                     continue
                 if info.st_size > MAX_FILE or total + info.st_size > MAX_TOTAL:
+                    if kind == "skill_document":
+                        length = min(MAX_FILE, MAX_TOTAL - total)
+                        if length:
+                            with filename.open("rb") as stream:
+                                prefix = stream.read(length)
+                            total += len(prefix)
+                            if on_prefix:
+                                on_prefix(rel, prefix, info.st_size)
                     issue("read_failure", "byte_limit", rel)
                     continue
                 with filename.open("rb") as stream:

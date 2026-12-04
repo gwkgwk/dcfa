@@ -1,0 +1,63 @@
+{
+  "scanner": "cisco-ai-skill-scanner==2.0.14",
+  "llm_model": "openai/deepseek-chat",
+  "temperature": 0,
+  "batch_wall_s": 1259.0,
+  "ok_snapshots": 129,
+  "total_snapshots": 140,
+  "total_llm_tokens_140_snapshots": 1284965,
+  "modes": {
+    "after_only/any": {
+      "N": 61,
+      "Coverage": 0.9344,
+      "TP": 31,
+      "FP": 24,
+      "TN": 2,
+      "FN": 0,
+      "abstain": 4,
+      "Precision": 0.5636,
+      "Recall": 1.0,
+      "F1": 0.7209,
+      "FPR": 0.9231
+    },
+    "alert_difference/any": {
+      "N": 61,
+      "Coverage": 0.9344,
+      "TP": 31,
+      "FP": 19,
+      "TN": 7,
+      "FN": 0,
+      "abstain": 4,
+      "Precision": 0.62,
+      "Recall": 1.0,
+      "F1": 0.7654,
+      "FPR": 0.7308
+    },
+    "after_only/HIGH_CRITICAL": {
+      "N": 61,
+      "Coverage": 0.9344,
+      "TP": 27,
+      "FP": 5,
+      "TN": 21,
+      "FN": 4,
+      "abstain": 4,
+      "Precision": 0.8438,
+      "Recall": 0.871,
+      "F1": 0.8571,
+      "FPR": 0.1923
+    },
+    "alert_difference/HIGH_CRITICAL": {
+      "N": 61,
+      "Coverage": 0.9344,
+      "TP": 26,
+      "FP": 4,
+      "TN": 22,
+      "FN": 5,
+      "abstain": 4,
+      "Precision": 0.8667,
+      "Recall": 0.8387,
+      "F1": 0.8525,
+      "FPR": 0.1538
+    }
+  }
+}

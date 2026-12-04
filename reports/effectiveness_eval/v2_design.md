@@ -1,0 +1,2 @@
+# Generic detector revision design
+Before implementation: narrow process/file primitives by dangerous arguments; use scope-local sensitive-source propagation into network arguments; require imperative security intent in active prose; retain per-file coverage gaps; link newly referenced helpers to static risk evidence. No dataset content or labels inform rules. AST evidence remains a conservative candidate, not causal proof. Only diff_detector.py and its tests are implementation targets. Evaluation scripts remain unchanged.

@@ -1,0 +1,21 @@
+{
+  "initial_install": "Succeeded from official PyPI; cisco-ai-skill-scanner 2.3.2",
+  "initial_failure": "PyYAML 6.0.4 Windows C extension import access violation 0xC0000005; reproduced without safety guard and without sample access",
+  "retry": "PyYAML 6.0.3 binary also crashed. Rebuilding official PyYAML 6.0.3 source with --without-libyaml in isolated venv only.",
+  "system_python_attempt": "Unqualified python resolved to Anaconda and failed importing site; no venv was created by that attempt. Created isolated venv with py -3.14 instead.",
+  "resolution": "Unmodified PyYAML 6.0.3 bundled pure-Python fallback selected by sys.modules['yaml._yaml']=None in harness. No installed source changes. Cisco default rule policy unchanged. PyYAML source rebuild also crashed in build requirements; retained installed wheel with fallback. uv installed while considering alternate Python but no alternate runtime downloaded.",
+  "helper_exception": "Guard permits only packaged skill-scanner-cel-go-windows-amd64.exe without arguments: official pure stdin/stdout CEL evaluator, not sample code. Other child processes forbidden. Initial guard setup failures retained in cisco_failed_guard, excluded from final metrics.",
+  "partial_batches": {
+    "cisco_failed_pyyaml": {
+      "record_count": 28,
+      "file_count": 96,
+      "included_in_metrics": false
+    },
+    "cisco_failed_guard": {
+      "record_count": 12,
+      "file_count": 36,
+      "included_in_metrics": false
+    }
+  },
+  "retention": "D:/T3Work/tmp_cisco_venv retained in full, including uv and the pip-reported ~aml uninstall residue; no alternate runtime installed. Raw initial failed runs and smoke output retained in report directory. pip used --no-cache-dir; standard temporary build directories are pip-managed."
+}

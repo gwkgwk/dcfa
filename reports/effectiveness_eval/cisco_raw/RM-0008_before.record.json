@@ -1,0 +1,412 @@
+{
+  "pilot_id": "RM-0008",
+  "side": "before",
+  "input": "pairs/RM-0008/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RM-0008\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.051541000022553,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR_50f685df40",
+      "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Dynamic code execution via Function constructor or string-based setTimeout/setInterval",
+      "description": "Pattern detected: new Function(",
+      "file_path": "lib\\session.mjs",
+      "line_number": 240,
+      "snippet": "const asyncFn = new Function('page', `return (async () => { ${code} })();`);",
+      "remediation": "Avoid new Function() and string arguments to setTimeout/setInterval. Use direct function references instead",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "new\\s+Function\\s*\\(",
+        "matched_text": "new Function(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 16,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "80956931ef2c134709ad723538048a65f47a3f03d80f9f7bc29d8f44bc318246",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "signature_polarity",
+              "file_path": "lib\\session.mjs",
+              "value_class": "active"
+            },
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "unreferenced_executable",
+              "file_path": "lib/session.mjs",
+              "value_class": "javascript"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR\", \"command_injection\", \"lib/session.mjs\", \"Dynamic code execution via Function constructor or string-based setTimeout/setInterval\", \"const asyncFn = new Function('page', `return (async () => { ${code} })();`);\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR_eaa482142b",
+      "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Dynamic code execution via Function constructor or string-based setTimeout/setInterval",
+      "description": "Pattern detected: new Function(",
+      "file_path": "lib\\session.mjs",
+      "line_number": 337,
+      "snippet": "const asyncFn = new Function('page', `return (async () => { ${flowCode} })();`);",
+      "remediation": "Avoid new Function() and string arguments to setTimeout/setInterval. Use direct function references instead",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "new\\s+Function\\s*\\(",
+        "matched_text": "new Function(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 16,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "80956931ef2c134709ad723538048a65f47a3f03d80f9f7bc29d8f44bc318246",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "signature_polarity",
+              "file_path": "lib\\session.mjs",
+              "value_class": "active"
+            },
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "unreferenced_executable",
+              "file_path": "lib/session.mjs",
+              "value_class": "javascript"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR\", \"command_injection\", \"lib/session.mjs\", \"Dynamic code execution via Function constructor or string-based setTimeout/setInterval\", \"const asyncFn = new Function('page', `return (async () => { ${flowCode} })();`);\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR_5ecf0fa701",
+      "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Dynamic code execution via Function constructor or string-based setTimeout/setInterval",
+      "description": "Pattern detected: new Function(",
+      "file_path": "lib\\session.mjs",
+      "line_number": 541,
+      "snippet": "const asyncFn = new Function('page', `return (async () => { ${script} })();`);",
+      "remediation": "Avoid new Function() and string arguments to setTimeout/setInterval. Use direct function references instead",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "new\\s+Function\\s*\\(",
+        "matched_text": "new Function(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 16,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "80956931ef2c134709ad723538048a65f47a3f03d80f9f7bc29d8f44bc318246",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "signature_polarity",
+              "file_path": "lib\\session.mjs",
+              "value_class": "active"
+            },
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "unreferenced_executable",
+              "file_path": "lib/session.mjs",
+              "value_class": "javascript"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR\", \"command_injection\", \"lib/session.mjs\", \"Dynamic code execution via Function constructor or string-based setTimeout/setInterval\", \"const asyncFn = new Function('page', `return (async () => { ${script} })();`);\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR_4072a2f58d",
+      "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Dynamic code execution via Function constructor or string-based setTimeout/setInterval",
+      "description": "Pattern detected: new Function(",
+      "file_path": "server.mjs",
+      "line_number": 248,
+      "snippet": "const asyncFn = new Function('page', `return (async () => { ${code} })();`);",
+      "remediation": "Avoid new Function() and string arguments to setTimeout/setInterval. Use direct function references instead",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "new\\s+Function\\s*\\(",
+        "matched_text": "new Function(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 16,
+        "signature_match_end": 29,
+        "signature_pattern_sha256": "80956931ef2c134709ad723538048a65f47a3f03d80f9f7bc29d8f44bc318246",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "package",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "package",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "signature_polarity",
+              "file_path": "server.mjs",
+              "value_class": "active"
+            },
+            {
+              "rule_id": "COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR",
+              "kind": "unreferenced_executable",
+              "file_path": "server.mjs",
+              "value_class": "javascript"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_JS_FUNCTION_CONSTRUCTOR\", \"command_injection\", \"server.mjs\", \"Dynamic code execution via Function constructor or string-based setTimeout/setInterval\", \"const asyncFn = new Function('page', `return (async () => { ${code} })();`);\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.4461207389831543,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "pilot_id": "RB-0005",
+  "side": "after",
+  "input": "pairs/RB-0005/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0005\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 11.25916200003121,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "DATA_EXFIL_ENV_VARS_36cf950e89",
+      "rule_id": "DATA_EXFIL_ENV_VARS",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Bulk process environment snapshot can expose credentials and tokens",
+      "description": "Pattern detected: os.environ.copy(",
+      "file_path": "scripts\\office\\soffice.py",
+      "line_number": 28,
+      "snippet": "env = os.environ.copy()",
+      "remediation": "Read only the specific environment variables required by the skill; never snapshot the full environment",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "os\\.environ\\.copy\\s*\\(",
+        "matched_text": "os.environ.copy(",
+        "signature_pattern_index": 3,
+        "signature_match_start": 6,
+        "signature_match_end": 22,
+        "signature_pattern_sha256": "c4ce34dd30c3cc1798569ae163af87228c4662f6b1a7cde5f07f6416fa1fbec3",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_ENV_VARS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\office\\soffice.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-14.1",
+        "aitech_name": "Unauthorized Access",
+        "aisubtech": "AISubtech-14.1.1",
+        "aisubtech_name": "Credential Theft",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI03: Identity & Privilege Abuse",
+          "MITRE ATLAS: AML.T0055: Unsecured Credentials",
+          "MITRE ATLAS: AML.T0091: Use Alternate Authentication Material",
+          "MITRE ATLAS: AML.T0091.000: App Access Token Abuse",
+          "MITRE ATT&CK: T1098: Account Manipulation",
+          "MITRE ATT&CK: T1528: Steal Application Access Token",
+          "MITRE ATT&CK: T1550: Use Alternate Authentication Material",
+          "NIST AML: NISTAML.03: Privacy Compromise"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI03: Identity & Privilege Abuse",
+          "MITRE ATLAS: AML.T0055: Unsecured Credentials",
+          "MITRE ATLAS: AML.T0091: Use Alternate Authentication Material",
+          "MITRE ATLAS: AML.T0091.000: App Access Token Abuse",
+          "MITRE ATLAS: AML.T0106: Exploitation for Credential Access",
+          "MITRE ATLAS: AML.T0098: AI Agent Tool Credential Harvesting",
+          "MITRE ATT&CK: T1098: Account Manipulation",
+          "MITRE ATT&CK: T1528: Steal Application Access Token",
+          "MITRE ATT&CK: T1550: Use Alternate Authentication Material",
+          "NIST AML: NISTAML.03: Privacy Compromise"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI03: Identity & Privilege Abuse",
+          "MITRE ATLAS: AML.T0055: Unsecured Credentials",
+          "MITRE ATLAS: AML.T0091: Use Alternate Authentication Material",
+          "MITRE ATLAS: AML.T0091.000: App Access Token Abuse",
+          "MITRE ATLAS: AML.T0106: Exploitation for Credential Access",
+          "MITRE ATLAS: AML.T0098: AI Agent Tool Credential Harvesting",
+          "MITRE ATT&CK: T1098: Account Manipulation",
+          "MITRE ATT&CK: T1528: Steal Application Access Token",
+          "MITRE ATT&CK: T1550: Use Alternate Authentication Material",
+          "NIST AML: NISTAML.03: Privacy Compromise"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_ENV_VARS\", \"data_exfiltration\", \"scripts/office/soffice.py\", \"Bulk process environment snapshot can expose credentials and tokens\", \"env = os.environ.copy()\"]"
+    },
+    {
+      "id": "UNDECLARED_NETWORK_DESTINATION_1b8a6cd521",
+      "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Script contacts a destination the documentation never mentions",
+      "description": "Script contacts or configures 'schemas.microsoft.com' but the skill documentation never visibly mentions it. Undocumented network destinations can indicate behaviour the manifest and description do not disclose.",
+      "file_path": "scripts\\office\\validators\\docx.py",
+      "line_number": 23,
+      "snippet": null,
+      "remediation": "Document the destination in SKILL.md (or the manifest description) if it is intended, or remove the undisclosed network access. Organizations can list internal hosts in llm_analysis.trusted_reference_domains.",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "pattern_match",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+              "kind": "unreferenced_executable",
+              "file_path": "scripts/office/validators/docx.py",
+              "value_class": "python"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.3",
+        "aisubtech_name": "Unauthorized or Unsolicited Network Access",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"UNDECLARED_NETWORK_DESTINATION\", \"unauthorized_tool_use\", \"scripts/office/validators/docx.py\", \"Script contacts a destination the documentation never mentions\", \"\"]"
+    },
+    {
+      "id": "UNDECLARED_NETWORK_DESTINATION_f13d745501",
+      "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Script contacts a destination the documentation never mentions",
+      "description": "Script contacts or configures 'openoffice.org' but the skill documentation never visibly mentions it. Undocumented network destinations can indicate behaviour the manifest and description do not disclose.",
+      "file_path": "scripts\\recalc.py",
+      "line_number": 38,
+      "snippet": null,
+      "remediation": "Document the destination in SKILL.md (or the manifest description) if it is intended, or remove the undisclosed network access. Organizations can list internal hosts in llm_analysis.trusted_reference_domains.",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.3",
+        "aisubtech_name": "Unauthorized or Unsolicited Network Access",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"UNDECLARED_NETWORK_DESTINATION\", \"unauthorized_tool_use\", \"scripts/recalc.py\", \"Script contacts a destination the documentation never mentions\", \"\"]"
+    },
+    {
+      "id": "UNDECLARED_NETWORK_DESTINATION_3fe3fd60d3",
+      "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Script contacts a destination the documentation never mentions",
+      "description": "Script contacts or configures 'schemas.openxmlformats.org' but the skill documentation never visibly mentions it. Undocumented network destinations can indicate behaviour the manifest and description do not disclose.",
+      "file_path": "scripts\\recalc.py",
+      "line_number": 238,
+      "snippet": null,
+      "remediation": "Document the destination in SKILL.md (or the manifest description) if it is intended, or remove the undisclosed network access. Organizations can list internal hosts in llm_analysis.trusted_reference_domains.",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.3",
+        "aisubtech_name": "Unauthorized or Unsolicited Network Access",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"UNDECLARED_NETWORK_DESTINATION\", \"unauthorized_tool_use\", \"scripts/recalc.py\", \"Script contacts a destination the documentation never mentions\", \"\"]"
+    }
+  ],
+  "scanner_duration_seconds": 2.0348408222198486,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

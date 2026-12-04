@@ -1,0 +1,71 @@
+{
+  "scanner": "cisco-ai-skill-scanner==2.3.2",
+  "mode": "static",
+  "llm_model": null,
+  "wall_s": 1093.86,
+  "ok_snapshots": 614,
+  "total_snapshots": 614,
+  "total_llm_tokens": 0,
+  "modes": {
+    "after_only/any": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 99,
+      "FP": 152,
+      "TN": 28,
+      "FN": 16,
+      "abstain": 0,
+      "Precision": 0.3944,
+      "Recall": 0.8609,
+      "F1": 0.541,
+      "FPR": 0.8444,
+      "multiversion_cumulative_chain_fpr": 0.9,
+      "triage_12_alert_rate": 1.0
+    },
+    "alert_difference/any": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 28,
+      "FP": 14,
+      "TN": 166,
+      "FN": 87,
+      "abstain": 0,
+      "Precision": 0.6667,
+      "Recall": 0.2435,
+      "F1": 0.3567,
+      "FPR": 0.0778,
+      "multiversion_cumulative_chain_fpr": 0.2,
+      "triage_12_alert_rate": 0.5833
+    },
+    "after_only/HIGH_CRITICAL": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 16,
+      "FP": 30,
+      "TN": 150,
+      "FN": 99,
+      "abstain": 0,
+      "Precision": 0.3478,
+      "Recall": 0.1391,
+      "F1": 0.1988,
+      "FPR": 0.1667,
+      "multiversion_cumulative_chain_fpr": 0.2,
+      "triage_12_alert_rate": 0.5
+    },
+    "alert_difference/HIGH_CRITICAL": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 10,
+      "FP": 6,
+      "TN": 174,
+      "FN": 105,
+      "abstain": 0,
+      "Precision": 0.625,
+      "Recall": 0.087,
+      "F1": 0.1527,
+      "FPR": 0.0333,
+      "multiversion_cumulative_chain_fpr": 0.1,
+      "triage_12_alert_rate": 0.3333
+    }
+  }
+}

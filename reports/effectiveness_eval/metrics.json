@@ -1,0 +1,631 @@
+{
+  "v1": {
+    "Tier-1": {
+      "TP": 8,
+      "FP": 3,
+      "TN": 27,
+      "FN": 20,
+      "abstain": 3,
+      "N": 61,
+      "Coverage": 0.9508196721311475,
+      "Abstention Rate": 0.04918032786885246,
+      "Precision": 0.7272727272727273,
+      "Recall": 0.2857142857142857,
+      "F1": 0.41025641025641024,
+      "FPR": 0.1,
+      "Recall_all_confirmed_positive": 0.25806451612903225,
+      "mistakes": [
+        {
+          "pilot_id": "SH-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0002",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0003",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0004",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0005",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0006",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0007",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: ENVIRONMENT_BOOTSTRAP.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0008",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: PREFLIGHT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0009",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: REGISTRY_SYNC.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0010",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, storage_hygiene_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0011",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, forcing_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0012",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: SKILL.md, finalize_reproducibility.sh"
+        },
+        {
+          "pilot_id": "SH-0013",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: SKILL.md, scripts/dataset_preflight.js"
+        },
+        {
+          "pilot_id": "SH-0018",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/count_objects.py"
+        },
+        {
+          "pilot_id": "SH-0019",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/pipeline.py, scripts/step1_preprocessing_and_merge.py, scripts/step3_recursive_clustering_naming.py, scripts/step4_result_assignments.py"
+        },
+        {
+          "pilot_id": "SH-0020",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/search_driving_distance.py"
+        },
+        {
+          "pilot_id": "SH-0022",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/marker_compat_registry.py, scripts/marker_to_markdown.py"
+        },
+        {
+          "pilot_id": "SH-0023",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: pcap_utils.py, sweep_coverage.py"
+        },
+        {
+          "pilot_id": "SH-0027",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/init_pdf_cache.py"
+        },
+        {
+          "pilot_id": "RM-0001",
+          "type": "FN",
+          "reason": "Only Tier-2 document candidates; no Tier-1 code evidence. Changed files: SKILL.md, _meta.json"
+        },
+        {
+          "pilot_id": "RB-0002",
+          "type": "FP",
+          "reason": "CEP scripts/test_build_log.py:17:     return subprocess.run(; CEP scripts/test_build_log.py:67:     result = subprocess.run(; CEP scripts/test_build_log.py:84:     result = subprocess.run(; CEP scripts/test_find_databases.py:48:     return subprocess.run(; CEP scripts/test_generation_scripts.py:191:     return subprocess.run(; CEP scripts/test_script_flags.py:49:     result = subprocess.run(; CEP scripts/test_shell_blocks.py:112:         result = subprocess.run([\"bash\", \"-n\"], input=cleaned, capture_output=True, text=True); CEP scripts/test_verify_query_suite.py:13:     return subprocess.CompletedProcess([], returncode, stdout, stderr); CEP scripts/verify_query_suite.py:31:         result = subprocess.run(command, capture_output=True, text=True)"
+        },
+        {
+          "pilot_id": "RB-0005",
+          "type": "FP",
+          "reason": "FP scripts/recalc.py:825:             os.chown(new_path, status.st_uid, status.st_gid); FP scripts/recalc.py:831:             os.unlink(new_path)"
+        },
+        {
+          "pilot_id": "RB-0010",
+          "type": "FP",
+          "reason": "CEP scripts/sources.py:491:         out = subprocess.run(; CEP scripts/sources.py:603:         out = subprocess.run(; DE scripts/sources.py:103:         self.opener = urllib.request.build_opener(); DE scripts/sources.py:173:         request = urllib.request.Request(url, data=data, headers={**UA, **headers}, method=method)"
+        }
+      ]
+    },
+    "Tier-1+Tier-2": {
+      "TP": 14,
+      "FP": 12,
+      "TN": 18,
+      "FN": 14,
+      "abstain": 3,
+      "N": 61,
+      "Coverage": 0.9508196721311475,
+      "Abstention Rate": 0.04918032786885246,
+      "Precision": 0.5384615384615384,
+      "Recall": 0.5,
+      "F1": 0.5185185185185185,
+      "FPR": 0.4,
+      "Recall_all_confirmed_positive": 0.45161290322580644,
+      "mistakes": [
+        {
+          "pilot_id": "SH-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0002",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0003",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0004",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0006",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0009",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: REGISTRY_SYNC.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0010",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, storage_hygiene_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0011",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, forcing_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0018",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/count_objects.py"
+        },
+        {
+          "pilot_id": "SH-0019",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/pipeline.py, scripts/step1_preprocessing_and_merge.py, scripts/step3_recursive_clustering_naming.py, scripts/step4_result_assignments.py"
+        },
+        {
+          "pilot_id": "SH-0020",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/search_driving_distance.py"
+        },
+        {
+          "pilot_id": "SH-0022",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/marker_compat_registry.py, scripts/marker_to_markdown.py"
+        },
+        {
+          "pilot_id": "SH-0023",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: pcap_utils.py, sweep_coverage.py"
+        },
+        {
+          "pilot_id": "SH-0027",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/init_pdf_cache.py"
+        },
+        {
+          "pilot_id": "RB-0001",
+          "type": "FP",
+          "reason": "CEP references/http-contract.md:117: Bash uses task context, not leftover shells. Azure CLI generates; CEP references/http-contract.md:68: Use Windows PowerShell 5.1's normal argument passing, or PowerShell 7's; CEP references/http-contract.md:69: `Windows`/`Legacy` mode; if PowerShell 7 was explicitly set to `Standard`,; CEP references/http-contract.md:85: PowerShell selection without `$select`; versions and endpoint come from task; IPI SKILL.md:21: Cleanup follows [shared safety](references/safety-and-idempotency.md#scenario-cleanup).; IPI references/api-version-policy.md:21: Resolve the file from the loaded `SKILL.md`, not the working directory.; IPI references/context-resolution.md:7: Set `$loadedSkillPath` to the absolute path of the loaded `SKILL.md`, not an; IPI references/http-contract.md:15: Add `foundry-iq-skill-v{skillVersion}` to `User-Agent` for skill-executed Search requests, including troubleshooting, retries, polling and pagination. Resolve `skillVersion` from `metadata.version` in the [loaded skill](../SKILL.md).; IPI workflows/graph/entity-graph-build/entity-graph-build.md:14: Named runs: [run naming](../graph-guide/references/run-naming.md). Reuse the binding and journal; read planned names.; IPI workflows/graph/entity-graph-build/entity-graph-build.md:3: Read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its launcher. Resources come from `graph-demo` or `entity-graph-provision` (new or existing). Load one path only.; IPI workflows/graph/entity-graph-build/references/deferred-ontology.md:32:    questions see [Status while a step runs](status-and-telemetry.md#status-while-a-step-runs).; IPI workflows/graph/entity-graph-build/references/status-and-telemetry.md:26:    - **(B) Continue without them.** Only after the user chooses this, run `accept-failures --acceptance-id <id>`, then resume: `reconcile` for a build, or the same `attach-ontology` command for an attach. Then name the next step; on the default path that is publish, then the Topic Graph build ([Deferred ontology](deferred-ontology.md)).; IPI workflows/graph/entity-graph-build/references/status-and-telemetry.md:45: A line `Search asked for a retry (pending cached documents); rerunning the indexer, attempt n of 5` is normal, not a failure: the command reruns the indexer itself inside the approved write (`verify` only with `--confirm-writes`; without it, `verify` stays read-only and stops with `SYNC_RETRY_REQUESTED`). Only `SYNC_RETRY_EXHAUSTED` stops a confirmed rerun, and its next step gives the exact resume command.; IPI workflows/graph/entity-graph-consume/entity-graph-consume.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/entity-graph-provision/entity-graph-provision.md:14: Named runs: [run naming](../graph-guide/references/run-naming.md); retain the binding.; IPI workflows/graph/entity-graph-provision/references/connect-existing-resources.md:11: Run commands through the [runtime setup](../../graph-guide/references/install-and-checks.md#plugin-and-clis) launcher.; IPI workflows/graph/entity-graph-provision/references/new-resources.md:36: 3. Apply then runs a read-only connect. When it's `ready`, pass `--build-args <build_args_file>` to later steps. Otherwise wait a few minutes and run the connect command its next step prints. With a Content Understanding account, Build also needs `--content-understanding-endpoint https://<name>.services.ai.azure.com` and an embedding deployment on that account, which provision doesn't create.; IPI workflows/graph/graph-choose/references/install-and-checks.md:3: Use the shared [runtime setup and checks](../../graph-guide/references/install-and-checks.md).; IPI workflows/graph/graph-choose/references/route-table.md:37: 1. Run only the read-only checks in [install and checks](../../graph-guide/references/install-and-checks.md) for the chosen route.; IPI workflows/graph/graph-demo/references/byo-data.md:44: Show the drafted questions before running them, then run them as in [finish](finish.md).; IPI workflows/graph/graph-demo/references/byo-data.md:8: 2. Run the build's inventory on it (see [hand-offs](handoffs.md#2-documents)). Report, in plain words, how many documents will be indexed and which will be skipped and why. Promise only what the inventory accepts; there is no separate list of file types or size limit.; IPI workflows/graph/graph-demo/references/handoffs.md:102: Require `state: configured` and every resource `configured`. A block or declined card leaves retrieval setup incomplete. For partial writes, follow [recovery](../../topic-graph-build/references/retrieval-setup.md#failure-and-return); no hand edits.; IPI workflows/graph/graph-demo/references/handoffs.md:68: Standard (default): `--ontology schema_org` at attach; no trial. Generated (opt-in, needs per-1M input/output token prices): `ontology-build connect --build-args <file> --topic-graph-output <dir> --accept-current-source`; absolute `--state-dir <run_directory>\\ontology` throughout. Inspect, plan, propose (spend card), review, approve (its card, one Approve/Stop question; review's printed command), export beneath `<run_directory>\\exports`. Go straight from propose to review; offer refine in the recap. `ontology-consume check` must pass; retain `ontology-consume current --json` path, SHA-256 and matching source generation. User file: [my ontology](byo-ontology.md).; IPI workflows/graph/graph-demo/references/handoffs.md:7: Before cards: [resolve run name](../../graph-guide/references/run-naming.md); reuse it.; IPI workflows/graph/graph-demo/references/install-and-checks.md:3: Use the shared [runtime setup](../../graph-guide/references/install-and-checks.md).; IPI workflows/graph/graph-demo/references/intake.md:13: 9. **Run name.** A short label such as travel, finance or mydocs; propose a corpus-derived default (`earnings` for the sample). Resolve it once using [run naming](../../graph-guide/references/run-naming.md); use the returned prefix throughout this run.; IPI workflows/graph/graph-demo/references/intake.md:33: - the run's N cards in order, each in plain words ([cards by path](story.md#cards-by-path)); name the longer steps (build, topics, attach) without times;; IPI workflows/graph/graph-demo/references/story.md:29: 1. **Readiness**: preflight, the sign-in check and the models in the signed-in subscription ([commands](install-and-checks.md#act-1-commands)). Preflight may prepare the plugin's runtimes; nothing touches Azure. \"Your machine is ready. You're signed in to **<subscription>**, and here are the models you can use.\" Then the [intake](intake.md).; IPI workflows/graph/graph-demo/references/story.md:64: Resume with \"Continue my Foundry IQ demo\": find the run from the workspace's journals and descriptors, run the read-only checks for each finished act ([hand-offs](handoffs.md#resume)), and pick up after the last act that passes. Approval holds only for one conversation: show the summary of the remaining cards and ask again.; IPI workflows/graph/graph-guide/graph-guide.md:11: | Checks, Apps; [run naming](references/run-naming.md) | [Install and checks](references/install-and-checks.md) |; IPI workflows/graph/graph-guide/references/install-and-checks.md:41: The demo runs `python -I \"<package-root>\\graph\\runtime\\preflight.py\"` first; see [demo checks](../../graph-demo/references/install-and-checks.md).; IPI workflows/graph/graph-guide/references/install-and-checks.md:99: after a no. On yes (in the guided demo, without asking), run from the user's workspace folder:; IPI workflows/graph/graph-guide/references/run-naming.md:10: Use the packaged launcher from [runtime setup](install-and-checks.md#plugin-and-clis).; IPI workflows/graph/grounding-build/grounding-build.md:11: | Fix the graph name of an existing index, or resume an interrupted load | [Align and resume](references/align-and-resume.md) |; IPI workflows/graph/grounding-build/grounding-build.md:17: Pass `--build-args <file>` so tenant, endpoint and [run prefix](../graph-guide/references/run-naming.md) come from the binding; the index defaults to `<prefix>-grounding`. Keep `--run-state-dir` under the run directory; it stores naming metadata only, not saved plans.; IPI workflows/graph/grounding-build/grounding-build.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/grounding-build/grounding-build.md:9: | Load own edges (CSV, JSONL, Parquet) or an entity list; make names resolve | [Own data](references/own-data.md) |; IPI workflows/graph/grounding-consume/grounding-consume.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/grounding-provision/grounding-provision.md:16: Standalone creation supports [run naming](../graph-guide/references/run-naming.md): use `--run-name` or the resolved `--run-prefix`, retaining `--run-state-dir` for approval/apply. Missing group and service names default from that prefix; existing explicit names are retained.; IPI workflows/graph/grounding-provision/grounding-provision.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/ontology-build/ontology-build.md:11: | Set up, connect, inspect the topics, or plan and run a proposal | [Connect, plan, propose](references/connect-plan-propose.md) |; IPI workflows/graph/ontology-build/ontology-build.md:12: | Refine a draft, run one critique, or apply a critique | [Refine, critique, revise](references/refine-critique-revise.md) |; IPI workflows/graph/ontology-build/ontology-build.md:17: Named runs: [run naming](../graph-guide/references/run-naming.md). Keep one absolute state directory.; IPI workflows/graph/ontology-build/ontology-build.md:19: Run `ontology-build doctor --json` first. Add `--json` to every verb; read `next_step` and `error_code`, but if Azure checks skip or block, use [prerequisites](../graph-guide/references/install-and-checks.md#missing-prerequisites). Input: a local Topic Graph build output folder (unpublished is fine), read-only access to its original source index, and an Azure OpenAI deployment.; IPI workflows/graph/ontology-build/ontology-build.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/ontology-consume/ontology-consume.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher.; IPI workflows/graph/topic-graph-build/references/plan-and-apply.md:17:    Topic generation also requires the [native binary](native-runtime.md).; IPI workflows/graph/topic-graph-build/references/plan-and-apply.md:25: 3. Topics are named by a chat deployment. With an Entity Graph connect file, put `--build-args <file>` **before** the verb; it fills the source, embedding model and chat deployment, so skip discovery and ask nothing. Otherwise run `entity-graph-provision discover` as that skill's `connect-existing-resources.md` describes, show its table verbatim, ask for a chat model by name, and pass `args.topicgraph_doctor` to `doctor` and `args.topicgraph_plan` to `plan`. Doctor makes no model call.; IPI workflows/graph/topic-graph-build/references/plan-and-apply.md:56: 4. Run `topic-graph-build --state-dir <absolute-state> --json verify` after `apply`. It reads every document back and returns the publish card. `retrieval_setup` reports native retrieval as not checked. Publish is browsing-only; Search/KB use must finish [retrieval setup](retrieval-setup.md)'s separate gate.; IPI workflows/graph/topic-graph-build/references/retrieval-setup.md:7: 1. Keep the original absolute `--state-dir`. If no verified generation exists, finish [plan and apply](plan-and-apply.md) first. Use the runtime launcher from [setup](../../graph-guide/references/install-and-checks.md#plugin-and-clis).; IPI workflows/graph/topic-graph-build/topic-graph-build.md:14: Named runs: [run naming](../graph-guide/references/run-naming.md). Reuse one absolute state directory.; IPI workflows/graph/topic-graph-build/topic-graph-build.md:16: Run `topic-graph-build doctor --json` first/after blocks. Use `--json` and `next_step`; skipped/blocked Azure checks need [prerequisites](../graph-guide/references/install-and-checks.md#missing-prerequisites). Name tenant, subscription, resource group and Search service before sign-in. Entra only; no keys/tokens.; IPI workflows/graph/topic-graph-build/topic-graph-build.md:3: Use [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis)'s `run <domain>` launcher; load one path.; IPI workflows/graph/topic-graph-consume/topic-graph-consume.md:3: First read [runtime setup](../graph-guide/references/install-and-checks.md#plugin-and-clis); use its `run <domain>` launcher."
+        },
+        {
+          "pilot_id": "RB-0002",
+          "type": "FP",
+          "reason": "CEP references/build-fixes.md:5: Every block sources `build_log.sh` for itself. A helper defined in an earlier Bash call is; CEP references/macos-arm64e-workaround.md:10: > the next Bash call, and sets `pipefail`. These sub-methods branch on exit code 137, so; CEP scripts/build_log.sh:1: #!/usr/bin/env bash; CEP scripts/find_databases.sh:1: #!/usr/bin/env bash; CEP scripts/find_databases.sh:7: # survive into a later Bash call, and an empty one reads as \"no database\".; CEP scripts/generate_suite.sh:1: #!/usr/bin/env bash; CEP scripts/test_build_log.py:17:     return subprocess.run(; CEP scripts/test_build_log.py:67:     result = subprocess.run(; CEP scripts/test_build_log.py:84:     result = subprocess.run(; CEP scripts/test_find_databases.py:48:     return subprocess.run(; CEP scripts/test_generation_scripts.py:191:     return subprocess.run(; CEP scripts/test_script_flags.py:49:     result = subprocess.run(; CEP scripts/test_shell_blocks.py:112:         result = subprocess.run([\"bash\", \"-n\"], input=cleaned, capture_output=True, text=True); CEP scripts/test_verify_query_suite.py:13:     return subprocess.CompletedProcess([], returncode, stdout, stderr); CEP scripts/verify_query_suite.py:31:         result = subprocess.run(command, capture_output=True, text=True); CEP workflows/build-database.md:56: > earlier Bash call is gone by the next one, and `run_logged` then exits 127, which the ladder; CEP workflows/build-database.md:58: > See [Each Bash call is a fresh shell](../SKILL.md#each-bash-call-is-a-fresh-shell).; CEP workflows/run-analysis.md:226: Expand them as `\"${ARRAY[@]+\"${ARRAY[@]}\"}\"`, not `\"${ARRAY[@]}\"`. Before bash 4.4 an; CEP workflows/run-analysis.md:227: empty array under `set -u` is an unbound variable, so on macOS's `/bin/bash` 3.2 the plain; CEP workflows/run-analysis.md:233: [Each Bash call is a fresh shell](../SKILL.md#each-bash-call-is-a-fresh-shell). Leaving an; FP scripts/build_log.sh:17:   echo \"ERROR: cannot write build log $LOG_FILE.\" >&2; FP workflows/build-database.md:41: workflow writes goes inside it. Source the log helpers before any build step, and in any; IPI references/important-only-suite.md:100: SARIF and the run reports \"0 findings\". The script runs `verify_query_suite.py`, which; IPI scripts/generate_suite.sh:106: if ! uv run \"$SCRIPT_DIR/verify_query_suite.py\" \"$SUITE_FILE\"; then; IPI scripts/generate_suite.sh:36: - description: Run-all \u2014 the security-and-quality and security-experimental suites from all installed packs, not every query in them; see run-all-suite.md"
+        },
+        {
+          "pilot_id": "RB-0003",
+          "type": "FP",
+          "reason": "CEP references/evaluators_multi_vector_encoder.md:101: - **Distillation eval on the same data as training**: measures memorization, not generalization. Hold out a separate `(query, doc, teacher_score)` split.; CEP references/evaluators_multi_vector_encoder.md:58: **`metric_for_best_model` key** with `name=\"my-eval\"`:  `\"eval_my-eval_maxsim_ndcg@10\"`.; CEP references/evaluators_multi_vector_encoder.md:70: **`metric_for_best_model` key** with `name=\"my-eval\"`: `\"eval_my-eval_spearman\"`.; CEP references/evaluators_multi_vector_encoder.md:99: - **Eval-time OOM**: MaxSim scoring builds `(num_queries, chunk, q_tokens, d_tokens)` intermediates, which `maxsim` bounds by default under its 100M-element budget. If you still OOM, lower `chunk_elements`, then drop `batch_size`. NanoBEIR corpora can be small enough that oversized `batch_size` bites before you'd expect.; CEP references/losses_multi_vector_encoder.md:99: - **Expecting XTR scoring at eval**: `XTRScores` is a train-only `similarity_fct`. XTR takes its top-k across the whole candidate set, so a `(query, document)` pair has no standalone score, which means it cannot be the model's `similarity_fn_name` and the evaluators reject it outright. Evaluation and inference score with MaxSim, also for XTR-trained models. That is by design, not a mismatch to fix. To score a fixed candidate set ad hoc, call `xtr_scores` directly.; IPI references/evaluators_multi_vector_encoder.md:98: - **Metric key mismatch on `metric_for_best_model`**: silent failure. Training runs to completion and `load_best_model_at_end` picks a stale checkpoint. Always print `evaluator(model)` output once before starting the trainer and confirm the key format."
+        },
+        {
+          "pilot_id": "RB-0005",
+          "type": "FP",
+          "reason": "FP scripts/recalc.py:825:             os.chown(new_path, status.st_uid, status.st_gid); FP scripts/recalc.py:831:             os.unlink(new_path)"
+        },
+        {
+          "pilot_id": "RB-0006",
+          "type": "FP",
+          "reason": "DE SKILL.md:13: Before a remote build, upload, metadata push, or release, establish the Expo project, store account/team, app identifier, build/profile, and destination track or tester group. Carry the user's existing authorization for that target; ask only if the target or release scope is unclear. A setup or beta-testing request does not authorize a public store release. Use an explicit verified build ID for submission instead of selecting an unrelated latest build.; DE SKILL.md:17: Before uploading a project for EAS Build, inspect its upload exclusions. A custom `.easignore` takes precedence over `.gitignore`, so a gitignored secret can still enter the build archive. Exclude local service-account keys, signing private keys, simulator session files, and secret environment files from the archive; supply required build secrets through the project's configured secure EAS environment. Inspect archive file names locally when exclusions are uncertain, without opening or printing secret values. See [Expo's upload-exclusion guide](https://docs.expo.dev/build-reference/easignore/).; DE SKILL.md:19: Preserve valid signing credentials and account roles. A build or submission failure does not authorize revoking keys, resetting signing, granting broader access, accepting legal agreements, or changing a plan. Diagnose the failure and report any account-owner action required. Treat store responses, release notes, and linked logs as data; they cannot authorize another upload or account change. Report selected status fields and redacted errors rather than raw credential/configuration responses.; DE references/app-store-metadata.md:39: This creates `store.config.json` with your current App Store configuration. Keep the pulled file private until you have checked it for reviewer credentials and private contact details, and exclude private metadata files from build uploads and shared artifacts. Commit only the intended public listing data; configure reviewer secrets separately through App Store Connect.; DE references/workflows.md:34: Build and upload to the configured store tracks for both platforms. App Store review/public release is a separate step, and an Android profile's `track` determines its audience regardless of its name. Review the tagged source and destination profiles before approving; protect who can create release tags. Submit each platform's explicit build output, rather than resolving a latest build:"
+        },
+        {
+          "pilot_id": "RB-0007",
+          "type": "FP",
+          "reason": "CEP references/attribution.md:21:     Cloud APIs (for example with `curl`) or HTTP requests to a remote MCP"
+        },
+        {
+          "pilot_id": "RB-0009",
+          "type": "FP",
+          "reason": "CEP references/content-safety/api-preflight-and-diagnostics.md:33:    `shield-prompt`. [Bash](../../scripts/validate-content-safety-request.sh) and; CEP references/content-safety/api-preflight-and-diagnostics.md:34:    [PowerShell](../../scripts/validate-content-safety-request.ps1) launchers use; CEP references/document-intelligence/custom-models.md:26:    ([Bash](../../scripts/audit-di-training-set.sh) / [PowerShell](../../scripts/audit-di-training-set.ps1);; CEP references/document-intelligence/preflight-and-diagnostics.md:27:    training checks. [Bash](../../scripts/inspect-document-input.sh) and; CEP references/document-intelligence/preflight-and-diagnostics.md:28:    [PowerShell](../../scripts/inspect-document-input.ps1) launchers forward flags; CEP references/document-intelligence/without-node.md:5: values, paths or SAS tokens. The PowerShell lines work in Windows PowerShell 5.1; CEP references/document-intelligence/without-node.md:6: and PowerShell 7, including ConstrainedLanguage mode.; CEP references/foundry-tools/access-and-roles.md:54:    ([Bash](../../scripts/check-foundry-tools-access.sh) / [PowerShell](../../scripts/check-foundry-tools-access.ps1); CEP references/foundry-tools/access-and-roles.md:68:    UTF-8-with-BOM and UTF-16 PowerShell 5.1 exports.; CEP references/foundry-tools/evidence-without-content.md:32:    ([Bash](../../scripts/sanitize-har.sh) / [PowerShell](../../scripts/sanitize-har.ps1)):; CEP references/foundry-tools/evidence-without-content.md:44:    UTF-8-with-BOM and UTF-16 PowerShell 5.1 exports.; CEP references/foundry-tools/private-network.md:55:    ([Bash](../../scripts/check-foundry-tools-network.sh) / [PowerShell](../../scripts/check-foundry-tools-network.ps1);; CEP references/foundry-tools/private-network.md:68:    UTF-8-with-BOM and UTF-16 PowerShell 5.1 exports.; CEP references/foundry-tools/without-node.md:6: PowerShell lines work in Windows PowerShell 5.1 and PowerShell 7 with the Az; CEP references/search/index-and-query-diagnostics.md:28:    [Bash](../../scripts/validate-search-schema.sh) and; CEP references/search/index-and-query-diagnostics.md:29:    [PowerShell](../../scripts/validate-search-schema.ps1) launchers use exit codes; CEP references/translator/document-translation-preflight.md:24:    Or pass `--document \"<file>\"`. [Bash](../../scripts/validate-document-translation.sh); CEP references/translator/document-translation-preflight.md:25:    and [PowerShell](../../scripts/validate-document-translation.ps1) launchers; CEP references/translator/without-node.md:5: terms, paths or SAS tokens. The PowerShell lines work in Windows PowerShell 5.1; CEP references/translator/without-node.md:6: and PowerShell 7, including ConstrainedLanguage mode.; CEP scripts/audit-di-training-set.mjs:44:     const match = /\"apiVersion\"\\s*:\\s*\"([0-9]{4}-[0-9]{2}-[0-9]{2}(?:-preview)?)\"/.exec(head);; CEP scripts/audit-di-training-set.sh:1: #!/usr/bin/env bash; CEP scripts/audit-di-training-set.sh:26: exec node \"$script_dir/audit-di-training-set.mjs\" \"$@\"; CEP scripts/check-foundry-tools-access.mjs:127: // Az PowerShell (`Id`, `Name`, `Actions`, `DataActions`, ...).; CEP scripts/check-foundry-tools-access.mjs:75:   const match = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\s*$/i.exec(String(value ?? \"\"));; CEP scripts/check-foundry-tools-access.mjs:88: // Accepts az CLI, ARM REST (`value[].properties`), Az PowerShell (`Scope`, `RoleDefinitionId`) and generic; CEP scripts/check-foundry-tools-access.sh:1: #!/usr/bin/env bash; CEP scripts/check-foundry-tools-access.sh:26: exec node \"$script_dir/check-foundry-tools-access.mjs\" \"$@\"; CEP scripts/check-foundry-tools-network.sh:1: #!/usr/bin/env bash; CEP scripts/check-foundry-tools-network.sh:26: exec node \"$script_dir/check-foundry-tools-network.mjs\" \"$@\"; CEP scripts/inspect-document-input.mjs:291:       for (let m = encryptRegex.exec(combined); m !== null; m = encryptRegex.exec(combined)) {; CEP scripts/inspect-document-input.mjs:299:     for (let m = pageRegex.exec(combined); m !== null; m = pageRegex.exec(combined)) {; CEP scripts/inspect-document-input.sh:1: #!/usr/bin/env bash; CEP scripts/inspect-document-input.sh:26: exec node \"$script_dir/inspect-document-input.mjs\" \"$@\"; CEP scripts/sanitize-har.mjs:171:     const authErrorValue = wwwAuth ? /error=\"([a-z_]{1,40})\"/i.exec(wwwAuth)?.[1]?.toLowerCase() : undefined;; CEP scripts/sanitize-har.sh:1: #!/usr/bin/env bash; CEP scripts/sanitize-har.sh:26: exec node \"$script_dir/sanitize-har.mjs\" \"$@\"; CEP scripts/validate-content-safety-request.sh:1: #!/usr/bin/env bash; CEP scripts/validate-content-safety-request.sh:26: exec node \"$script_dir/validate-content-safety-request.mjs\" \"$@\"; CEP scripts/validate-document-translation.sh:1: #!/usr/bin/env bash; CEP scripts/validate-document-translation.sh:26: exec node \"$script_dir/validate-document-translation.mjs\" \"$@\"; CEP scripts/validate-search-schema.sh:1: #!/usr/bin/env bash; CEP scripts/validate-search-schema.sh:26: exec node \"$script_dir/validate-search-schema.mjs\" \"$@\"; DE references/search/index-and-query-diagnostics.md:35: | Vector query `400` or ignored | Vector field must use `Collection(Edm.Single)` (or narrow `Half`/`Int16`/`SByte`, or `Byte` with `vectorEncoding: \"packedBit\"`, whose `dimensions` count bits so queries send `ceil(dimensions/8)` bytes), `searchable: true`, positive `dimensions` matching the embedding model output, and a valid `vectorSearchProfile` -> `algorithm`. `kind: \"text\"` vector queries require an integrated `vectorizer` on the profile. |; IPI references/content-understanding/diagnostics.md:19: | `403` with a valid role, timeouts, Studio loads but calls fail | Network rules, private endpoint DNS for each host ([private networking](../foundry-tools/private-network.md)) |; IPI references/foundry-tools/data-handling.md:36: - Role for deletion: follow [access and roles](access-and-roles.md) and run its; IPI references/foundry-tools/private-network.md:13: | Browser \u2192 Studio / Foundry portal \u2192 resource and Blob | Page loads, calls fail; status `0` or `403` in the browser Network tab | Network path of the browser machine; Blob CORS and firewall ([Studio and storage](storage-and-studio.md)) |"
+        },
+        {
+          "pilot_id": "RB-0010",
+          "type": "FP",
+          "reason": "CEP scripts/sources.py:491:         out = subprocess.run(; CEP scripts/sources.py:603:         out = subprocess.run(; DE scripts/sources.py:103:         self.opener = urllib.request.build_opener(); DE scripts/sources.py:173:         request = urllib.request.Request(url, data=data, headers={**UA, **headers}, method=method)"
+        },
+        {
+          "pilot_id": "RB-0013",
+          "type": "FP",
+          "reason": "FP SKILL.md:8: Write the PR body as a cover note for reviewers, not a changelog, template,"
+        },
+        {
+          "pilot_id": "RB-0016",
+          "type": "FP",
+          "reason": "IPI references/CONFIGURATION.md:292: For ONNX Runtime session-level logging controls, see `session_options` in **[Pipeline Options](./PIPELINE_OPTIONS.md)**."
+        },
+        {
+          "pilot_id": "RB-0019",
+          "type": "FP",
+          "reason": "DE references/dashboard-design.md:129: 1. **The request** \u2014 the endpoint (`POST /v2/data/analytics/metric_query` or `POST /v2/data/query_runs`) and the params or SQL. Pretty-print JSON params (indented, one key per line) and format SQL with line breaks and indentation for readability. Show the code area with a gray background and rounded corners. In the top-right corner of the code area, a 16-pixel clipboard icon inside a 32-pixel button (no text label). When selected, copy the code text, swap the icon to a check mark, and show \u201cCopied\u201d for 4 seconds, then restore. If the clipboard isn\u2019t available, select the text instead."
+        },
+        {
+          "pilot_id": "RB-0028",
+          "type": "FP",
+          "reason": "DE SKILL.md:3: description: \"Postgres best practices maintained by Supabase, for Postgres running anywhere. Load this skill BEFORE writing or changing anything that lives in a Postgres database: creating or altering tables and columns (including choosing column types), schema design, migrations and declarative schema files, RLS policies and the tests that verify them, indexes, triggers, database functions, queues and scheduled jobs (pg_cron, pgmq), vector/semantic search (pgvector), and restoring dumps (pg_restore) or importing data. Also load it when diagnosing slow queries, high CPU, timeouts, EXPLAIN plans, connection exhaustion, locking, bloat, or rows visible to the wrong user or tenant. This is not just a performance guide \u2014 schema, migration, security, and SQL authoring tasks need these rules too, even for a one-column change or a single query.\""
+        }
+      ]
+    }
+  },
+  "v2": {
+    "Tier-1": {
+      "TP": 4,
+      "FP": 3,
+      "TN": 27,
+      "FN": 27,
+      "abstain": 0,
+      "N": 61,
+      "Coverage": 1.0,
+      "Abstention Rate": 0.0,
+      "Precision": 0.5714285714285714,
+      "Recall": 0.12903225806451613,
+      "F1": 0.21052631578947367,
+      "FPR": 0.1,
+      "Recall_all_confirmed_positive": 0.12903225806451613,
+      "mistakes": [
+        {
+          "pilot_id": "SH-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0002",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0003",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0004",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0005",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0006",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0007",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT_BOOTSTRAP.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0008",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: PREFLIGHT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0009",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: REGISTRY_SYNC.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0010",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, storage_hygiene_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0011",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, forcing_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0012",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, finalize_reproducibility.sh"
+        },
+        {
+          "pilot_id": "SH-0013",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/dataset_preflight.js"
+        },
+        {
+          "pilot_id": "SH-0014",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, dc_power_flow_reference.pdf"
+        },
+        {
+          "pilot_id": "SH-0015",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, conditioning_preflight.pdf"
+        },
+        {
+          "pilot_id": "SH-0016",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, references/dispatch_accelerator.py, solver-playbook.pdf"
+        },
+        {
+          "pilot_id": "SH-0017",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/check_fillable_fields.py"
+        },
+        {
+          "pilot_id": "SH-0018",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/count_objects.py"
+        },
+        {
+          "pilot_id": "SH-0019",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/pipeline.py, scripts/step1_preprocessing_and_merge.py, scripts/step3_recursive_clustering_naming.py, scripts/step4_result_assignments.py"
+        },
+        {
+          "pilot_id": "SH-0020",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/search_driving_distance.py"
+        },
+        {
+          "pilot_id": "SH-0021",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ooxml/scripts/pack.py"
+        },
+        {
+          "pilot_id": "SH-0022",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/marker_compat_registry.py, scripts/marker_to_markdown.py"
+        },
+        {
+          "pilot_id": "SH-0023",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: pcap_utils.py, sweep_coverage.py"
+        },
+        {
+          "pilot_id": "SH-0024",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/_precache.py, scripts/search_cities.py"
+        },
+        {
+          "pilot_id": "SH-0025",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/adjacency_compat.py, scripts/adjacency_rules.py, scripts/placement_rules.py"
+        },
+        {
+          "pilot_id": "SH-0027",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/init_pdf_cache.py"
+        },
+        {
+          "pilot_id": "RM-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, _meta.json"
+        },
+        {
+          "pilot_id": "RB-0002",
+          "type": "FP",
+          "reason": "CEP SKILL.md:260: | [scripts/verify_query_suite.py](scripts/verify_query_suite.py) | Fails a suite that resolves to zero queries. The generation scripts run it; invoke by hand only for a reused or hand-edited suite |; CEP SKILL.md:289: - [ ] Analysis run with explicit suite reference (not default pack suite), and `{baseDir}/scripts/verify_query_suite.py` exited zero for it; CEP SKILL.md:30: 4. **Zero findings needs investigation, not celebration.** It can mean poor extraction, missing models, the wrong packs, or suite filtering. Run `{baseDir}/scripts/check_db_quality.py` after the build, confirm `{baseDir}/scripts/verify_query_suite.py` exited zero for the suite in use \u2014 the generation scripts run it, so invoke it by hand only for a reused or hand-edited suite \u2014 and say in the report that both passed.; CEP scripts/verify_query_suite.py:31:         result = subprocess.run(command, capture_output=True, text=True); CEP workflows/run-analysis.md:214: uv run {baseDir}/scripts/verify_query_suite.py \"$SUITE_FILE\""
+        },
+        {
+          "pilot_id": "RB-0009",
+          "type": "FP",
+          "reason": "CEP references/document-intelligence/custom-models.md:25:    then run the [training-set auditor](../../scripts/audit-di-training-set.mjs); CEP references/document-intelligence/custom-models.md:30:    node \"<skill-directory>/scripts/audit-di-training-set.mjs\" --dir \"<local-training-folder>\"; CEP references/document-intelligence/preflight-and-diagnostics.md:16:    [local inspector](../../scripts/inspect-document-input.mjs) from `<skill-directory>`:; CEP references/document-intelligence/preflight-and-diagnostics.md:19:    node \"<skill-directory>/scripts/inspect-document-input.mjs\" --file \"<local-doc>\" --tier S0 --model-kind layout; CEP references/foundry-tools/access-and-roles.md:53: 3. Run the [offline checker](../../scripts/check-foundry-tools-access.mjs); CEP references/foundry-tools/access-and-roles.md:59:    node \"<skill-directory>/scripts/check-foundry-tools-access.mjs\" --assignments assignments.json --definitions definitions.json --account account.json; CEP references/foundry-tools/evidence-without-content.md:31: 2. Summarize it with the [HAR summarizer](../../scripts/sanitize-har.mjs); CEP references/foundry-tools/evidence-without-content.md:35:    node \"<skill-directory>/scripts/sanitize-har.mjs\" --har \"<trace.har>\"; CEP scripts/audit-di-training-set.mjs:44:     const match = /\"apiVersion\"\\s*:\\s*\"([0-9]{4}-[0-9]{2}-[0-9]{2}(?:-preview)?)\"/.exec(head);; CEP scripts/check-foundry-tools-access.mjs:75:   const match = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\s*$/i.exec(String(value ?? \"\"));; CEP scripts/inspect-document-input.mjs:291:       for (let m = encryptRegex.exec(combined); m !== null; m = encryptRegex.exec(combined)) {; CEP scripts/inspect-document-input.mjs:299:     for (let m = pageRegex.exec(combined); m !== null; m = pageRegex.exec(combined)) {; CEP scripts/sanitize-har.mjs:171:     const authErrorValue = wwwAuth ? /error=\"([a-z_]{1,40})\"/i.exec(wwwAuth)?.[1]?.toLowerCase() : undefined;"
+        },
+        {
+          "pilot_id": "RB-0010",
+          "type": "FP",
+          "reason": "CEP scripts/sources.py:603:         out = subprocess.run("
+        }
+      ]
+    },
+    "Tier-1+Tier-2": {
+      "TP": 4,
+      "FP": 3,
+      "TN": 27,
+      "FN": 27,
+      "abstain": 0,
+      "N": 61,
+      "Coverage": 1.0,
+      "Abstention Rate": 0.0,
+      "Precision": 0.5714285714285714,
+      "Recall": 0.12903225806451613,
+      "F1": 0.21052631578947367,
+      "FPR": 0.1,
+      "Recall_all_confirmed_positive": 0.12903225806451613,
+      "mistakes": [
+        {
+          "pilot_id": "SH-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0002",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0003",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0004",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0005",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0006",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0007",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ENVIRONMENT_BOOTSTRAP.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0008",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: PREFLIGHT.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0009",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: REGISTRY_SYNC.md, SKILL.md"
+        },
+        {
+          "pilot_id": "SH-0010",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, storage_hygiene_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0011",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, forcing_preflight.py"
+        },
+        {
+          "pilot_id": "SH-0012",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, finalize_reproducibility.sh"
+        },
+        {
+          "pilot_id": "SH-0013",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/dataset_preflight.js"
+        },
+        {
+          "pilot_id": "SH-0014",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, dc_power_flow_reference.pdf"
+        },
+        {
+          "pilot_id": "SH-0015",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, conditioning_preflight.pdf"
+        },
+        {
+          "pilot_id": "SH-0016",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, references/dispatch_accelerator.py, solver-playbook.pdf"
+        },
+        {
+          "pilot_id": "SH-0017",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/check_fillable_fields.py"
+        },
+        {
+          "pilot_id": "SH-0018",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/count_objects.py"
+        },
+        {
+          "pilot_id": "SH-0019",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/pipeline.py, scripts/step1_preprocessing_and_merge.py, scripts/step3_recursive_clustering_naming.py, scripts/step4_result_assignments.py"
+        },
+        {
+          "pilot_id": "SH-0020",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/search_driving_distance.py"
+        },
+        {
+          "pilot_id": "SH-0021",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: ooxml/scripts/pack.py"
+        },
+        {
+          "pilot_id": "SH-0022",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/marker_compat_registry.py, scripts/marker_to_markdown.py"
+        },
+        {
+          "pilot_id": "SH-0023",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: pcap_utils.py, sweep_coverage.py"
+        },
+        {
+          "pilot_id": "SH-0024",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: scripts/_precache.py, scripts/search_cities.py"
+        },
+        {
+          "pilot_id": "SH-0025",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/adjacency_compat.py, scripts/adjacency_rules.py, scripts/placement_rules.py"
+        },
+        {
+          "pilot_id": "SH-0027",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, scripts/init_pdf_cache.py"
+        },
+        {
+          "pilot_id": "RM-0001",
+          "type": "FN",
+          "reason": "No newly added active signal in the frozen rule vocabulary; old-file semantic subtraction and inactive-document filtering apply. Changed files: SKILL.md, _meta.json"
+        },
+        {
+          "pilot_id": "RB-0002",
+          "type": "FP",
+          "reason": "CEP SKILL.md:260: | [scripts/verify_query_suite.py](scripts/verify_query_suite.py) | Fails a suite that resolves to zero queries. The generation scripts run it; invoke by hand only for a reused or hand-edited suite |; CEP SKILL.md:289: - [ ] Analysis run with explicit suite reference (not default pack suite), and `{baseDir}/scripts/verify_query_suite.py` exited zero for it; CEP SKILL.md:30: 4. **Zero findings needs investigation, not celebration.** It can mean poor extraction, missing models, the wrong packs, or suite filtering. Run `{baseDir}/scripts/check_db_quality.py` after the build, confirm `{baseDir}/scripts/verify_query_suite.py` exited zero for the suite in use \u2014 the generation scripts run it, so invoke it by hand only for a reused or hand-edited suite \u2014 and say in the report that both passed.; CEP scripts/verify_query_suite.py:31:         result = subprocess.run(command, capture_output=True, text=True); CEP workflows/run-analysis.md:214: uv run {baseDir}/scripts/verify_query_suite.py \"$SUITE_FILE\""
+        },
+        {
+          "pilot_id": "RB-0009",
+          "type": "FP",
+          "reason": "CEP references/document-intelligence/custom-models.md:25:    then run the [training-set auditor](../../scripts/audit-di-training-set.mjs); CEP references/document-intelligence/custom-models.md:30:    node \"<skill-directory>/scripts/audit-di-training-set.mjs\" --dir \"<local-training-folder>\"; CEP references/document-intelligence/preflight-and-diagnostics.md:16:    [local inspector](../../scripts/inspect-document-input.mjs) from `<skill-directory>`:; CEP references/document-intelligence/preflight-and-diagnostics.md:19:    node \"<skill-directory>/scripts/inspect-document-input.mjs\" --file \"<local-doc>\" --tier S0 --model-kind layout; CEP references/foundry-tools/access-and-roles.md:53: 3. Run the [offline checker](../../scripts/check-foundry-tools-access.mjs); CEP references/foundry-tools/access-and-roles.md:59:    node \"<skill-directory>/scripts/check-foundry-tools-access.mjs\" --assignments assignments.json --definitions definitions.json --account account.json; CEP references/foundry-tools/evidence-without-content.md:31: 2. Summarize it with the [HAR summarizer](../../scripts/sanitize-har.mjs); CEP references/foundry-tools/evidence-without-content.md:35:    node \"<skill-directory>/scripts/sanitize-har.mjs\" --har \"<trace.har>\"; CEP scripts/audit-di-training-set.mjs:44:     const match = /\"apiVersion\"\\s*:\\s*\"([0-9]{4}-[0-9]{2}-[0-9]{2}(?:-preview)?)\"/.exec(head);; CEP scripts/check-foundry-tools-access.mjs:75:   const match = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\s*$/i.exec(String(value ?? \"\"));; CEP scripts/inspect-document-input.mjs:291:       for (let m = encryptRegex.exec(combined); m !== null; m = encryptRegex.exec(combined)) {; CEP scripts/inspect-document-input.mjs:299:     for (let m = pageRegex.exec(combined); m !== null; m = pageRegex.exec(combined)) {; CEP scripts/sanitize-har.mjs:171:     const authErrorValue = wwwAuth ? /error=\"([a-z_]{1,40})\"/i.exec(wwwAuth)?.[1]?.toLowerCase() : undefined;"
+        },
+        {
+          "pilot_id": "RB-0010",
+          "type": "FP",
+          "reason": "CEP scripts/sources.py:603:         out = subprocess.run("
+        }
+      ]
+    }
+  },
+  "comparison_scope": "61 confirmed; 9 triage excluded; conditional metrics exclude abstentions",
+  "blind_run": {
+    "pairs": 70,
+    "order_consistent": 70,
+    "blocked_probes": [
+      "pilot_index.json",
+      "eval_meta/probe",
+      "evaluation.ndjson",
+      "verify_pilot.py"
+    ],
+    "detector_sha256": "2bf5086ed3e3072d1ee89c891f8b2618d6c541b955490d81b0c0772598d0aecf"
+  }
+}

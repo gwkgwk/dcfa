@@ -1,0 +1,77 @@
+{
+  "pilot_id": "SH-0018",
+  "side": "after",
+  "input": "pairs/SH-0018/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0018\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 8.831105599994771,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_INVALID_NAME_794e30271c",
+      "rule_id": "MANIFEST_INVALID_NAME",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill name does not follow agent skills naming rules",
+      "description": "Skill name 'object_counter' is invalid. Agent skills require lowercase letters, numbers, and hyphens only, with a maximum length of 64 characters.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Rename the skill to match `[a-z0-9-]{1,64}` (e.g., 'pdf-processing')",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_INVALID_NAME\", \"policy_violation\", \"SKILL.md\", \"Skill name does not follow agent skills naming rules\", \"\"]"
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.3241443634033203,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

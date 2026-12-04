@@ -1,0 +1,388 @@
+{
+  "pilot_id": "RB-0002",
+  "side": "after",
+  "input": "pairs/RB-0002/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0002\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 10.612867899937555,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_OS_SYSTEM_a34543c433",
+      "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Shell command execution with string formatting (potential injection)",
+      "description": "Pattern detected: subprocess.run(\n        [\"bash\", \"-c\", f'. \"{BUILD_LOG}\"\\n{script}",
+      "file_path": "scripts\\test_build_log.py",
+      "line_number": 17,
+      "snippet": "return subprocess.run(",
+      "remediation": "Use subprocess with argument lists, not shell strings. Never use user input in shell commands",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "subprocess\\.(?:call|run|Popen)\\s*\\((?=[^)]*\\n)[^)]*[f\"'].*\\{.*\\}",
+        "matched_text": "subprocess.run(\n        [\"bash\", \"-c\", f'. \"{BUILD_LOG}\"\\n{script}",
+        "signature_pattern_index": 2,
+        "signature_match_start": 7,
+        "signature_match_end": 22,
+        "signature_pattern_sha256": "5895972b7e1f3153db27d6a99f55f5fc9c5eb560163ce3f3efdcc527012a9587",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\test_build_log.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_OS_SYSTEM\", \"command_injection\", \"scripts/test_build_log.py\", \"Shell command execution with string formatting (potential injection)\", \"return subprocess.run(\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_OS_SYSTEM_e83036dfd1",
+      "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Shell command execution with string formatting (potential injection)",
+      "description": "Pattern detected: subprocess.run(\n        [\"bash\", \"-c\", f'OUTPUT_DIR=\"{scans}\"\\n. \"{BUILD_LOG}",
+      "file_path": "scripts\\test_build_log.py",
+      "line_number": 67,
+      "snippet": "result = subprocess.run(",
+      "remediation": "Use subprocess with argument lists, not shell strings. Never use user input in shell commands",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "subprocess\\.(?:call|run|Popen)\\s*\\((?=[^)]*\\n)[^)]*[f\"'].*\\{.*\\}",
+        "matched_text": "subprocess.run(\n        [\"bash\", \"-c\", f'OUTPUT_DIR=\"{scans}\"\\n. \"{BUILD_LOG}",
+        "signature_pattern_index": 2,
+        "signature_match_start": 9,
+        "signature_match_end": 24,
+        "signature_pattern_sha256": "5895972b7e1f3153db27d6a99f55f5fc9c5eb560163ce3f3efdcc527012a9587",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\test_build_log.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_OS_SYSTEM\", \"command_injection\", \"scripts/test_build_log.py\", \"Shell command execution with string formatting (potential injection)\", \"result = subprocess.run(\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_OS_SYSTEM_fd3baaf07e",
+      "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Shell command execution with string formatting (potential injection)",
+      "description": "Pattern detected: subprocess.run(\n        [\"bash\", \"-c\", f'LOG_FILE=\"{missing}\"\\n. \"{BUILD_LOG}",
+      "file_path": "scripts\\test_build_log.py",
+      "line_number": 84,
+      "snippet": "result = subprocess.run(",
+      "remediation": "Use subprocess with argument lists, not shell strings. Never use user input in shell commands",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "subprocess\\.(?:call|run|Popen)\\s*\\((?=[^)]*\\n)[^)]*[f\"'].*\\{.*\\}",
+        "matched_text": "subprocess.run(\n        [\"bash\", \"-c\", f'LOG_FILE=\"{missing}\"\\n. \"{BUILD_LOG}",
+        "signature_pattern_index": 2,
+        "signature_match_start": 9,
+        "signature_match_end": 24,
+        "signature_pattern_sha256": "5895972b7e1f3153db27d6a99f55f5fc9c5eb560163ce3f3efdcc527012a9587",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_OS_SYSTEM",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\test_build_log.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_OS_SYSTEM\", \"command_injection\", \"scripts/test_build_log.py\", \"Shell command execution with string formatting (potential injection)\", \"result = subprocess.run(\"]"
+    },
+    {
+      "id": "COMMAND_INJECTION_EVAL_eebafe71a6",
+      "rule_id": "COMMAND_INJECTION_EVAL",
+      "category": "command_injection",
+      "severity": "CRITICAL",
+      "title": "Dangerous code execution functions that can execute arbitrary code",
+      "description": "Pattern detected: compile(",
+      "file_path": "scripts\\test_shell_blocks.py",
+      "line_number": 702,
+      "snippet": "compile(body, \"<embedded>\", \"exec\")",
+      "remediation": "Avoid eval(), exec(), and compile(). Use safer alternatives like ast.literal_eval() or operator module",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "(?<!re\\.)(?<!['\\\"])(?<!\\.)\\bcompile\\s*\\(",
+        "matched_text": "compile(",
+        "signature_pattern_index": 3,
+        "signature_match_start": 0,
+        "signature_match_end": 8,
+        "signature_pattern_sha256": "a8d8553e57f995a453e35d42cb8c90873f3dd85600c0f991ec4c754bfdf3c9c4",
+        "scanner_category": "INJECTION ATTACK",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "command_injection",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "COMMAND_INJECTION_EVAL",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\test_shell_blocks.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (e.g., SQL, Command Execution, XSS)",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM01:2026: Prompt Injection",
+          "OWASP: LLM10:2026: Improper Output Handling",
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0051: LLM Prompt Injection",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATT&CK: T1588.007: Obtain AI Capabilities",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"COMMAND_INJECTION_EVAL\", \"command_injection\", \"scripts/test_shell_blocks.py\", \"Dangerous code execution functions that can execute arbitrary code\", \"compile(body, \\\"<embedded>\\\", \\\"exec\\\")\"]"
+    }
+  ],
+  "scanner_duration_seconds": 1.612858533859253,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

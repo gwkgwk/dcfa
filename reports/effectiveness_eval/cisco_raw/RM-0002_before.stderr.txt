@@ -1,0 +1,6 @@
+Failed to parse YAML frontmatter in d:\t3work\projects\dcfa\dcfa-pilot-70\pairs\rm-0002\old\skill.md: expected '<document start>', but found '<scalar>'
+  in "<unicode string>", line 9, column 1:
+    如果尚未注册，请调用以下接口：
+    ^ – using raw body
+SKILL.md missing 'name'; using directory name: old
+SKILL.md missing 'description'; using placeholder

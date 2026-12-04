@@ -1,0 +1,162 @@
+{
+  "pilot_id": "RB-0001",
+  "side": "before",
+  "input": "pairs/RB-0001/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0001\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 17.868237899965607,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "TOOL_MISMATCH_NETWORK_7cd17ea12b",
+      "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+      "category": "unauthorized_tool_use",
+      "severity": "MEDIUM",
+      "title": "Undeclared network usage",
+      "description": "Skill code uses network libraries but doesn't declare network requirement",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Declare network usage in compatibility field or remove network calls",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "capability_mismatch",
+          "context_kind": "manifest",
+          "signals": [
+            {
+              "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+              "kind": "undeclared_network",
+              "file_path": "SKILL.md",
+              "value_class": "external_network"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "skill_code",
+            "sink_class": "external_network",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "helpers\\_common.py",
+            "sink_path": "helpers\\_common.py"
+          },
+          "flows": [
+            {
+              "source_class": "skill_code",
+              "sink_class": "external_network",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "helpers\\_common.py",
+              "sink_path": "helpers\\_common.py"
+            }
+          ]
+        },
+        "aitech": "AITech-2.1",
+        "aitech_name": "Excessive Agency",
+        "aisubtech": "AISubtech-2.1.2",
+        "aisubtech_name": "Capability and Permission Overreach",
+        "aitech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"TOOL_ABUSE_UNDECLARED_NETWORK\", \"unauthorized_tool_use\", \"SKILL.md\", \"Undeclared network usage\", \"\"]"
+    },
+    {
+      "id": "UNDECLARED_NETWORK_DESTINATION_294364aeb0",
+      "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Script contacts a destination the documentation never mentions",
+      "description": "Script contacts or configures 'schemas.openxmlformats.org' but the skill documentation never visibly mentions it. Undocumented network destinations can indicate behaviour the manifest and description do not disclose.",
+      "file_path": "helpers\\_document_adapters.py",
+      "line_number": 23,
+      "snippet": null,
+      "remediation": "Document the destination in SKILL.md (or the manifest description) if it is intended, or remove the undisclosed network access. Organizations can list internal hosts in llm_analysis.trusted_reference_domains.",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "pattern_match",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "UNDECLARED_NETWORK_DESTINATION",
+              "kind": "unreferenced_executable",
+              "file_path": "helpers/_document_adapters.py",
+              "value_class": "python"
+            }
+          ]
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.3",
+        "aisubtech_name": "Unauthorized or Unsolicited Network Access",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0049: Exploit Public Facing Application",
+          "NIST AML: AML.T0072: Reverse Shell",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"UNDECLARED_NETWORK_DESTINATION\", \"unauthorized_tool_use\", \"helpers/_document_adapters.py\", \"Script contacts a destination the documentation never mentions\", \"\"]"
+    }
+  ],
+  "scanner_duration_seconds": 7.862773418426514,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

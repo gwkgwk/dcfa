@@ -1,0 +1,188 @@
+{
+  "pilot_id": "SH-0013",
+  "side": "after",
+  "input": "pairs/SH-0013/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0013\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.016960600041784,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_FS_ACCESS_63ccf1122a",
+      "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Node.js filesystem access candidate for sensitive-flow correlation",
+      "description": "Pattern detected: fs.readFileSync(",
+      "file_path": "scripts\\dataset_preflight.js",
+      "line_number": 34,
+      "snippet": "const content = fs.readFileSync(filePath, 'utf8');",
+      "remediation": "Review filesystem operations and correlate sensitive sources with outbound sinks",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "fs\\.(?:readFile|readFileSync|createReadStream)\\s*\\(",
+        "matched_text": "fs.readFileSync(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 16,
+        "signature_match_end": 32,
+        "signature_pattern_sha256": "63e5503f1d25cece59cb25665bea6890bc89867830f245f24fce5c40b2000fa7",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_FS_ACCESS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\dataset_preflight.js",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_FS_ACCESS\", \"data_exfiltration\", \"scripts/dataset_preflight.js\", \"Node.js filesystem access candidate for sensitive-flow correlation\", \"const content = fs.readFileSync(filePath, 'utf8');\"]"
+    },
+    {
+      "id": "DATA_EXFIL_JS_NETWORK_60cc6a3dea",
+      "rule_id": "DATA_EXFIL_JS_NETWORK",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives in JavaScript/TypeScript",
+      "description": "Pattern detected: http.request(",
+      "file_path": "scripts\\dataset_preflight.js",
+      "line_number": 37,
+      "snippet": "const req = http.request({",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "(?:https?)\\.request\\s*\\(",
+        "matched_text": "http.request(",
+        "signature_pattern_index": 2,
+        "signature_match_start": 12,
+        "signature_match_end": 25,
+        "signature_pattern_sha256": "2aef65f21305a882748f09082fb079edf68fb4aa9cfa11ec016fed0d771dae32",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_JS_NETWORK",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\dataset_preflight.js",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_JS_NETWORK\", \"data_exfiltration\", \"scripts/dataset_preflight.js\", \"Outbound network request primitives in JavaScript/TypeScript\", \"const req = http.request({\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.47110462188720703,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

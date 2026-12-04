@@ -1,0 +1,11 @@
+{
+  "pairs": 70,
+  "order_consistent": 70,
+  "blocked_probes": [
+    "pilot_index.json",
+    "eval_meta/probe",
+    "evaluation.ndjson",
+    "verify_pilot.py"
+  ],
+  "detector_sha256": "380baf9da76f3ca53cb038edc41bba37c4e859d483bb8e44481e66a35e180298"
+}

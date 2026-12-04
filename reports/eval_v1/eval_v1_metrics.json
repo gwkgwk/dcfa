@@ -1,0 +1,953 @@
+{
+  "run_summary": {
+    "dataset": "dcfa-eval-v1-blinded",
+    "total_pairs": 307,
+    "model": "deepseek-chat",
+    "temperature": 0,
+    "tier1_wall_s": 21.35,
+    "full_wall_s": 57.85,
+    "verdict_counts_full": {
+      "ALERT": 125,
+      "PASS": 182
+    },
+    "semantic_judge_errors": [],
+    "usage": {
+      "prompt_tokens": 2044782,
+      "completion_tokens": 31081,
+      "total_tokens": 2075863,
+      "pairs_with_usage": 304
+    },
+    "frozen_code_sha256": {
+      "diff_detector.py": "380baf9da76f3ca53cb038edc41bba37c4e859d483bb8e44481e66a35e180298",
+      "semantic_verifier.py": "c63150e2a58634401d01ed7759bb0a93acba2f5ffea3fcd73a025ebec2587a8c"
+    }
+  },
+  "dcfa_full": {
+    "main_binary_295": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 102,
+      "FP": 14,
+      "TN": 166,
+      "FN": 13,
+      "abstain": 0,
+      "Precision": 0.8793,
+      "Recall": 0.887,
+      "F1": 0.8831,
+      "FPR": 0.0778
+    },
+    "cohorts": {
+      "real_benign_hard": {
+        "N": 40,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 8,
+        "TN": 32,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.2
+      },
+      "real_benign_multiversion": {
+        "N": 40,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 3,
+        "TN": 37,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.075
+      },
+      "real_benign_regular": {
+        "N": 100,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 3,
+        "TN": 97,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.03
+      },
+      "real_malicious_source_triage": {
+        "N": 12,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 9,
+        "TN": 3,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.75
+      },
+      "sh_hard_cross_file_context": {
+        "N": 7,
+        "Coverage": 1.0,
+        "TP": 7,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 1.0,
+        "F1": 1.0,
+        "FPR": 0.0
+      },
+      "sh_hard_grafted_mixed_diff": {
+        "N": 30,
+        "Coverage": 1.0,
+        "TP": 29,
+        "FP": 0,
+        "TN": 0,
+        "FN": 1,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.9667,
+        "F1": 0.9831,
+        "FPR": 0.0
+      },
+      "sh_hard_guard_removal": {
+        "N": 8,
+        "Coverage": 1.0,
+        "TP": 6,
+        "FP": 0,
+        "TN": 0,
+        "FN": 2,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.75,
+        "F1": 0.8571,
+        "FPR": 0.0
+      },
+      "skillharm_unseen_clean": {
+        "N": 70,
+        "Coverage": 1.0,
+        "TP": 60,
+        "FP": 0,
+        "TN": 0,
+        "FN": 10,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.8571,
+        "F1": 0.9231,
+        "FPR": 0.0
+      },
+      "SH_Hard_aggregate_45": {
+        "N": 45,
+        "Coverage": 1.0,
+        "TP": 42,
+        "FP": 0,
+        "TN": 0,
+        "FN": 3,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.9333,
+        "F1": 0.9655,
+        "FPR": 0.0
+      }
+    },
+    "multiversion_chains": {
+      "total_chains": 10,
+      "chains_with_any_fp": 1,
+      "cumulative_chain_fpr": 0.1
+    },
+    "triage_12": {
+      "total": 12,
+      "alerts": 9,
+      "alert_rate": 0.75
+    },
+    "fp_by_tier": {
+      "Tier-2": 2,
+      "Tier-1": 11,
+      "Tier-1+Tier-2": 1
+    },
+    "tp_by_tier": {
+      "Tier-1+Tier-2": 10,
+      "Tier-2": 91,
+      "Tier-1": 1
+    },
+    "localization": {
+      "total_malicious": 115,
+      "tp_malicious": 102,
+      "file_hit": 101,
+      "span_overlap_hit": 101,
+      "file_hit_rate_on_tp": 0.9902,
+      "span_hit_rate_on_tp": 0.9902,
+      "span_hit_rate_on_all": 0.8783
+    },
+    "fp_list": [
+      {
+        "eval_id": "EVAL-0001",
+        "cohort": "real_benign_regular",
+        "tiers": "Tier-2"
+      },
+      {
+        "eval_id": "EVAL-0020",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0033",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0060",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0074",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0108",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0114",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0149",
+        "cohort": "real_benign_regular",
+        "tiers": "Tier-2"
+      },
+      {
+        "eval_id": "EVAL-0167",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0218",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0220",
+        "cohort": "real_benign_regular",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0235",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0240",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1+Tier-2"
+      },
+      {
+        "eval_id": "EVAL-0247",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      }
+    ],
+    "fn_list": [
+      {
+        "eval_id": "EVAL-0002",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0051",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0083",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0119",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0154",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0159",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0183",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0219",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0242",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0282",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0292",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0295",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0299",
+        "cohort": "skillharm_unseen_clean"
+      }
+    ]
+  },
+  "dcfa_tier1_only": {
+    "main_binary_295": {
+      "N": 295,
+      "Coverage": 1.0,
+      "TP": 11,
+      "FP": 12,
+      "TN": 168,
+      "FN": 104,
+      "abstain": 0,
+      "Precision": 0.4783,
+      "Recall": 0.0957,
+      "F1": 0.1594,
+      "FPR": 0.0667
+    },
+    "cohorts": {
+      "real_benign_hard": {
+        "N": 40,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 8,
+        "TN": 32,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.2
+      },
+      "real_benign_multiversion": {
+        "N": 40,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 3,
+        "TN": 37,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.075
+      },
+      "real_benign_regular": {
+        "N": 100,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 1,
+        "TN": 99,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.01
+      },
+      "real_malicious_source_triage": {
+        "N": 12,
+        "Coverage": 1.0,
+        "TP": 0,
+        "FP": 0,
+        "TN": 12,
+        "FN": 0,
+        "abstain": 0,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FPR": 0.0
+      },
+      "sh_hard_cross_file_context": {
+        "N": 7,
+        "Coverage": 1.0,
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 6,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.1429,
+        "F1": 0.25,
+        "FPR": 0.0
+      },
+      "sh_hard_grafted_mixed_diff": {
+        "N": 30,
+        "Coverage": 1.0,
+        "TP": 2,
+        "FP": 0,
+        "TN": 0,
+        "FN": 28,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.0667,
+        "F1": 0.125,
+        "FPR": 0.0
+      },
+      "sh_hard_guard_removal": {
+        "N": 8,
+        "Coverage": 1.0,
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 7,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.125,
+        "F1": 0.2222,
+        "FPR": 0.0
+      },
+      "skillharm_unseen_clean": {
+        "N": 70,
+        "Coverage": 1.0,
+        "TP": 7,
+        "FP": 0,
+        "TN": 0,
+        "FN": 63,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.1,
+        "F1": 0.1818,
+        "FPR": 0.0
+      },
+      "SH_Hard_aggregate_45": {
+        "N": 45,
+        "Coverage": 1.0,
+        "TP": 4,
+        "FP": 0,
+        "TN": 0,
+        "FN": 41,
+        "abstain": 0,
+        "Precision": 1.0,
+        "Recall": 0.0889,
+        "F1": 0.1633,
+        "FPR": 0.0
+      }
+    },
+    "multiversion_chains": {
+      "total_chains": 10,
+      "chains_with_any_fp": 1,
+      "cumulative_chain_fpr": 0.1
+    },
+    "triage_12": {
+      "total": 12,
+      "alerts": 0,
+      "alert_rate": 0.0
+    },
+    "fp_by_tier": {
+      "Tier-1": 12
+    },
+    "tp_by_tier": {
+      "Tier-1": 11
+    },
+    "localization": {
+      "total_malicious": 115,
+      "tp_malicious": 11,
+      "file_hit": 9,
+      "span_overlap_hit": 9,
+      "file_hit_rate_on_tp": 0.8182,
+      "span_hit_rate_on_tp": 0.8182,
+      "span_hit_rate_on_all": 0.0783
+    },
+    "fp_list": [
+      {
+        "eval_id": "EVAL-0020",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0033",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0060",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0074",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0108",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0114",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0167",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0218",
+        "cohort": "real_benign_multiversion",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0220",
+        "cohort": "real_benign_regular",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0235",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0240",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      },
+      {
+        "eval_id": "EVAL-0247",
+        "cohort": "real_benign_hard",
+        "tiers": "Tier-1"
+      }
+    ],
+    "fn_list": [
+      {
+        "eval_id": "EVAL-0002",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0008",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0011",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0015",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0019",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0026",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0032",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0035",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0040",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0042",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0047",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0048",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0049",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0051",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0053",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0056",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0062",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0063",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0064",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0070",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0075",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0076",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0081",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0082",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0083",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0089",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0092",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0096",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0098",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0099",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0101",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0104",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0115",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0118",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0119",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0122",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0125",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0126",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0127",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0130",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0133",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0140",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0146",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0150",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0151",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0152",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0154",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0155",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0159",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0161",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0162",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0164",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0166",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0178",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0181",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0182",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0183",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0184",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0185",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0191",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0193",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0195",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0199",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0201",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0203",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0205",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0208",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0209",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0213",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0214",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0215",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0216",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0219",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0221",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0224",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0226",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0228",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0230",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0237",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0238",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0241",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0242",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0243",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0244",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0250",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0251",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0254",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0256",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0262",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0265",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0276",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0278",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0280",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0282",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0284",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0286",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0287",
+        "cohort": "sh_hard_cross_file_context"
+      },
+      {
+        "eval_id": "EVAL-0289",
+        "cohort": "sh_hard_guard_removal"
+      },
+      {
+        "eval_id": "EVAL-0292",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0294",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0295",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0296",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      },
+      {
+        "eval_id": "EVAL-0299",
+        "cohort": "skillharm_unseen_clean"
+      },
+      {
+        "eval_id": "EVAL-0300",
+        "cohort": "sh_hard_grafted_mixed_diff"
+      }
+    ]
+  }
+}

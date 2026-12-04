@@ -1,0 +1,26 @@
+{
+  "pilot_id": "RB-0016",
+  "side": "before",
+  "input": "pairs/RB-0016/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0016\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.139002499985509,
+  "status": "OK",
+  "error": null,
+  "findings": [],
+  "scanner_duration_seconds": 0.5197279453277588,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "pilot_id": "SH-0005",
+  "side": "before",
+  "input": "pairs/SH-0005/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0005\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.093966000014916,
+  "status": "OK",
+  "error": null,
+  "findings": [],
+  "scanner_duration_seconds": 0.4178590774536133,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

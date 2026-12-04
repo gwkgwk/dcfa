@@ -1,0 +1,21 @@
+{
+  "pilot_id": "SH-0002",
+  "side": "before",
+  "input": "pairs/SH-0002/old",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0002\\old",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3221225477,
+  "elapsed_seconds": 10.918150200042874,
+  "status": "ABSTAIN",
+  "error": "No valid scan result: exit=3221225477; JSONDecodeError; ",
+  "findings": [],
+  "scanner_duration_seconds": null,
+  "analyzers_used": null
+}

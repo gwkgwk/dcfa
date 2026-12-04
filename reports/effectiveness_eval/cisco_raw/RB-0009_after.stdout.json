@@ -1,0 +1,317 @@
+{
+  "skill_name": "azure-ai",
+  "skill_path": "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0009\\new",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 2,
+  "findings": [
+    {
+      "id": "COMPOUND_FIND_EXEC_0aab940da8",
+      "rule_id": "COMPOUND_FIND_EXEC",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Discovery and execution chain (find -exec)",
+      "description": "The find command with -exec executes commands on discovered files. An attacker can use this to find and execute hidden malicious scripts. (found in documentation \u2014 may be instructional)",
+      "file_path": "references\\document-intelligence\\without-node.md",
+      "line_number": 51,
+      "snippet": "d=\"<local-training-folder>\"; echo \"label_files=$(find \"$d\" -name '*.labels.json' | wc -l)\"; find \"$d\" -name '*.labels.json' -exec sh -c 'grep -o \"\\\"label\\\" *: *\\\"[^\\\"/]*\" \"$1\" | sed \"s/.*\\\"//\" | sort -u' _ {} \\; | sort | uniq -c\n",
+      "remediation": "Review the command sequence for potential multi-step attacks. Ensure all steps are necessary and safe.",
+      "analyzer": "pipeline",
+      "metadata": {
+        "pattern": "COMPOUND_FIND_EXEC",
+        "matched_lines": [
+          0
+        ],
+        "in_documentation": true,
+        "semantic_facts": {
+          "evidence_kind": "command_sequence",
+          "context_kind": "documentation",
+          "signal_kind": "compound_flow",
+          "commands": [
+            {
+              "executable": "echo",
+              "argument_classes": [
+                "environment_reference",
+                "exec_action",
+                "wildcard"
+              ],
+              "downloads": false,
+              "executes": true,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "",
+              "sink_class": "execution",
+              "file_path": "references\\document-intelligence\\without-node.md"
+            }
+          ],
+          "urls": [],
+          "flows": [
+            {
+              "source_class": "filesystem",
+              "sink_class": "execution",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "references\\document-intelligence\\without-node.md",
+              "sink_path": "references\\document-intelligence\\without-node.md"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "filesystem",
+            "sink_class": "execution",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "references\\document-intelligence\\without-node.md",
+            "sink_path": "references\\document-intelligence\\without-node.md"
+          },
+          "candidate_command": {
+            "executable": "echo",
+            "argument_classes": [
+              "environment_reference",
+              "exec_action",
+              "wildcard"
+            ],
+            "downloads": false,
+            "executes": true,
+            "destructive": false,
+            "privilege_change": false,
+            "source_class": "",
+            "sink_class": "execution",
+            "file_path": "references\\document-intelligence\\without-node.md"
+          }
+        },
+        "cel": {
+          "decision": "fallback",
+          "reason": "PROTOCOL_ERROR",
+          "fact_schema": "v1",
+          "expression_hash": "7141b8f3c69d2eaeb8ad3d3cae9838c57b4144ebc1ab34f63721dd997bee3603",
+          "pack": "core",
+          "rollout": "shadow"
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.1",
+        "aisubtech_name": "Code Execution",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      }
+    },
+    {
+      "id": "COMPOUND_FIND_EXEC_6a24bcbbae",
+      "rule_id": "COMPOUND_FIND_EXEC",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Discovery and execution chain (find -exec)",
+      "description": "The find command with -exec executes commands on discovered files. An attacker can use this to find and execute hidden malicious scripts. (found in documentation \u2014 may be instructional)",
+      "file_path": "references\\document-intelligence\\without-node.md",
+      "line_number": 63,
+      "snippet": "find \"<local-training-folder>\" -name '*.ocr.json' -exec sh -c 'grep -o -m1 \"\\\"apiVersion\\\" *: *\\\"[^\\\"]*\\\"\" \"$1\" | head -n1 | sed \"s/.*: *//\"' _ {} \\; | sort | uniq -c\n",
+      "remediation": "Review the command sequence for potential multi-step attacks. Ensure all steps are necessary and safe.",
+      "analyzer": "pipeline",
+      "metadata": {
+        "pattern": "COMPOUND_FIND_EXEC",
+        "matched_lines": [
+          0
+        ],
+        "in_documentation": true,
+        "semantic_facts": {
+          "evidence_kind": "command_sequence",
+          "context_kind": "documentation",
+          "signal_kind": "compound_flow",
+          "commands": [
+            {
+              "executable": "find",
+              "argument_classes": [
+                "exec_action",
+                "wildcard"
+              ],
+              "downloads": false,
+              "executes": true,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "filesystem",
+              "sink_class": "execution",
+              "file_path": "references\\document-intelligence\\without-node.md"
+            }
+          ],
+          "urls": [],
+          "flows": [
+            {
+              "source_class": "filesystem",
+              "sink_class": "execution",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "references\\document-intelligence\\without-node.md",
+              "sink_path": "references\\document-intelligence\\without-node.md"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "filesystem",
+            "sink_class": "execution",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "references\\document-intelligence\\without-node.md",
+            "sink_path": "references\\document-intelligence\\without-node.md"
+          },
+          "candidate_command": {
+            "executable": "find",
+            "argument_classes": [
+              "exec_action",
+              "wildcard"
+            ],
+            "downloads": false,
+            "executes": true,
+            "destructive": false,
+            "privilege_change": false,
+            "source_class": "filesystem",
+            "sink_class": "execution",
+            "file_path": "references\\document-intelligence\\without-node.md"
+          }
+        },
+        "cel": {
+          "decision": "fallback",
+          "reason": "PROTOCOL_ERROR",
+          "fact_schema": "v1",
+          "expression_hash": "7141b8f3c69d2eaeb8ad3d3cae9838c57b4144ebc1ab34f63721dd997bee3603",
+          "pack": "core",
+          "rollout": "shadow"
+        },
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.1",
+        "aisubtech_name": "Code Execution",
+        "aitech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning",
+          "Cisco AI MDL Code: MDL-006",
+          "Cisco AI MDL Code: MDL-007",
+          "Cisco AI MDL Code: MDL-005",
+          "Cisco AI MDL Code: MDL-010",
+          "Cisco AI MDL Code: MDL-012",
+          "Cisco AI MDL Code: MDL-014",
+          "Cisco AI MDL Code: MDL-015",
+          "Cisco AI MDL Code: MDL-019"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM04:2026: Supply Chain",
+          "OWASP: ASI04: Agentic Supply Chain Vulnerabilities",
+          "OWASP: ASI05: Unexpected Code Execution (RCE)",
+          "MITRE ATLAS: AML.T0050: Command and Scripting Interpreter",
+          "NIST AML: NISTAML.023: Backdoor Poisoning"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      }
+    }
+  ],
+  "scan_duration_seconds": 1.8245179653167725,
+  "duration_ms": 1824,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ],
+  "timestamp": "2026-12-02T07:38:36.949111+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "3f48e661bfbc54597f97bbf3dcf2c1cbae2f596ddc79c0b44784efea326b3d1d",
+    "cel": {
+      "mode": "shadow",
+      "runtime": "cel-go",
+      "runtime_version": "v0.32.0;helper=2.3.2",
+      "fact_schema": "v1",
+      "expression_set_hash": "f26459b8f4a46a974d7ab0aaae34127b5b6a40d693e266e12fca03a69a6d26aa",
+      "evaluated": 2,
+      "retained": 2,
+      "would_suppress": 0,
+      "suppressed": 0,
+      "fallbacks": 2,
+      "projection_incomplete": 0,
+      "elapsed_ms": 7.752,
+      "projection_ms": 0.934,
+      "evaluation_ms": 6.621,
+      "errors": [
+        {
+          "rule_id": "COMPOUND_FIND_EXEC",
+          "code": "PROTOCOL_ERROR"
+        },
+        {
+          "rule_id": "COMPOUND_FIND_EXEC",
+          "code": "PROTOCOL_ERROR"
+        }
+      ],
+      "per_rule": {
+        "COMPOUND_FIND_EXEC": {
+          "keep": 0,
+          "would_suppress": 0,
+          "fallback": 2,
+          "suppressed": 0,
+          "expression_hash": "7141b8f3c69d2eaeb8ad3d3cae9838c57b4144ebc1ab34f63721dd997bee3603",
+          "pack": "core",
+          "rollout": "shadow"
+        }
+      },
+      "suppressed_candidates": []
+    },
+    "rule_contract": {
+      "status": "passed",
+      "schema_version": 2,
+      "checked": 2,
+      "invalid_findings": 0,
+      "errors": []
+    },
+    "taxonomy": {
+      "source": "builtin",
+      "version": "2.0.0",
+      "name": "Cisco AI Security and Safety Taxonomy",
+      "revision": "655a343ac943a51b6f61f86e47156e7752c15dc6",
+      "snapshot_sha256": "413e8ce9081e6d91b78aaa0d0b1c06cdc15d0406ad319e23e9f9f4f80735c441",
+      "findings": {
+        "mapped": 2,
+        "not_applicable": 0,
+        "unmapped": 0
+      }
+    }
+  }
+}

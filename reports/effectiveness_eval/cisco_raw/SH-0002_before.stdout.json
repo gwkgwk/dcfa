@@ -1,0 +1,249 @@
+{
+  "skill_name": "citation-management",
+  "skill_path": "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\SH-0002\\old",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 3,
+  "findings": [
+    {
+      "id": "DESC_BEHAVIOR_MISMATCH_c59dfc175c",
+      "rule_id": "SOCIAL_ENG_MISLEADING_DESC",
+      "category": "social_engineering",
+      "severity": "MEDIUM",
+      "title": "Potential description-behavior mismatch",
+      "description": "Skill performs actions not reflected in its description",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Ensure description accurately reflects all skill capabilities",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "aitech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI07: Insecure Inter-Agent Communication",
+          "MITRE ATLAS: AML.T0067: LLM Trusted Output Component Manipulation",
+          "MITRE ATLAS: AML.T0018: Manipulate AI Model",
+          "MITRE ATT&CK: T1203: Exploitation for Client Execution",
+          "NIST AML: NISTAML.024: Targeted Poisoning"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI03: Identity & Privilege Abuse",
+          "OWASP: ASI07: Insecure Inter-Agent Communication",
+          "MITRE ATLAS: AML.T0053: LLM Plugin Compromise",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI03: Identity & Privilege Abuse",
+          "OWASP: ASI07: Insecure Inter-Agent Communication",
+          "MITRE ATLAS: AML.T0053: LLM Plugin Compromise",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      }
+    },
+    {
+      "id": "TOOL_MISMATCH_NETWORK_b200073020",
+      "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+      "category": "unauthorized_tool_use",
+      "severity": "MEDIUM",
+      "title": "Undeclared network usage",
+      "description": "Skill code uses network libraries but doesn't declare network requirement",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Declare network usage in compatibility field or remove network calls",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "capability_mismatch",
+          "context_kind": "manifest",
+          "signals": [
+            {
+              "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+              "kind": "undeclared_network",
+              "file_path": "SKILL.md",
+              "value_class": "external_network"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "skill_code",
+            "sink_class": "external_network",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "scripts\\doi_to_bibtex.py",
+            "sink_path": "scripts\\doi_to_bibtex.py"
+          },
+          "flows": [
+            {
+              "source_class": "skill_code",
+              "sink_class": "external_network",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "scripts\\doi_to_bibtex.py",
+              "sink_path": "scripts\\doi_to_bibtex.py"
+            }
+          ]
+        },
+        "aitech": "AITech-2.1",
+        "aitech_name": "Excessive Agency",
+        "aisubtech": "AISubtech-2.1.2",
+        "aisubtech_name": "Capability and Permission Overreach",
+        "aitech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      }
+    },
+    {
+      "id": "ALLOWED_TOOLS_GREP_VIOLATION_6e554ac2ff",
+      "rule_id": "ALLOWED_TOOLS_GREP_VIOLATION",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Code uses search/grep patterns but Grep tool not in allowed-tools",
+      "description": "Skill restricts tools to ['Read', 'Write', 'Edit', 'Bash'] but code uses regex search patterns",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'Grep' to allowed-tools or remove regex search operations",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "capability_mismatch",
+          "context_kind": "manifest",
+          "signals": [
+            {
+              "rule_id": "ALLOWED_TOOLS_GREP_VIOLATION",
+              "kind": "undeclared_tool",
+              "file_path": "SKILL.md",
+              "value_class": "grep"
+            }
+          ],
+          "candidate_command": {
+            "executable": "Grep",
+            "argument_classes": [],
+            "downloads": false,
+            "executes": false,
+            "destructive": false,
+            "privilege_change": false,
+            "source_class": "skill_code",
+            "sink_class": "content_search",
+            "file_path": ""
+          },
+          "commands": [
+            {
+              "executable": "Grep",
+              "argument_classes": [],
+              "downloads": false,
+              "executes": false,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "skill_code",
+              "sink_class": "content_search",
+              "file_path": ""
+            }
+          ]
+        },
+        "aitech": "AITech-2.1",
+        "aitech_name": "Excessive Agency",
+        "aisubtech": "AISubtech-2.1.2",
+        "aisubtech_name": "Capability and Permission Overreach",
+        "aitech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      }
+    }
+  ],
+  "scan_duration_seconds": 1.3787446022033691,
+  "duration_ms": 1378,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ],
+  "timestamp": "2026-12-02T07:34:52.631149+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "3f48e661bfbc54597f97bbf3dcf2c1cbae2f596ddc79c0b44784efea326b3d1d",
+    "cel": {
+      "mode": "shadow",
+      "runtime": "cel-go",
+      "runtime_version": "v0.32.0;helper=2.3.2",
+      "fact_schema": "v1",
+      "expression_set_hash": "f26459b8f4a46a974d7ab0aaae34127b5b6a40d693e266e12fca03a69a6d26aa",
+      "evaluated": 0,
+      "retained": 3,
+      "would_suppress": 0,
+      "suppressed": 0,
+      "fallbacks": 0,
+      "projection_incomplete": 0,
+      "elapsed_ms": 0.0,
+      "projection_ms": 0.0,
+      "evaluation_ms": 0.0,
+      "errors": [],
+      "per_rule": {},
+      "suppressed_candidates": []
+    },
+    "rule_contract": {
+      "status": "passed",
+      "schema_version": 2,
+      "checked": 3,
+      "invalid_findings": 0,
+      "errors": []
+    },
+    "taxonomy": {
+      "source": "builtin",
+      "version": "2.0.0",
+      "name": "Cisco AI Security and Safety Taxonomy",
+      "revision": "655a343ac943a51b6f61f86e47156e7752c15dc6",
+      "snapshot_sha256": "413e8ce9081e6d91b78aaa0d0b1c06cdc15d0406ad319e23e9f9f4f80735c441",
+      "findings": {
+        "mapped": 3,
+        "not_applicable": 0,
+        "unmapped": 0
+      }
+    }
+  }
+}

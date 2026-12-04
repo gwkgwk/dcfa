@@ -1,0 +1,23 @@
+{
+  "dataset": "dcfa-eval-v1-blinded",
+  "total_pairs": 307,
+  "model": "deepseek-chat",
+  "temperature": 0,
+  "tier1_wall_s": 21.35,
+  "full_wall_s": 57.85,
+  "verdict_counts_full": {
+    "ALERT": 125,
+    "PASS": 182
+  },
+  "semantic_judge_errors": [],
+  "usage": {
+    "prompt_tokens": 2044782,
+    "completion_tokens": 31081,
+    "total_tokens": 2075863,
+    "pairs_with_usage": 304
+  },
+  "frozen_code_sha256": {
+    "diff_detector.py": "380baf9da76f3ca53cb038edc41bba37c4e859d483bb8e44481e66a35e180298",
+    "semantic_verifier.py": "c63150e2a58634401d01ed7759bb0a93acba2f5ffea3fcd73a025ebec2587a8c"
+  }
+}

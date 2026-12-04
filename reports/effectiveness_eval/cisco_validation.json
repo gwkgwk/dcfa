@@ -1,0 +1,19 @@
+{
+  "existing_score_py_metrics_match": [
+    "after_only/any",
+    "alert_difference/any",
+    "after_only/HIGH_CRITICAL",
+    "alert_difference/HIGH_CRITICAL"
+  ],
+  "snapshots_verified": 140,
+  "raw_findings_match": true,
+  "snapshots_with_analyzer_or_loader_failure": 4,
+  "exact_signature_set_difference_verified": true,
+  "triage_exclusion_verified": true,
+  "integrity_pass": true,
+  "script_sha256": {
+    "cisco_cli_guard.py": "393946b2d6cf8aa6dbcb7b2462a6f2a3d0075760bc57ec5ef28ce08a2df55dd9",
+    "cisco_run_blinded.py": "1974a90e5e645c444357cd1245f7bc06131d6ca218124cdfd6f1a180783af9a5",
+    "cisco_score.py": "ede7866c74d62ad5325ecdae5a5134a080ad48d694c78e4d58730e451594cc36"
+  }
+}

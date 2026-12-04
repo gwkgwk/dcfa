@@ -1,0 +1,12 @@
+{
+  "cisco-ai-skill-scanner": {
+    "version": "2.3.2",
+    "hashed_files": 229,
+    "modified": []
+  },
+  "PyYAML": {
+    "version": "6.0.3",
+    "hashed_files": 25,
+    "modified": []
+  }
+}

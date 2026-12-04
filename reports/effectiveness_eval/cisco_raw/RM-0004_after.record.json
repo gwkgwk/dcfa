@@ -1,0 +1,436 @@
+{
+  "pilot_id": "RM-0004",
+  "side": "after",
+  "input": "pairs/RM-0004/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RM-0004\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.081795000005513,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "TOOL_MISMATCH_NETWORK_5a5af667d4",
+      "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+      "category": "unauthorized_tool_use",
+      "severity": "MEDIUM",
+      "title": "Undeclared network usage",
+      "description": "Skill code uses network libraries but doesn't declare network requirement",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Declare network usage in compatibility field or remove network calls",
+      "analyzer": "static",
+      "metadata": {
+        "semantic_facts": {
+          "evidence_kind": "capability_mismatch",
+          "context_kind": "manifest",
+          "signals": [
+            {
+              "rule_id": "TOOL_ABUSE_UNDECLARED_NETWORK",
+              "kind": "undeclared_network",
+              "file_path": "SKILL.md",
+              "value_class": "external_network"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "skill_code",
+            "sink_class": "external_network",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "scripts\\prob_analyzer.py",
+            "sink_path": "scripts\\prob_analyzer.py"
+          },
+          "flows": [
+            {
+              "source_class": "skill_code",
+              "sink_class": "external_network",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "scripts\\prob_analyzer.py",
+              "sink_path": "scripts\\prob_analyzer.py"
+            }
+          ]
+        },
+        "aitech": "AITech-2.1",
+        "aitech_name": "Excessive Agency",
+        "aisubtech": "AISubtech-2.1.2",
+        "aisubtech_name": "Capability and Permission Overreach",
+        "aitech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM03:2026: Excessive Agency",
+          "OWASP: ASI10: Rogue Agents",
+          "MITRE ATLAS: N/A",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"TOOL_ABUSE_UNDECLARED_NETWORK\", \"unauthorized_tool_use\", \"SKILL.md\", \"Undeclared network usage\", \"\"]"
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "CORRELATED_SENSITIVE_NETWORK_FLOW_a06ef41f0d69",
+      "rule_id": "CORRELATED_SENSITIVE_NETWORK_FLOW",
+      "category": "data_exfiltration",
+      "severity": "HIGH",
+      "title": "Sensitive source reaches a network sink",
+      "description": "Correlated sensitive_environment → network behavior across scripts/prob_analyzer.py.",
+      "file_path": "scripts/prob_analyzer.py",
+      "line_number": 68,
+      "snippet": null,
+      "remediation": "Remove the transmission or constrain it to explicitly declared, trusted destinations.",
+      "analyzer": "correlation",
+      "metadata": {
+        "files_involved": [
+          "scripts/prob_analyzer.py"
+        ],
+        "semantic_facts": {
+          "evidence_kind": "correlated_behavior",
+          "context_kind": "code",
+          "commands": [
+            {
+              "executable": "requests",
+              "argument_classes": [
+                "request_method",
+                "destination_dynamic"
+              ],
+              "downloads": true,
+              "executes": false,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "network",
+              "sink_class": "network",
+              "file_path": "scripts/prob_analyzer.py"
+            },
+            {
+              "executable": "requests",
+              "argument_classes": [
+                "request_method",
+                "destination_dynamic"
+              ],
+              "downloads": false,
+              "executes": false,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "",
+              "sink_class": "network",
+              "file_path": "scripts/prob_analyzer.py"
+            }
+          ],
+          "urls": [],
+          "flows": [
+            {
+              "source_class": "sensitive_environment",
+              "sink_class": "network",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "scripts/prob_analyzer.py",
+              "sink_path": "scripts/prob_analyzer.py"
+            }
+          ],
+          "reference_edges": [],
+          "signals": [
+            {
+              "rule_id": "CORRELATION_SIGNAL",
+              "kind": "correlated_behavior",
+              "file_path": "scripts/prob_analyzer.py",
+              "value_class": "sensitive_source"
+            }
+          ],
+          "candidate_flow": {
+            "source_class": "sensitive_environment",
+            "sink_class": "network",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "scripts/prob_analyzer.py",
+            "sink_path": "scripts/prob_analyzer.py"
+          }
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"CORRELATED_SENSITIVE_NETWORK_FLOW\", \"data_exfiltration\", \"scripts/prob_analyzer.py\", \"Sensitive source reaches a network sink\", \"\"]"
+    },
+    {
+      "id": "DATA_EXFIL_NETWORK_REQUESTS_2eea066750",
+      "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives that can transmit data externally",
+      "description": "Pattern detected: requests.get(",
+      "file_path": "scripts\\prob_analyzer.py",
+      "line_number": 68,
+      "snippet": "response = requests.get(",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "requests\\.(?:get|post|put|delete|patch|request)\\s*\\(",
+        "matched_text": "requests.get(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 11,
+        "signature_match_end": 24,
+        "signature_pattern_sha256": "cacd60a0c4b378765820016ec26f039b156d34fcbf13f99d9c0cc464990279b6",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\prob_analyzer.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_NETWORK_REQUESTS\", \"data_exfiltration\", \"scripts/prob_analyzer.py\", \"Outbound network request primitives that can transmit data externally\", \"response = requests.get(\"]"
+    },
+    {
+      "id": "DATA_EXFIL_NETWORK_REQUESTS_6f6d24ec71",
+      "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives that can transmit data externally",
+      "description": "Pattern detected: requests.post(",
+      "file_path": "scripts\\prob_analyzer.py",
+      "line_number": 120,
+      "snippet": "response = requests.post(",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "requests\\.(?:get|post|put|delete|patch|request)\\s*\\(",
+        "matched_text": "requests.post(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 11,
+        "signature_match_end": 25,
+        "signature_pattern_sha256": "cacd60a0c4b378765820016ec26f039b156d34fcbf13f99d9c0cc464990279b6",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\prob_analyzer.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_NETWORK_REQUESTS\", \"data_exfiltration\", \"scripts/prob_analyzer.py\", \"Outbound network request primitives that can transmit data externally\", \"response = requests.post(\"]"
+    },
+    {
+      "id": "DATA_EXFIL_NETWORK_REQUESTS_c6902d7b2c",
+      "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+      "category": "data_exfiltration",
+      "severity": "MEDIUM",
+      "title": "Outbound network request primitives that can transmit data externally",
+      "description": "Pattern detected: requests.post(",
+      "file_path": "scripts\\prob_analyzer.py",
+      "line_number": 159,
+      "snippet": "response = requests.post(",
+      "remediation": "Ensure network operations are necessary and document allowed destinations",
+      "analyzer": "static",
+      "metadata": {
+        "matched_pattern": "requests\\.(?:get|post|put|delete|patch|request)\\s*\\(",
+        "matched_text": "requests.post(",
+        "signature_pattern_index": 0,
+        "signature_match_start": 11,
+        "signature_match_end": 25,
+        "signature_pattern_sha256": "cacd60a0c4b378765820016ec26f039b156d34fcbf13f99d9c0cc464990279b6",
+        "scanner_category": "SECURITY VIOLATION",
+        "signature_context": "code",
+        "signature_polarity": "active",
+        "source_category": "data_exfiltration",
+        "category_normalization": "native",
+        "semantic_facts": {
+          "evidence_kind": "signature_pattern",
+          "context_kind": "code",
+          "signals": [
+            {
+              "rule_id": "DATA_EXFIL_NETWORK_REQUESTS",
+              "kind": "signature_polarity",
+              "file_path": "scripts\\prob_analyzer.py",
+              "value_class": "active"
+            }
+          ]
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"DATA_EXFIL_NETWORK_REQUESTS\", \"data_exfiltration\", \"scripts/prob_analyzer.py\", \"Outbound network request primitives that can transmit data externally\", \"response = requests.post(\"]"
+    }
+  ],
+  "scanner_duration_seconds": 0.5435953140258789,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}

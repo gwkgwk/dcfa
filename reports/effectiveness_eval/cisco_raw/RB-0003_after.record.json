@@ -1,0 +1,188 @@
+{
+  "pilot_id": "RB-0003",
+  "side": "after",
+  "input": "pairs/RB-0003/new",
+  "command": [
+    "D:\\T3Work\\tmp_cisco_venv\\Scripts\\python.exe",
+    "-B",
+    "D:\\T3Work\\dcfa-rebuild\\reports\\effectiveness_eval\\cisco_cli_guard.py",
+    "scan",
+    "D:\\T3Work\\projects\\dcfa\\dcfa-pilot-70\\pairs\\RB-0003\\new",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 10.472419400000945,
+  "status": "OK",
+  "error": null,
+  "findings": [
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "aitech": null,
+        "aitech_name": null,
+        "aisubtech": null,
+        "aisubtech_name": null,
+        "aitech_mappings": [],
+        "aisubtech_mappings": [],
+        "framework_mappings": [],
+        "taxonomy_status": "not_applicable",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"MANIFEST_MISSING_LICENSE\", \"policy_violation\", \"SKILL.md\", \"Skill does not specify a license\", \"\"]"
+    },
+    {
+      "id": "PIPELINE_TAINT_1424a94986",
+      "rule_id": "PIPELINE_TAINT_FLOW",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Dangerous data flow in command pipeline",
+      "description": "Pipeline downloads data from the network and executes it: `curl -LsSf https://hf.co/cli/install.sh | bash -s`. This is a remote code execution pattern. (Note: found in documentation file - may be instructional rather than executable.)",
+      "file_path": "references\\hf_jobs_execution.md",
+      "line_number": 1,
+      "snippet": "curl -LsSf https://hf.co/cli/install.sh | bash -s",
+      "remediation": "Review the command pipeline. Avoid piping sensitive data to network commands or shell execution.",
+      "analyzer": "pipeline",
+      "metadata": {
+        "pipeline": "curl -LsSf https://hf.co/cli/install.sh | bash -s",
+        "source_taints": [
+          "NETWORK_DATA"
+        ],
+        "sink_command": "bash",
+        "chain_length": 2,
+        "in_documentation": true,
+        "behavior_category": "command_injection",
+        "semantic_facts": {
+          "evidence_kind": "command_pipeline",
+          "evidence_value_class": "untrusted_fetch_execute",
+          "evidence_count": 2,
+          "context_kind": "documentation",
+          "signal_kind": "taint_flow",
+          "commands": [
+            {
+              "executable": "curl",
+              "argument_classes": [
+                "script_path",
+                "url"
+              ],
+              "downloads": true,
+              "executes": false,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "network",
+              "sink_class": "",
+              "file_path": "references\\hf_jobs_execution.md"
+            },
+            {
+              "executable": "bash",
+              "argument_classes": [],
+              "downloads": false,
+              "executes": true,
+              "destructive": false,
+              "privilege_change": false,
+              "source_class": "",
+              "sink_class": "execution",
+              "file_path": "references\\hf_jobs_execution.md"
+            }
+          ],
+          "urls": [
+            {
+              "scheme": "https",
+              "host": "hf.co",
+              "domain_class": "public",
+              "trusted_installer": false,
+              "method": "GET",
+              "direction": "inbound",
+              "file_path": "references\\hf_jobs_execution.md"
+            }
+          ],
+          "flows": [
+            {
+              "source_class": "network",
+              "sink_class": "execution",
+              "transforms": [],
+              "cross_file": false,
+              "source_path": "references\\hf_jobs_execution.md",
+              "sink_path": "references\\hf_jobs_execution.md"
+            }
+          ],
+          "candidate_command": {
+            "executable": "bash",
+            "argument_classes": [],
+            "downloads": false,
+            "executes": true,
+            "destructive": false,
+            "privilege_change": false,
+            "source_class": "",
+            "sink_class": "execution",
+            "file_path": "references\\hf_jobs_execution.md"
+          },
+          "candidate_flow": {
+            "source_class": "network",
+            "sink_class": "execution",
+            "transforms": [],
+            "cross_file": false,
+            "source_path": "references\\hf_jobs_execution.md",
+            "sink_path": "references\\hf_jobs_execution.md"
+          },
+          "candidate_url": {
+            "scheme": "https",
+            "host": "hf.co",
+            "domain_class": "public",
+            "trusted_installer": false,
+            "method": "GET",
+            "direction": "inbound",
+            "file_path": "references\\hf_jobs_execution.md"
+          }
+        },
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "aitech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0024.000: Exfiltration via AI Inference API: Infer Training Data Membership",
+          "MITRE ATLAS: AML.T0035: AI Artifact Collection",
+          "MITRE ATLAS: AML.T0037: Data From Local System",
+          "MITRE ATLAS: AML.T0057: LLM Data Leakage",
+          "NIST AML: NISTAML.037: Training Data Attacks"
+        ],
+        "aisubtech_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "framework_mappings": [
+          "OWASP: LLM02:2026: Sensitive Information Disclosure",
+          "OWASP: ASI02: Tool Misuse & Exploitation",
+          "OWASP: ASI09: Human-Agent Trust Exploitation",
+          "MITRE ATLAS: AML.T0086: Exfiltration via AI Agent Tool Invocation",
+          "NIST AML: N/A"
+        ],
+        "taxonomy_status": "mapped",
+        "taxonomy_source": "rule"
+      },
+      "signature": "[\"PIPELINE_TAINT_FLOW\", \"data_exfiltration\", \"references/hf_jobs_execution.md\", \"Dangerous data flow in command pipeline\", \"curl -LsSf https://hf.co/cli/install.sh | bash -s\"]"
+    }
+  ],
+  "scanner_duration_seconds": 1.4367640018463135,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "correlation"
+  ]
+}
