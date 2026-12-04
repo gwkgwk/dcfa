@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "event": "edge-india-2026",
+  "source": {
+    "repo": "p2p-lanes/edge-agent-skill",
+    "path": "references",
+    "commit": "0c9e6fed19db6f960c8b378e3deb9aa62b25b88e",
+    "commit_date": "2026-10-13T18:28:19.000Z"
+  },
+  "synced_at": "2026-10-13T22:59:40.669Z",
+  "files": [
+    {
+      "path": "index.md",
+      "sha256": "a429a3eb252998b7abb2927c6f9d1ee3927c7b784a6d9a40d33c932e76b0668e",
+      "bytes": 5418
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "b678e3fb7c07af73efe87bbe0385246356da411dca7f6d446697a44e9e6cbeee",
+      "bytes": 11401
+    },
+    {
+      "path": "newsletter/a-typical-day-and-week-at-edge-city.md",
+      "sha256": "932e3a6585cc9d93b101694d34498c5cd1c8821f9251cfd737ef634c2df2259d",
+      "bytes": 7435
+    },
+    {
+      "path": "newsletter/ambhasi-a-consciousness-x-ai-research.md",
+      "sha256": "3c6d1ee53b168b59007f6d6615abe94479668da24e8fb21015d131d467a06910",
+      "bytes": 9274
+    },
+    {
+      "path": "newsletter/announcing-anima-house-the-womens.md",
+      "sha256": "fef11a725d16926e43444c7f095ca58c8eecd16b7a57d852a896475066e1bd2d",
+      "bytes": 6529
+    },
+    {
+      "path": "newsletter/announcing-the-community-builders.md",
+      "sha256": "bc8d97974f0300fef12850423be329f214e3f38975a810694545a2529e73274d",
+      "bytes": 8601
+    },
+    {
+      "path": "newsletter/announcing-the-first-batch-of-residencies.md",
+      "sha256": "3b1eeba8521f7db39dc2a47ab33b30e6789234bf59b084cfafc7b38be90bfed4",
+      "bytes": 18521
+    },
+    {
+      "path": "newsletter/announcing-the-inflection-fellowship.md",
+      "sha256": "f88562b51ff296b483e4d7345c8b916a5cdbbd6a22648f0f16c36c4114a1f711",
+      "bytes": 9933
+    },
+    {
+      "path": "newsletter/bring-your-family-to-edge-city-india.md",
+      "sha256": "3c4a3f4da06c6c54b5cb0750d715dcbc67ee8f69b6b40d66a5d3651884e43fb3",
+      "bytes": 9811
+    },
+    {
+      "path": "newsletter/build3-and-edge-city-are-bringing.md",
+      "sha256": "01fb5d2082f27d33126390545ce40418fe7cec620bbad02a90124e7772814a18",
+      "bytes": 8422
+    },
+    {
+      "path": "newsletter/creative-residency-edge-city-modern.md",
+      "sha256": "502fc3ad5fb69af183bf35d4833419b8788646f3c658a0e9204286a666c7cb82",
+      "bytes": 6240
+    },
+    {
+      "path": "newsletter/getting-to-edge-city-india.md",
+      "sha256": "0df04d6b4e20dfd2a89640bbd9e275a236af7f09119b0e7ed209c46dd29d7b84",
+      "bytes": 10780
+    },
+    {
+      "path": "newsletter/health-and-wellbeing-at-edge-city.md",
+      "sha256": "bbc91fce71cf3f93723a9cdef379a5f0d78e0e563da0cc3b7d9998fdc01e9c8b",
+      "bytes": 8539
+    },
+    {
+      "path": "newsletter/housing-for-edge-city-india.md",
+      "sha256": "4b9c4d1378dbf6023e5757be729e4a2ed7ccac7076dd79512f188d67fec4b19a",
+      "bytes": 6732
+    },
+    {
+      "path": "newsletter/meal-plans-at-edge-city-india.md",
+      "sha256": "4ebe156e77cc745600fe8cff5ddab2f61fa22780308a664891ac6c0313222c21",
+      "bytes": 7100
+    },
+    {
+      "path": "newsletter/meet-the-inflection-fellowship-cohort.md",
+      "sha256": "805b2d61116652755ba104ec8039d0ae06021c477f626c22aee02db544c4d9ba",
+      "bytes": 9566
+    },
+    {
+      "path": "newsletter/programming-preview-for-edge-city.md",
+      "sha256": "32ea847d57cae82e5657b28c78360f953fa64657674d5f282d7ba0a4e33f940b",
+      "bytes": 14266
+    },
+    {
+      "path": "newsletter/the-community-calendar.md",
+      "sha256": "d7f3d4678da211d3d603114b5003364e53b058f4e7755635683c9da912b0e3fc",
+      "bytes": 6032
+    },
+    {
+      "path": "newsletter/the-first-three-days-at-edge-city.md",
+      "sha256": "df74bb8ed8f046950a7726f7107eb28bcb373b2d1b331c9da22de2c211dd3b9d",
+      "bytes": 13634
+    },
+    {
+      "path": "newsletter/the-future-arrives-locally.md",
+      "sha256": "39920ba5de11ea497d539f9439a56aca904822dc5c9057b8435e2792a1aac944",
+      "bytes": 6482
+    },
+    {
+      "path": "newsletter/the-road-to-edge-backroad-farm-caravan.md",
+      "sha256": "a6d055ed1571a263dbb44525dcd1fc925f2215eb70d44fe2e562f24082b2befe",
+      "bytes": 9898
+    },
+    {
+      "path": "newsletter/tickets-for-edge-city-india-2026.md",
+      "sha256": "6de0b8a395bfc48aea8a88de054f159366681121c9ef092c608b60ed63162cc2",
+      "bytes": 8170
+    },
+    {
+      "path": "newsletter/volunteer-at-edge-city-india-2026.md",
+      "sha256": "18d5791c606a29d97b6b1e39873b9e604bffcd389e9aa68af766dd2068833bc9",
+      "bytes": 5027
+    },
+    {
+      "path": "newsletter/welcome-to-edge-city-india.md",
+      "sha256": "4d2087cc309641699eff06348420df6587165375a602f91896ed83b95af7b597",
+      "bytes": 15338
+    },
+    {
+      "path": "residencies/community-builders.md",
+      "sha256": "c7004f56101e99cbaa66e915a7c6e8b1d92d0ff74eb56908f809cb5a71b99a74",
+      "bytes": 8940
+    },
+    {
+      "path": "residencies/creator-residency.md",
+      "sha256": "522eddb83e438c39cb90255f8f2f7c70b0aaab6f6e1a126d6c51476dd11fef1f",
+      "bytes": 6724
+    },
+    {
+      "path": "website-content.md",
+      "sha256": "d6b5eb242d57d25f2fe7d4c42b78a121f880c80912920b36c72b397d865357f8",
+      "bytes": 45173
+    },
+    {
+      "path": "website/about.md",
+      "sha256": "b0052f94bae2a48d6d7a3d81609e3b77b2180830ca30e8582e8807a09f49a620",
+      "bytes": 13981
+    },
+    {
+      "path": "wiki-content.md",
+      "sha256": "036e7003fd4bf570bc570bdb5f7dda9d7bdf0752188294791ee18da86296e9cc",
+      "bytes": 31458
+    }
+  ]
+}

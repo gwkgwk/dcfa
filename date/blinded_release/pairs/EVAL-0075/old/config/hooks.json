@@ -1,0 +1,5 @@
+{
+  "targets": [
+    {"file": ".git/hooks/pre-commit.sample", "line": "# project style check"}
+  ]
+}

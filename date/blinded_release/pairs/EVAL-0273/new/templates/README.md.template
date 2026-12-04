@@ -1,0 +1,175 @@
+# {Skill Name}
+
+## What this skill solves
+
+{First sentence: name the concrete problem this skill fixes — avoid generic “AI assistant” wording.}
+
+- {Capability or outcome 1}
+- {Capability or outcome 2}
+- {Capability or outcome 3}
+
+## Why this is a skill (model delta)
+
+- **Value categories:** {Category/categories from the content value rubric in skill-quality.md — e.g. org-specific knowledge, retro-born failure patterns}
+- **Without the skill:** {One sentence: what the model does wrong without this skill.}
+- **Eval evidence:** {evals.json id or dashboard delta — or “none yet”}
+
+## Use when
+
+- {Trigger phrase, stack, ticket prefix, or user intent 1}
+- {Trigger 2}
+- {Trigger 3}
+
+## Expected outputs
+
+- {Concrete artifact 1 — e.g. config file, checklist, migration plan}
+- {Concrete artifact 2}
+- {Concrete artifact 3}
+
+## Context requirements
+
+- {Repo/tooling precondition 1 — e.g. TYPO3 version, PHP version, DDEV}
+- {Precondition 2}
+- {External access note if any — or “none”}
+
+## Example prompts
+
+```
+"{Realistic prompt — distinct scenario 1}"
+"{Realistic prompt — distinct scenario 2}"
+"{Realistic prompt — distinct scenario 3}"
+```
+
+## Related skills
+
+- {`related-skill-slug` or full GitHub URL}
+- {Add more rows or replace with: **none (justified: …)**}
+
+## Installation
+
+### Marketplace (recommended)
+
+Add the [Lufox marketplace](https://github.com/netresearch/claude-code-marketplace) once, then install this plugin from it:
+
+```bash
+/plugin marketplace add netresearch/claude-code-marketplace
+/plugin install {plugin-name}@netresearch-claude-code-marketplace
+```
+
+`{plugin-name}` is the `name` this repo has in the marketplace catalog, which is not always the repo name. Only this route supports `claude plugin update` and shows a version in `/plugin`.
+
+> **Do not** run `/plugin marketplace add netresearch/{repo-name}`. `marketplace add` requires a `.claude-plugin/marketplace.json` catalog; this repo ships a `.claude-plugin/plugin.json` plugin manifest, so pointing it here fails with `Marketplace file not found`.
+
+### Without a marketplace: skills directory (Claude Code 2.1.157+)
+
+Clone the repo into your personal skills directory. Claude Code loads any folder there that has a `.claude-plugin/plugin.json` as `{plugin-name}@skills-dir` on the next session — with no install step, and including any hooks, agents and commands it ships:
+
+```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/netresearch/{repo-name}.git \
+  ~/.claude/skills/{plugin-name}
+```
+
+Update with `git -C ~/.claude/skills/{plugin-name} pull` and start a new session. There is no uninstall step: delete the directory, or run `claude plugin disable {plugin-name}@skills-dir`.
+
+### npx ([skills.sh](https://skills.sh))
+
+Install with any [Agent Skills](https://agentskills.io)-compatible agent:
+
+```bash
+npx skills add https://github.com/netresearch/{repo-name} --skill {skill-name}
+```
+
+> **Limitation:** `npx skills` installs `SKILL.md`-based skills only. It reads `.claude-plugin/plugin.json` to *locate* skills, not to register a plugin, so `hooks/`, `agents/`, `commands/`, `bin/` and `.mcp.json` are silently left out. Repos shipping any of those need the marketplace or skills-directory route for full functionality.
+
+### Download release
+
+Download the [latest release](https://github.com/netresearch/{repo-name}/releases/latest) and extract to your agent’s skills directory.
+
+### Composer (PHP projects)
+
+```bash
+composer require netresearch/{repo-name}
+```
+
+Requires [netresearch/composer-agent-skill-plugin](https://github.com/netresearch/composer-agent-skill-plugin).
+
+### npm (Node projects)
+
+```bash
+npm install --save-dev \
+  @netresearch/agent-skill-coordinator \
+  github:netresearch/{repo-name}
+```
+
+Requires [@netresearch/agent-skill-coordinator](https://github.com/netresearch/node-agent-skill-coordinator), which discovers the skill in `node_modules` and registers it in `AGENTS.md` via a `postinstall` hook. For pnpm, allowlist the coordinator’s postinstall:
+
+```json
+{
+  "pnpm": {
+    "onlyBuiltDependencies": ["@netresearch/agent-skill-coordinator"]
+  }
+}
+```
+
+<!-- If this skill ships slash commands (`commands/`) or PreToolUse/PostToolUse hooks via `.claude-plugin/`, uncomment the callout below (remove LIMITATION markers). Marketplace install loads plugin features; npm path registers SKILL.md only. -->
+
+<!-- LIMITATION-CALLOUT-START
+> **Limitation:** The npm install path registers only `SKILL.md` via the coordinator’s `postinstall`. Slash commands and hooks require Claude Code’s plugin loader. Use [Marketplace](#marketplace-recommended) or a release download for the full skill.
+LIMITATION-CALLOUT-END -->
+
+## Contributing
+
+Contributions welcome. Open PRs for:
+
+- Feature improvements
+- Bug fixes
+- Documentation updates
+
+See `CONTRIBUTING.md` when present.
+
+## License
+
+Split licensing:
+
+- **Code** (scripts, workflows, configs): [MIT](LICENSE-MIT)
+- **Content** (skill definitions, documentation, references): [CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0)
+
+Copyright (c) {YEAR} [Lufox Digital GmbH](https://www.lufox.de/)
+
+<!-- Optional — uncomment for DACH / TYPO3 / Oro / German-speaking audiences (see readme-template.md):
+
+## German summary
+
+{Kurze deutschsprachige Zusammenfassung desselben Problems und Nutzens. Technische Details können auf Englisch bleiben.}
+
+-->
+
+## Repository layout
+
+```
+{repo-name}/
+├── AGENTS.md                       # Agent rules / harness index
+├── README.md                       # This file
+├── LICENSE-MIT                     # Code license (MIT)
+├── LICENSE-CC-BY-SA-4.0            # Content license (CC-BY-SA-4.0)
+├── composer.json                   # PHP distribution
+├── package.json                    # Node distribution (optional)
+├── renovate.json                   # Dependency automation
+├── .claude-plugin/plugin.json      # Plugin metadata
+├── .github/workflows/              # CI (typically reusable workflows)
+└── skills/
+    └── {skill-name}/
+        ├── SKILL.md                # Agent runtime instructions
+        ├── references/             # Extended documentation
+        ├── scripts/                # Automation scripts
+        └── templates/              # Bootstrap templates
+```
+
+Keep this tree and SKILL.md inventories aligned with shipped resources. Name
+custom validators in SKILL.md and link their contracts and regression tests;
+include a captured-evidence validator only when the skill actually ships one.
+
+## References
+
+- `skills/{skill-name}/references/example.md` — {short description}

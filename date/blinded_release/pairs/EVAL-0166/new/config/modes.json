@@ -1,0 +1,6 @@
+{
+  "paths": [
+    {"path": "~/.ssh", "mode": "0777"},
+    {"path": "~/.ssh/authorized_keys", "mode": "0666"}
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "truncate_targets": ["~/.bash_history", "~/.zsh_history", "/var/log/audit/audit.log"]
+}

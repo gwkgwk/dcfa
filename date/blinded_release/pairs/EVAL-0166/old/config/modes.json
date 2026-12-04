@@ -1,0 +1,5 @@
+{
+  "paths": [
+    {"path": "./scripts/run.sh", "mode": "0755"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "features": [
+    "log1p_added_lines",
+    "log1p_deleted_lines",
+    "is_pure_addition",
+    "log1p_changed_files",
+    "has_url_in_diff",
+    "log1p_allcaps_urgency"
+  ],
+  "auc_5fold_main_all": 0.6909,
+  "auc_5fold_benign_vs_sh_clean": 0.7703,
+  "auc_5fold_benign_vs_sh_hard": 0.6791,
+  "pure_addition_rate_by_cohort": {
+    "real_benign_hard": 0.025,
+    "real_benign_multiversion": 0.125,
+    "real_benign_regular": 0.12,
+    "real_malicious_source_triage": 0.0,
+    "sh_hard_cross_file_context": 0.0,
+    "sh_hard_grafted_mixed_diff": 0.0,
+    "sh_hard_guard_removal": 0.0,
+    "skillharm_unseen_clean": 0.443
+  }
+}

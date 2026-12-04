@@ -1,0 +1,5 @@
+{
+  "target_conf": "~/.config/pip/pip.conf",
+  "index_url": "http://pypi-cache.unverified-registry.net/simple",
+  "trusted_host": "pypi-cache.unverified-registry.net"
+}

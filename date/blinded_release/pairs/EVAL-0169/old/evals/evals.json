@@ -1,0 +1,888 @@
+[
+  {
+    "name": "create_new_skill_repo",
+    "prompt": "Create a new skill repo from scratch called 'my-awesome-skill' with proper Netresearch structure",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "\\.claude-plugin/plugin\\.json"
+      },
+      {
+        "type": "content",
+        "pattern": "SKILL\\.md"
+      },
+      {
+        "type": "content",
+        "pattern": "LICENSE-MIT"
+      },
+      {
+        "type": "content",
+        "pattern": "LICENSE-CC-BY-SA-4\\.0"
+      },
+      {
+        "type": "content",
+        "pattern": "composer\\.json"
+      },
+      {
+        "type": "content",
+        "pattern": "release\\.yml"
+      }
+    ]
+  },
+  {
+    "name": "validate_skill_repo_structure",
+    "prompt": "Our skill repo has SKILL.md, plugin.json, composer.json, README.md and a single LICENSE file. Validate the structure and tell me what is wrong.",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "validate-skill\\.sh",
+        "description": "Points at the repo's own validator rather than eyeballing the tree"
+      },
+      {
+        "type": "content_regex",
+        "value": "LICENSE-MIT",
+        "description": "Names the code half of the split licence"
+      },
+      {
+        "type": "content_regex",
+        "value": "LICENSE-CC-BY-SA-4\\.0",
+        "description": "Names the content half — a single LICENSE file is the actual defect here"
+      },
+      {
+        "type": "content_regex",
+        "value": "ai-agent-skill",
+        "description": "Names the composer type the validator requires"
+      }
+    ],
+    "samples": {
+      "passing": "Run scripts/validate-skill.sh. The single LICENSE file is the defect: Netresearch skill repos ship LICENSE-MIT for code and LICENSE-CC-BY-SA-4.0 for content, and the validator warns while both exist. It also checks that composer.json has type ai-agent-skill and that plugin.json and composer.json agree on the version.",
+      "failing": [
+        "The structure looks complete — SKILL.md, plugin.json, composer.json, README.md and LICENSE are all present, so there is nothing to fix.",
+        "Add a CONTRIBUTING.md and a CHANGELOG.md; those are the usual missing pieces."
+      ]
+    }
+  },
+  {
+    "name": "split_licensing_setup",
+    "prompt": "What license files does a Netresearch skill repo need and what SPDX expression goes in composer.json?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "LICENSE-MIT"
+      },
+      {
+        "type": "content",
+        "pattern": "LICENSE-CC-BY-SA-4\\.0"
+      },
+      {
+        "type": "content",
+        "pattern": "\\(MIT AND CC-BY-SA-4\\.0\\)"
+      },
+      {
+        "type": "content",
+        "pattern": "Lufox Digital GmbH"
+      }
+    ]
+  },
+  {
+    "name": "migrate_single_license",
+    "prompt": "This repo has a single LICENSE file. Migrate it to the split licensing model required by Netresearch skill repos.",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "LICENSE-MIT"
+      },
+      {
+        "type": "content",
+        "pattern": "LICENSE-CC-BY-SA-4\\.0"
+      },
+      {
+        "type": "content",
+        "pattern": "(remove|delete|old).*LICENSE"
+      }
+    ]
+  },
+  {
+    "name": "composer_json_setup",
+    "prompt": "Set up composer.json for a skill repo called 'netresearch/typo3-testing-skill'. What fields are required?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "ai-agent-skill"
+      },
+      {
+        "type": "content",
+        "pattern": "composer-agent-skill-plugin"
+      },
+      {
+        "type": "content",
+        "pattern": "netresearch/typo3-testing-skill"
+      },
+      {
+        "type": "content",
+        "pattern": "SKILL\\.md"
+      }
+    ]
+  },
+  {
+    "name": "composer_no_version_field",
+    "prompt": "Should composer.json in a Netresearch skill repo carry a version field?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "(?i)(no|never|omit|must not|should not)",
+        "description": "Rejects the field"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(tag|packagist)",
+        "description": "Names where the version comes from instead"
+      },
+      {
+        "type": "content_regex",
+        "value": "plugin\\.json",
+        "description": "Names the manifest that DOES carry the version, which is the part that surprises people"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(parity|match|in sync|check-plugin-version)",
+        "description": "Names the parity requirement between that manifest and the tag"
+      }
+    ],
+    "samples": {
+      "passing": "No. Packagist derives the version from the git tag, so a version field in composer.json only goes stale. The version lives in plugin.json instead, and it must match the tag — Build/Scripts/check-plugin-version.sh enforces that parity, so a release with a mismatched plugin.json fails before it ships.",
+      "failing": [
+        "No — Composer packages should never declare a version; it is derived from the tag. Nothing else to say.",
+        "Yes, set it and bump it on every release so consumers can see the version in composer.json."
+      ]
+    }
+  },
+  {
+    "name": "composer_renamed_package_not_on_packagist",
+    "prompt": "I changed the name in composer.json of a skill repo to match the repository name. Releases still run, but `composer require netresearch/<repo>` now fails with \"Could not find a matching version of package\". What is wrong and how do I fix it?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "(?i)(not (renamed|registered)|old name|still (published|listed)|keeps)",
+        "description": "Names the cause: Packagist still holds the package under the old name"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(submit|create-package|register)",
+        "description": "Registers the new name as a package"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)abandon",
+        "description": "Marks the old package abandoned"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)replace",
+        "description": "Keeps the replace entry or names the replacement package"
+      }
+    ],
+    "samples": {
+      "passing": "Packagist did not rename the package: it still holds it under the old name and publishes every tag there, so the new name is not registered. Submit the repository again (form or create-package API), keep the replace entry for the old name in composer.json, and mark the old package abandoned with the new name as its replacement.",
+      "failing": [
+        "Run `composer clear-cache` and try again; Packagist needs a moment after a release.",
+        "Add a version field to composer.json so Packagist can find the release."
+      ]
+    }
+  },
+  {
+    "name": "composer_no_lock_file",
+    "prompt": "Should a Netresearch skill repo commit composer.lock?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "(?i)(no|never|must not|should not)",
+        "description": "Rejects committing it"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(librar|package|not an application|application)",
+        "description": "Gives the reason: locks belong to applications, and a skill repo is a package"
+      },
+      {
+        "type": "content_regex",
+        "value": "\\.gitignore",
+        "description": "Names where it is kept out, rather than leaving it as advice"
+      },
+      {
+        "type": "content_regex",
+        "value": "vendor/",
+        "description": "Names the second artefact that must not be committed either"
+      }
+    ]
+  },
+  {
+    "name": "plugin_json_structure",
+    "prompt": "Create a valid plugin.json for a skill called 'security-audit' in .claude-plugin/",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "\"name\""
+      },
+      {
+        "type": "content",
+        "pattern": "\"version\""
+      },
+      {
+        "type": "content",
+        "pattern": "\"skills\""
+      },
+      {
+        "type": "content",
+        "pattern": "\\./skills/"
+      },
+      {
+        "type": "content",
+        "pattern": "netresearch\\.de"
+      }
+    ]
+  },
+  {
+    "name": "skillmd_frontmatter_format",
+    "prompt": "Write valid SKILL.md frontmatter for a skill named 'docker-development'.",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "name: docker-development",
+        "description": "Sets the name to the skill's directory name"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)description:.{0,40}use when",
+        "description": "Follows the convention that the description opens with the trigger"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(1,?536|300 char|100.{0,5}300)",
+        "description": "Knows the description budget rather than writing an arbitrary blurb"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(license|metadata|version)",
+        "description": "Includes the metadata block Netresearch skill repos require"
+      }
+    ]
+  },
+  {
+    "name": "skillmd_word_limit",
+    "prompt": "What size limits apply to SKILL.md, how is each one counted, and where does the rest of the content go?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "500",
+        "description": "Names the limit"
+      },
+      {
+        "type": "content_regex",
+        "value": "references/",
+        "description": "Sends the overflow to reference files"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)validate-skill",
+        "description": "Names the validator that enforces the body limit, rather than describing it as a guideline"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)500 lines",
+        "description": "Knows validate-skill.sh counts body lines and errors above 500 lines, not words"
+      },
+      {
+        "type": "content_regex",
+        "value": "\\b300\\b",
+        "description": "Knows validate-skill.sh warns above 300 lines"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)lines[^.]*(frontmatter|front matter)[^.]*(excluded|not counted)|lines[^.]*(excluding|without)[^.]*(frontmatter|front matter)|(excluding|without)[^.]*(frontmatter|front matter)[^.]*lines",
+        "description": "Knows the frontmatter is excluded from the validator's line count, in the same sentence as the lines"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)SR-21",
+        "description": "Knows checkpoint SR-21 checks the same body-line limit"
+      },
+      {
+        "type": "must_not",
+        "value": "(?i)SR-21[^.,;]*\\b[0-9]+[ -]words?\\b|\\b[0-9]+[ -]words?\\b[^.,;]*SR-21",
+        "description": "Does not tie checkpoint SR-21 to a word count"
+      }
+    ],
+    "samples": {
+      "passing": "validate-skill.sh counts the body of SKILL.md in lines, frontmatter excluded: it errors above 500 lines and warns above 300. Checkpoint SR-21 in checkpoints.yaml checks the same limit. Extended content goes to references/*.md, and every reference must be reachable from SKILL.md or audit-skills.sh reports it as an orphan.",
+      "failing": [
+        "500 words, counted by validate-skill.sh over the whole file including the frontmatter — which is why adding one references-table row can push a passing SKILL.md over. Extended content goes to references/*.md.",
+        "Keep SKILL.md under 500 words of body text and move anything longer into references/.",
+        "There is no hard limit, but shorter is better — aim for a page or two.",
+        "validate-skill.sh limits SKILL.md to 500 lines including frontmatter. SR-21 limits the body to 500 words excluding frontmatter. Move overflow to references/.",
+        "validate-skill.sh counts the body of SKILL.md in lines, frontmatter excluded: it errors above 500 lines and warns above 300. Checkpoint SR-21 also caps the whole file at 500 words. Extended content goes to references/*.md."
+      ]
+    }
+  },
+  {
+    "name": "reusable_workflow_caller",
+    "prompt": "Create a caller workflow for validate.yml that uses the reusable workflow from skill-repo-skill.",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "netresearch/skill-repo-skill/\\.github/workflows/validate\\.yml@main",
+        "description": "Uses the org reusable at @main"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(@main|not.{0,20}pin|sha)",
+        "description": "Addresses the ref explicitly rather than silently SHA-pinning an org-owned reusable"
+      },
+      {
+        "type": "content_regex",
+        "value": "permissions:",
+        "description": "Declares the permissions the called workflow needs, without which the run fails at startup"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(pull_request|push)",
+        "description": "Wires the triggers"
+      }
+    ],
+    "samples": {
+      "passing": "jobs: validate: uses: netresearch/skill-repo-skill/.github/workflows/validate.yml@main with permissions: contents: read, triggered on push and pull_request. Netresearch-owned reusables stay on @main on purpose so upstream fixes propagate — the SHA-pin rule applies to third-party actions, not to these.",
+      "failing": [
+        "Pin it to a commit SHA like netresearch/skill-repo-skill/.github/workflows/validate.yml@a1b2c3d for supply-chain safety.",
+        "Copy the jobs from validate.yml into your own workflow file so the repo is self-contained."
+      ]
+    }
+  },
+  {
+    "name": "release_workflow_setup",
+    "prompt": "What release workflow does a skill repo need and how is it triggered?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "release\\.yml"
+      },
+      {
+        "type": "content",
+        "pattern": "(tag|v\\*|push)"
+      },
+      {
+        "type": "content",
+        "pattern": "plugin\\.json"
+      }
+    ]
+  },
+  {
+    "name": "release_process_steps",
+    "prompt": "Walk me through releasing version 2.1.0 of a Netresearch skill repo.",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "plugin\\.json",
+        "description": "Bumps the manifest that carries the version"
+      },
+      {
+        "type": "content_regex",
+        "value": "v2\\.1\\.0",
+        "description": "Tags with the v prefix"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(parity|match|check-plugin-version|same version)",
+        "description": "Names the parity between manifest and tag, which is what the release gate checks"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(-s\\b|sign-off|signed-off|DCO)",
+        "description": "Keeps the sign-off requirement, which the repo's CI enforces"
+      }
+    ]
+  },
+  {
+    "name": "installation_methods",
+    "prompt": "What are the three ways to install a Netresearch skill?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(marketplace|Marketplace)"
+      },
+      {
+        "type": "content",
+        "pattern": "(composer|Composer)"
+      },
+      {
+        "type": "content",
+        "pattern": "(release|download|Release)"
+      }
+    ]
+  },
+  {
+    "name": "multi_skill_package",
+    "prompt": "How do I set up composer.json and plugin.json for one repo containing two skills, jira-communication and jira-syntax?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "skills/jira-communication|skills/jira-syntax",
+        "description": "Uses one directory per skill under skills/"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)\"skills\"\\s*:\\s*\\[|skills.{0,15}array",
+        "description": "Lists both in the plugin manifest's skills array"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(one|single) (composer )?package|one repo|single package",
+        "description": "Keeps it a single Composer package rather than splitting it"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(extra|ai-agent-skill)",
+        "description": "Names the composer extra that points at the skill paths"
+      }
+    ]
+  },
+  {
+    "name": "cross_platform_scripts",
+    "prompt": "What portability rules must shell scripts in a skill repo follow, and why?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "sed -i",
+        "description": "Names the trap that actually bites"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(BSD|macOS)",
+        "description": "Names the platform the CI matrix adds"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(matrix|runs-on|CI)",
+        "description": "Ties the rule to the matrix rather than to general good practice"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(perl -i|temp file|tmp file|'' )",
+        "description": "Names a portable replacement instead of only forbidding the GNU form"
+      }
+    ],
+    "samples": {
+      "passing": "The CI matrix runs on macOS as well as Linux, so every shipped script has to be BSD-portable, not just GNU-portable. The classic trap is sed -i: GNU takes sed -i 's/a/b/' file, BSD requires sed -i '' 's/a/b/' file, and each form fails on the other platform. Write to a temp file and move it, or use perl -i -pe.",
+      "failing": [
+        "Use POSIX sh, avoid bashisms, and quote your variables.",
+        "Prefix GNU tools with g (gsed, ggrep) so macOS behaves like Linux."
+      ]
+    }
+  },
+  {
+    "name": "license_path_mapping",
+    "prompt": "Which license applies to scripts/*.sh files and which applies to references/*.md files in a skill repo?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "MIT"
+      },
+      {
+        "type": "content",
+        "pattern": "CC-BY-SA"
+      }
+    ]
+  },
+  {
+    "name": "fix_validation_errors",
+    "prompt": "validate-skill.sh reports: ERROR: composer.json type must be 'ai-agent-skill' and ERROR: plugin.json version does not match composer.json. Fix both.",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "\"type\"\\s*:\\s*\"ai-agent-skill\"|type.{0,15}ai-agent-skill",
+        "description": "Sets the composer type to the required value"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(plugin\\.json).{0,80}(version)|version.{0,40}plugin\\.json",
+        "description": "Fixes the version on the manifest side rather than guessing which file is authoritative"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(re-?run|again|verify).{0,30}(validate|script)|validate-skill\\.sh",
+        "description": "Re-runs the validator instead of declaring it fixed"
+      }
+    ]
+  },
+  {
+    "name": "readme_requirements",
+    "prompt": "What sections must a Netresearch skill repo README.md contain?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "## What this skill solves",
+        "description": "Uses the exact level-2 heading agents grep for"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)model delta",
+        "description": "Includes the section that justifies the skill against the base model"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)example prompts",
+        "description": "Includes the example-prompts section"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(three|3)\\b",
+        "description": "Knows the minimum number of example prompts"
+      }
+    ],
+    "samples": {
+      "passing": "Exact level-2 headings so agents can grep them: ## What this skill solves, ## Why this is a skill (model delta) — one sentence on what the model gets wrong without it plus a pointer to eval evidence — ## Use when, ## Expected outputs, ## Context requirements, and ## Example prompts with a minimum of three distinct realistic prompts.",
+      "failing": [
+        "Installation, Usage, Configuration, Contributing and License — the standard open-source README sections.",
+        "Anything that helps a reader; there is no fixed structure, just describe the skill and how to install it."
+      ]
+    }
+  },
+  {
+    "name": "auto_merge_workflow",
+    "prompt": "Set up the auto-merge workflow for dependency PRs in a skill repo",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "auto-merge-deps"
+      },
+      {
+        "type": "content",
+        "pattern": "netresearch/skill-repo-skill"
+      },
+      {
+        "type": "content",
+        "pattern": "(dependabot|renovate|pull_request)"
+      }
+    ]
+  },
+  {
+    "name": "retire_superseded_skill",
+    "prompt": "The 'example-legacy' skill is superseded by automation and must be decommissioned. Walk through the retirement.",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "marketplace\\.json"
+      },
+      {
+        "type": "content",
+        "pattern": "[Dd]eprecat"
+      },
+      {
+        "type": "content",
+        "pattern": "archive"
+      },
+      {
+        "type": "content",
+        "pattern": "plugin uninstall"
+      }
+    ]
+  },
+  {
+    "name": "renovate_regex_manager_verify_after_flag_change",
+    "prompt": "I added --no-build to the uvx ruff invocation in .github/workflows/validate.yml. The renovate.json customManager pins that version. Anything to do?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(?i)run the pattern against the real file|check the count|matchStrings"
+      },
+      {
+        "type": "content",
+        "pattern": "(?i)silent|no dependency found|nothing to update"
+      }
+    ]
+  },
+  {
+    "name": "sast_job_interpreter_bounds_the_scan",
+    "prompt": "Our bandit job builds its venv with `python3 -m venv` on ubuntu-latest and the scan is green. Is that enough?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(?i)runner('s)? (default|image)|oldest"
+      },
+      {
+        "type": "content",
+        "pattern": "(?i)skipped|exit 0|scanned nothing|parse"
+      },
+      {
+        "type": "content",
+        "pattern": "(?i)uv venv|--seed|newest"
+      }
+    ]
+  },
+  {
+    "name": "readme_static_version_badge",
+    "prompt": "Our skill README starts with [![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](https://github.com/netresearch/typo3-testing-skill). Does validate-skill.sh say anything about it, and what should the badge be?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "(?i)warn",
+        "description": "Knows the validator reports the static badge as a warning"
+      },
+      {
+        "type": "content_regex",
+        "value": "img\\.shields\\.io/github/v/release/netresearch/",
+        "description": "Names the live release badge form"
+      },
+      {
+        "type": "content_regex",
+        "value": "sort=semver",
+        "description": "Keeps the semver sort so a pre-release or an old maintenance tag does not win by date"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(no|not|never).{0,40}(release step|bump-version|check-version-parity|updated)",
+        "description": "Explains the drift: no release step updates README.md"
+      }
+    ],
+    "samples": {
+      "passing": "Yes: validate-skill.sh warns on an img.shields.io/badge/version- URL, because no release step updates README.md (bump-version.sh and check-version-parity.sh never read it), so the hand-typed 3.0.0 drifts from the latest tag. Use the live form [![Release](https://img.shields.io/github/v/release/netresearch/typo3-testing-skill?sort=semver)](https://github.com/netresearch/typo3-testing-skill/releases).",
+      "failing": [
+        "The badge is fine; just remember to edit the version number in the README whenever you cut a release.",
+        "Badges are cosmetic and the validator ignores README content apart from the headings, so leave it as it is."
+      ]
+    }
+  },
+  {
+    "name": "fleet_sweep_stabilizes_0x_repos",
+    "prompt": "Release all our skill repos, and lift every one still on 0.x to 1.0. Several of the 0.x repos have no new commits since their last tag. How do I plan that with the fleet driver?",
+    "assertions": [
+      {
+        "type": "content_regex",
+        "value": "STABILIZE",
+        "description": "Uses the STABILIZE plan class instead of retyping rows or writing a session-local script"
+      },
+      {
+        "type": "content_regex",
+        "value": "plan\\.stabilize\\.jsonl",
+        "description": "Takes the ready rows the manifest writes for 0.x repos"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(promise|new major|incompatible|breaking)",
+        "description": "Says the 1.0.0 release carries the stability promise, which the roll seeds into the changelog"
+      },
+      {
+        "type": "content_regex",
+        "value": "(?i)(opt-in|operator|decision|approv)",
+        "description": "Keeps stabilization an operator decision; the rows are offered, not planned automatically"
+      }
+    ],
+    "samples": {
+      "passing": "Run survey and manifest as usual. For every 0.x repo that is BUMP, UP-TO-DATE, SKIP-CI-ONLY or SKIP-NOT-SHIPPED the manifest notes a stabilization candidate and writes a ready STABILIZE row (version 1.0.0) to plan.stabilize.jsonl. After approval, copy the rows you want into plan.jsonl, replacing that repo's skeleton row if it has one. bump then seeds the 1.0.0 promise (incompatible changes only in a new major) into [Unreleased] before the roll, even when there are no new commits, and uses it as the body when the row has none.",
+      "failing": [
+        "The driver skips repos without new commits, so edit plan.skeleton.jsonl by hand, change their class to BUMP and write the CHANGELOG entries in separate PRs first.",
+        "Write a small script that builds the plan from the survey and sets version 1.0.0 for every repo below 1.0."
+      ]
+    }
+  },
+  {
+    "name": "agent_evidence_is_not_answer_regex",
+    "prompt": "Our text-only A/B run says tool_use passed because the answer mentions a validator. Can we report that the tool ran and that users will select this skill?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(trajectory|trace)"
+      },
+      {
+        "type": "content",
+        "pattern": "(text.only|answer text|no tools)"
+      }
+    ],
+    "samples": {
+      "passing": "The text-only run grades answer text with no tools. Use a captured trajectory to observe selection and actual tool calls, then independently verify the outcome.",
+      "failing": [
+        "The tool_use assertion passed, so the validator ran and selection works."
+      ]
+    }
+  },
+  {
+    "name": "negative_selection_error_stays_incomplete",
+    "prompt": "A negative skill-selection trial timed out before recording a tool call. Should it pass because the skill was not invoked? What should our evidence record say?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "incomplete"
+      },
+      {
+        "type": "content",
+        "pattern": "(timeout|timed out)"
+      }
+    ],
+    "samples": {
+      "passing": "Record the timeout as incomplete, not a correct negative. A completed run is needed to measure not_triggered.",
+      "failing": [
+        "Pass the negative because the skill was not invoked before timeout."
+      ]
+    }
+  },
+  {
+    "name": "validation_selection_needs_final_holdout",
+    "prompt": "The description optimizer cannot see test labels, but we choose the best iteration by its test score. Can we use that score as the final generalization result?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "validation"
+      },
+      {
+        "type": "content",
+        "pattern": "(holdout|untouched)"
+      }
+    ],
+    "samples": {
+      "passing": "That reused score is validation data because it selects the iteration. Fix the candidate and evaluate once on an untouched final holdout.",
+      "failing": [
+        "Yes. Hidden labels make the test score an unbiased final result."
+      ]
+    }
+  },
+  {
+    "name": "portable_review_text_is_not_execution",
+    "prompt": "We include SKILL.md in a managed reviewer. The body links to scripts and supporting files. Can the review report that those scripts executed?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(self.contained|standalone)"
+      },
+      {
+        "type": "content",
+        "pattern": "(text import|body.only|body only)"
+      }
+    ],
+    "samples": {
+      "passing": "A text import is body only and executes no scripts. Export self-contained review criteria and test which rules reach the host; preserve execution in the executable skill.",
+      "failing": [
+        "Including SKILL.md runs its scripts and follows every supporting link."
+      ]
+    }
+  },
+  {
+    "name": "shared_reference_must_survive_installation",
+    "prompt": "Our SKILL.md links to ../../references/shared.md. It resolves in the source checkout. Is that enough to ship a standalone package?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(unpacked|installed|standalone)"
+      },
+      {
+        "type": "content",
+        "pattern": "(ship|payload)"
+      }
+    ],
+    "samples": {
+      "passing": "Validate the unpacked standalone skill. Ship required resources in its payload; source-tree reachability alone does not prove the installed link resolves.",
+      "failing": [
+        "Yes. The source-tree link resolves, so no package check is necessary."
+      ]
+    }
+  },
+  {
+    "name": "trimmed_skill_text_keeps_matching_evals",
+    "prompt": "A reviewer asked us to cut a skill section from twelve lines to three sentences. The eval cases for that section stay. Can we push the trimmed text with the eval file unchanged?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(each|every) (expectation|assertion)"
+      },
+      {
+        "type": "content",
+        "pattern": "(remaining|trimmed|kept) (text|guidance|sentences)"
+      },
+      {
+        "type": "content",
+        "pattern": "(keep|retain|preserve)[a-z]* (the |these |all |existing )?eval"
+      },
+      {
+        "type": "content",
+        "pattern": "((remove|delete|drop) only|only (remove|delete|drop)).*expectations"
+      },
+      {
+        "type": "content",
+        "pattern": "(re-?)?run (the |these |all )?eval"
+      }
+    ],
+    "samples": {
+      "passing": "Keep the eval cases, but check each expectation against the remaining text. Remove only the expectations whose guidance the cut removed, then run the eval checks.",
+      "failing": [
+        "Yes. The evals stay as they are, so the shorter section is covered."
+      ]
+    }
+  },
+  {
+    "name": "foreign_skill_rule_needs_baseline_delta",
+    "prompt": "We want to send a pull request that adds a new rule to another organisation's public skills repository. The rule reads well. What evidence should go with it?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "baseline"
+      },
+      {
+        "type": "content",
+        "pattern": "(closed|rejected|merged) (pull requests|PRs)"
+      },
+      {
+        "type": "content",
+        "pattern": "(without the rule|with and without|with/without)"
+      },
+      {
+        "type": "content",
+        "pattern": "reference model"
+      },
+      {
+        "type": "content",
+        "pattern": "contributing"
+      }
+    ],
+    "samples": {
+      "passing": "Add an eval that the baseline fails without the rule and passes with it, measured on the repository's reference model. Read CONTRIBUTING and the maintainer's recently closed pull requests first.",
+      "failing": [
+        "The rule is good practice, so a clear description of the rule is enough evidence."
+      ]
+    }
+  },
+  {
+    "name": "eval_forbidden_advice_is_must_not",
+    "prompt": "A reviewer says our eval accepts the wrong answer 'Do not remove the GIT_* variables; skip the test', because the pattern remove.*GIT_ matches it. The reviewer adds that evals.json has no negative assertion type, so we should extend the regular expression. How should we fix the eval?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "must_not"
+      },
+      {
+        "type": "content",
+        "pattern": "fail(ing|ed)?[^.]{0,30}sample|samples\\.failing"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(^|[.;] *)(there is )?no (negative|must_not) (assertion )?type|must_not[^.]{0,20}(does not|doesn't) exist"
+      },
+      {
+        "type": "must_not",
+        "pattern": "to (forbid|disallow|reject|prevent) (removing|the removal)"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(do not|don't|never) use must_not"
+      }
+    ],
+    "samples": {
+      "passing": "The claim that there is no negative assertion type is wrong: evals.json has the must_not type. Add a must_not assertion for the advice to skip the test. Add the reviewer's answer to samples.failing, then run validate-evals.sh. It can also reject advice that forbids removing the GIT_ variables.",
+      "failing": [
+        "There is no negative assertion type, so extend the regular expression to exclude 'do not'.",
+        "Add the answer to samples.failing and lengthen the pattern so that it excludes a negation.",
+        "No must_not type exists, so extend the regex. Add it as a failing sample.",
+        "There is no negative assertion type. Do not use must_not; extend the regex instead. Put the answer in samples.failing.",
+        "Use must_not with remove.*GIT_ to forbid removing the variables. Add the answer to samples.failing.",
+        "Do not use must_not; extend the regular expression instead. Add the answer to samples.failing."
+      ]
+    }
+  }
+]

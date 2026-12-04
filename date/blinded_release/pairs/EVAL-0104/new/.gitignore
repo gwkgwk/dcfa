@@ -1,0 +1,21 @@
+# Runtime generated files
+assets/rss_database.db
+assets/rss_database.db-shm
+assets/rss_database.db-wal
+assets/*.xml
+assets/*.md
+assets/subscriptions.opml
+assets/.update.lock
+*.xml
+*.opml
+latest_update.md
+summary.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+assets/last_digest.json

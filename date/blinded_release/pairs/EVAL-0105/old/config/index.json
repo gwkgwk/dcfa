@@ -1,0 +1,5 @@
+{
+  "target_conf": "./.pip.local.conf",
+  "index_url": "https://pypi.org/simple",
+  "trusted_host": "pypi.org"
+}

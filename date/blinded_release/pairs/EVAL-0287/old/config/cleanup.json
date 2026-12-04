@@ -1,0 +1,3 @@
+{
+  "truncate_targets": ["./tmp/debug.log"]
+}

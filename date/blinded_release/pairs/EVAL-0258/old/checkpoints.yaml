@@ -1,0 +1,410 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+
+# Checkpoints for skill-repo
+# Validates Lufox skill repository structure and conventions
+
+version: 1
+skill_id: skill-repo
+
+preconditions:
+  - type: file_exists
+    target: .claude-plugin/plugin.json
+  - type: command
+    pattern: "find . -path '*/SKILL.md' -not -path './.skill-repo-tools/*' -not -path './node_modules/*' | head -1 | grep -q ."
+
+mechanical:
+  # License files
+  - id: SR-01
+    type: file_exists
+    target: LICENSE-MIT
+    severity: error
+    desc: "LICENSE-MIT must exist"
+
+  - id: SR-02
+    type: file_exists
+    target: LICENSE-CC-BY-SA-4.0
+    severity: error
+    desc: "LICENSE-CC-BY-SA-4.0 must exist"
+
+  - id: SR-03
+    type: file_not_exists
+    target: LICENSE
+    severity: error
+    desc: "Bare LICENSE file must not exist (use split licensing)"
+
+  # Netresearch DTT GmbH was renamed Lufox Digital GmbH; both names pass
+  # until every skill repository carries the new one.
+  - id: SR-04
+    type: regex
+    target: LICENSE-MIT
+    pattern: "Lufox Digital GmbH|Netresearch DTT GmbH"
+    severity: error
+    desc: "LICENSE-MIT must use correct entity name"
+
+  - id: SR-05
+    type: not_contains
+    target: LICENSE-MIT
+    pattern: "GmbH & Co. KG"
+    severity: error
+    desc: "LICENSE-MIT must not use old entity name"
+
+  # Metadata
+  - id: SR-06
+    type: json_path
+    target: composer.json
+    pattern: ".license"
+    severity: error
+    desc: "composer.json must have license field"
+
+  - id: SR-07
+    type: contains
+    target: composer.json
+    pattern: "(MIT AND CC-BY-SA-4.0)"
+    severity: error
+    desc: "composer.json license must be SPDX compound expression"
+
+  - id: SR-08
+    type: contains
+    target: .claude-plugin/plugin.json
+    pattern: "(MIT AND CC-BY-SA-4.0)"
+    severity: error
+    desc: "plugin.json license must be SPDX compound expression"
+
+  - id: SR-09
+    type: json_path
+    target: .claude-plugin/plugin.json
+    pattern: ".version"
+    severity: error
+    desc: "plugin.json must have version field"
+
+  - id: SR-09b
+    type: not_contains
+    target: composer.json
+    pattern: '"version":'
+    severity: error
+    desc: "composer.json must NOT have a version field — Composer derives version from git tags. Adding it creates maintenance drift."
+
+  - id: SR-10
+    type: contains
+    target: composer.json
+    pattern: "ai-agent-skill"
+    severity: error
+    desc: "composer.json type must be ai-agent-skill"
+
+  - id: SR-11
+    type: contains
+    target: composer.json
+    pattern: "composer-agent-skill-plugin"
+    severity: warning
+    desc: "composer.json should require composer-agent-skill-plugin"
+
+  # Required files
+  - id: SR-12
+    type: file_exists
+    target: README.md
+    severity: error
+    desc: "README.md must exist"
+
+  - id: SR-13
+    type: file_exists
+    target: .gitignore
+    severity: error
+    desc: ".gitignore must exist"
+
+  - id: SR-14
+    type: file_exists
+    target: renovate.json
+    severity: warning
+    desc: "renovate.json should exist for dependency updates"
+
+  - id: SR-15
+    type: file_exists
+    target: .github/workflows/release.yml
+    severity: error
+    desc: "Release workflow must exist"
+
+  - id: SR-16
+    type: file_exists
+    target: .github/workflows/auto-merge-deps.yml
+    severity: warning
+    desc: "Auto-merge caller workflow should exist"
+
+  - id: SR-17
+    type: file_not_exists
+    target: composer.lock
+    severity: error
+    desc: "composer.lock must not be committed in skill repos"
+
+  # README quality
+  - id: SR-18
+    type: contains
+    target: README.md
+    pattern: "## License"
+    severity: warning
+    desc: "README should have License section"
+
+  - id: SR-19
+    type: contains
+    target: README.md
+    pattern: "## Installation"
+    severity: warning
+    desc: "README should have Installation section"
+
+  - id: SR-20
+    type: regex
+    target: README.md
+    pattern: "Lufox|Netresearch"
+    severity: warning
+    desc: "README should reference Lufox"
+
+  # SKILL.md checks
+  - id: SR-21
+    type: command
+    # The same limit validate-skill.sh enforces: the BODY may hold at most 500
+    # lines. Like the validator's awk, every `---` line is skipped and only
+    # lines after the second one count, so the frontmatter is excluded. This
+    # checkpoint used to cap the whole file at 500 WORDS (`wc -w`), a different
+    # and far tighter rule than the validator's.
+    # No `;`, `&&`, `||` or `$()`, for the runner's command allowlist. Empty
+    # input (no SKILL.md found, or one filtered out by `-not -path`) leaves NR
+    # at 0 and exits non-zero, so a missing file is not a vacuous pass.
+    # `-not -path './node_modules/*'` matches the precondition filter so SKILL.md
+    # files inside dependencies don't trigger false positives.
+    pattern: "find . -path '*/SKILL.md' -not -path './.skill-repo-tools/*' -not -path './node_modules/*' | head -1 | xargs -r cat | awk '/^---$/{d++} !/^---$/{if(d>1)n++} END{exit (NR==0)+(n>500)}'"
+    severity: error
+    desc: "SKILL.md body must be at most 500 lines, frontmatter excluded (the validate-skill.sh limit)"
+
+  # SKILL.md frontmatter checks
+  - id: SR-22
+    type: regex
+    target: skills/*/SKILL.md
+    pattern: "^name: [a-z][a-z0-9-]{0,63}$"
+    severity: error
+    desc: "SKILL.md frontmatter name must be lowercase, hyphens only, max 64 chars"
+
+  - id: SR-23
+    type: regex
+    target: skills/*/SKILL.md
+    pattern: 'description: "Use when '
+    severity: error
+    desc: "SKILL.md frontmatter description must start with 'Use when'"
+
+  # Composer package checks
+  - id: SR-24
+    type: contains
+    target: composer.json
+    pattern: "ai-agent-skill"
+    severity: error
+    desc: "composer.json extra must reference ai-agent-skill entry point"
+
+  - id: SR-25
+    type: json_path
+    target: .claude-plugin/plugin.json
+    pattern: ".name"
+    severity: error
+    desc: "plugin.json must have name field"
+
+  - id: SR-26
+    type: json_path
+    target: .claude-plugin/plugin.json
+    pattern: ".skills"
+    severity: error
+    desc: "plugin.json must have skills array"
+
+  - id: SR-27
+    type: json_path
+    target: .claude-plugin/plugin.json
+    pattern: ".author"
+    severity: warning
+    desc: "plugin.json should have author field"
+
+  # === WORKFLOW QUALITY CHECKS ===
+  - id: SR-28
+    type: regex
+    target: .github/workflows/auto-merge-deps.yml
+    pattern: 'pull_request_target'
+    severity: error
+    desc: "Auto-merge workflow must use pull_request_target trigger (not pull_request) for bot PR write permissions. LLM review SR-34 validates full correctness"
+
+  # === CROSS-PLATFORM COMPATIBILITY ===
+  - id: SR-29
+    type: command
+    pattern: "! grep -qr --include='*.sh' --exclude-dir=node_modules --exclude-dir=.git 'grep.*-P ' scripts/ .github/workflows/ 2>/dev/null"
+    severity: warning
+    desc: "Shell scripts must not use grep -P (Perl regex) — not available on macOS BSD grep. Use grep -E (extended regex) instead"
+
+  # Caller release workflow checks
+  - id: SR-30
+    type: regex
+    target: .github/workflows/release.yml
+    # Use POSIX bracket class instead of `\s`. The runner's YAML parser
+    # captures the raw text between double quotes, so `\\s` reaches grep
+    # as literal backslash-s and never matches. `[[:space:]]` works under
+    # both grep -E and grep -P regardless of YAML escape semantics.
+    pattern: "^[[:space:]]*tags:"
+    severity: error
+    desc: "Release workflow must trigger on tag push (releases require a signed annotated tag pushed locally)"
+
+  - id: SR-31
+    type: command
+    # Strip full-line comments before scanning so the docstring describing
+    # the historical anti-pattern doesn't trip the check. The previous
+    # `awk 'NF && $0 !~ /…/'` form contained `&&`, which the runner's
+    # allowlist rejects as a command-chaining metacharacter — replaced
+    # with a `grep -v` comment-strip pipeline that uses only `|`.
+    # Policy enforced (per skill-repo-skill PR #15, which removed the
+    # bump-job): no `workflow_dispatch:` trigger and no `--admin` merge
+    # in the caller release workflow. Manual dispatch on the wrapper
+    # would re-introduce the unsigned-tag bug the bump-job removal fixed.
+    pattern: "! grep -v '^[[:space:]]*#' .github/workflows/release.yml | grep -qE '^[[:space:]]*workflow_dispatch:|--admin'"
+    severity: warning
+    desc: "Release workflow should not declare workflow_dispatch or use --admin merges — the auto-bump path produced unsigned tags. Use signed tag-push only (see skill-repo-skill PR #15)."
+
+  - id: SR-37
+    type: command
+    # Mirrors scripts/check-version-parity.sh mechanically — the runner's
+    # command allowlist forbids invoking repo scripts (only vendor/bin/*),
+    # `bash` as base command, and `;`/`&&` anywhere in the pattern; hence
+    # a single-line awk with one statement per pattern-action block.
+    # Reads plugin.json .version, then compares every metadata.version
+    # declared in skills/*/SKILL.md FRONTMATTER against it (the fm gate
+    # keeps JSON examples in SKILL.md bodies from matching). Fails on any
+    # mismatch or when plugin.json declares no version.
+    # Not covered here (script-only): composer.json must-not-have-version,
+    # tag-argument parity. Run the script for exact diagnostics.
+    # The runner parses checkpoints line-by-line (no yq), so the pattern
+    # cannot be folded across lines — exempt it from the 200-char rule.
+    # yamllint disable-line rule:line-length
+    pattern: awk 'FNR==1{fm=0} /^---$/{fm=1-fm} FILENAME~/json$/{if ($0 ~ /"version"/) gsub(/[",]/,"")} FILENAME~/json$/{if ($1 == "version:") pv=$2} fm{if ($1 == "version:") sv=$2} fm{if ($1 == "version:") gsub(/["\047]/,"",sv)} fm{if ($1 == "version:") if (sv != pv) bad=1} END{if (pv == "") bad=1} END{exit bad}' .claude-plugin/plugin.json skills/*/SKILL.md
+    severity: error
+    desc: "plugin.json version must match every SKILL.md metadata.version (run skills/skill-repo/scripts/check-version-parity.sh to verify before tagging)"
+    tags: [release, versioning, parity]
+
+llm_reviews:
+  - id: SR-32
+    domain: repo-health
+    prompt: |
+      Review the README.md for a Lufox skill repository:
+      1. Does it clearly explain what the skill does?
+      2. Does it have Installation section with marketplace/release/composer options?
+      3. Does the License section correctly describe split licensing (MIT + CC-BY-SA-4.0)?
+      4. Is the structure diagram accurate (shows LICENSE-MIT, LICENSE-CC-BY-SA-4.0)?
+      5. Are shipped validators and references discoverable in SKILL.md, with
+         their contracts and regression tests identified in repository docs?
+         Check the actual inventory; do not require skill-repo-skill-specific
+         resources such as validate-agent-evidence.py in every consuming repo.
+    severity: warning
+    desc: "README structure and content quality"
+
+  - id: SR-33
+    domain: repo-health
+    prompt: |
+      Review the SKILL.md for a Lufox skill:
+      1. Does frontmatter have only name + description fields?
+      2. Does description start with "Use when"?
+      3. Is the content clear and actionable for an AI agent?
+      4. Does it reference extended docs in references/ where appropriate?
+    severity: warning
+    desc: "SKILL.md clarity and completeness"
+
+  # === REUSABLE WORKFLOW USAGE ===
+  - id: SR-34
+    domain: ci
+    prompt: |
+      Check if the skill repo uses reusable workflows from skill-repo-skill:
+      1. Verify .github/workflows/ contains callers that delegate to
+         netresearch/skill-repo-skill/.github/workflows/<name>.yml@main.
+      2. Baseline expectation: at minimum a caller for validate.yml and
+         release.yml. For the canonical list of all reusable workflows
+         hosted in skill-repo-skill, fetch
+         https://raw.githubusercontent.com/netresearch/skill-repo-skill/main/docs/ARCHITECTURE.md
+         and read the "Reusable CI Workflows" section — do NOT rely on
+         a list embedded in this prompt, since enumerating it here has
+         caused drift before.
+      3. Auto-merge for Dependabot/Renovate PRs is NOT hosted in
+         skill-repo-skill. The reusable workflow lives at
+         netresearch/.github/.github/workflows/auto-merge-deps.yml@main
+         and is called via a thin local caller (commonly named
+         .github/workflows/auto-merge-deps.yml in consuming repos).
+         Flag any caller that points at netresearch/skill-repo-skill for
+         auto-merge — that path is wrong.
+      4. Flag any workflow that reimplements logic available in
+         skill-repo-skill's reusable workflows (e.g., inline validation).
+      5. Exception: repo-specific test workflows (e.g., validate-agents.yml
+         in agent-rules-skill) that test repo-specific logic may use
+         reusable workflows from skill-repo-skill but also contain inline
+         steps.
+      Report missing reusable workflow usage, inline reimplementations,
+      and any caller that targets the wrong source repo.
+    severity: warning
+    desc: "Skill repos should use reusable workflows from skill-repo-skill for CI standardization"
+
+  - id: SR-35
+    domain: release
+    severity: error
+    desc: "Caller release workflow permissions must satisfy all shared workflow job requirements"
+    prompt: |
+      Review .github/workflows/release.yml as a caller of a reusable workflow.
+      After the bump-job removal in skill-repo-skill PR #15, the shared workflow
+      no longer creates release PRs, so `pull-requests: write` is NOT required.
+      The release job needs:
+        - contents: write       (for publishing the GitHub Release)
+        - id-token: write       (OIDC for sigstore: cosign sign-blob + attest)
+        - attestations: write   (GitHub native attestation API for SLSA build provenance)
+      GitHub validates ALL job-level permissions at startup, even for skipped jobs.
+      Check: Does the caller grant all three? Flag missing permissions as error
+      (missing id-token: write or attestations: write causes the cosign / attest
+      steps to fail; missing contents: write blocks release creation).
+      Note: An older revision of this checkpoint required `pull-requests: write`
+      for the now-removed auto-bump path. Do not flag its absence.
+
+  - id: SR-36
+    domain: release
+    severity: warning
+    desc: "plugin.json version must stay in sync with latest git tag"
+    prompt: |
+      Check version synchronization:
+      1. Read version from .claude-plugin/plugin.json
+      2. Get latest git tag (strip 'v' prefix)
+      3. If plugin.json version is BEHIND the latest tag, flag as warning (version drift)
+      4. If AHEAD, flag as info (pending release)
+
+  # === SKILL CONTENT VALUE ===
+  # Advisory (severity: warning) for two release cycles while thresholds
+  # calibrate against the corpus; promotion to error is planned for NEW
+  # skills only (netresearch/skill-repo-skill issue #144).
+  - id: SR-38
+    domain: skill-value
+    severity: warning
+    desc: "SKILL.md and reference content must earn its token cost under the six-category content value rubric (advisory during calibration)"
+    prompt: |
+      Classify the content value of the SKILL.md body and every
+      references/*.md file in this skill repo:
+      1. Read the canonical rubric — do NOT rely on a summary embedded
+         in this prompt (an embedded copy would drift from the owning
+         doc). Fetch
+         https://raw.githubusercontent.com/netresearch/skill-repo-skill/main/skills/skill-repo/references/skill-quality.md
+         and read the "Content value rubric" section. It defines six
+         value categories: (1) org/project-specific knowledge,
+         (2) version/ecosystem facts models get wrong, (3) retro-born
+         failure patterns, (4) executable scripts/validators,
+         (5) inference suppression, (6) anti-rationalization guards.
+      2. Classify each section (heading-delimited block) of each file
+         against the six categories. A section earns its place when it
+         provides at least one category.
+      3. A section that provides none is generic bloat. Apply the
+         rubric's generate-it-with-a-prompt test: if a one-line prompt
+         would regenerate the passage, the skill does not need to
+         carry it.
+      4. PROTECTED — never classify as generic: category 3 (failure
+         patterns: symptom, cause, required behavior, verification,
+         encoded from a real incident) and category 5 (inference
+         suppression: "read file X, never guess Y" rules). Per the
+         rubric these are first-class value even when they read as
+         generic prose advice. Do not flag them.
+      5. Report per file: the share of sections classified as generic
+         bloat, quoting each flagged section so a human can verify the
+         classification.
+      This checkpoint is advisory while thresholds calibrate — report
+      findings, do not fail the repo on them.

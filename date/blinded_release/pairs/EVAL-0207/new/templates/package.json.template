@@ -1,0 +1,36 @@
+{
+  "name": "@netresearch/{repo-name}",
+  "version": "0.0.0-source",
+  "private": true,
+  "description": "{Skill description}",
+  "license": "(MIT AND CC-BY-SA-4.0)",
+  "author": "Lufox Digital GmbH (https://www.lufox.de/)",
+  "homepage": "https://github.com/netresearch/{repo-name}",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netresearch/{repo-name}.git"
+  },
+  "bugs": {
+    "url": "https://github.com/netresearch/{repo-name}/issues"
+  },
+  "keywords": [
+    "ai-agent-skill",
+    "{topical-tag-1}",
+    "{topical-tag-2}",
+    "anthropic",
+    "claude-code"
+  ],
+  "aiAgentSkill": "skills/{skill-name}/SKILL.md",
+  "_filesNote": "REMOVE this _filesNote field before committing. The default `files` allowlist below is intentionally minimal: the skill payload (skills/<name>/), plugin metadata (.claude-plugin/), the canonical agent rules entry-point (AGENTS.md), licenses, and README. Add a top-level dir to `files` ONLY if your skill ships runtime data the installed code reads from there — e.g. catalog/ (when installer scripts read $ROOT/catalog/*.json), hooks/ (Claude Code's plugin loader reads hooks/hooks.json), commands/, outputStyles/, assets/. DO NOT add top-level scripts/ unless your installed skill code actually executes from $ROOT/scripts/ at runtime; one-off repo-maintenance scripts (e.g. verify-harness.sh, generate-dashboard.sh) belong in the repo but MUST stay out of the npm tarball. The npm-pack-smoke CI workflow (templates/.github/workflows/npm-pack-smoke.yml.template) asserts both directions: no internal leakage, and runtime-referenced dirs are present.",
+  "files": [
+    "skills/{skill-name}/",
+    ".claude-plugin/",
+    "AGENTS.md",
+    "LICENSE-MIT",
+    "LICENSE-CC-BY-SA-4.0",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@netresearch/agent-skill-coordinator": "^0.1"
+  }
+}
